@@ -3087,7 +3087,7 @@
 }
 
 .theme-mwheba .product:hover {
-  border-color: var(--color-brand-blue-light);
+  border-color: var(--brand-primary-light);
   box-shadow: 0 28px 55px rgba(23, 48, 62, 0.12);
   transform: translateY(-4px);
 }
@@ -3661,7 +3661,7 @@
   border-radius: 50%;
   background-color: var(--bg-muted);
   color: var(--brand-primary);
-  transition: transform var(--transition-normal);
+  transition: transform var(--transition-fast);
   flex-shrink: 0;
 }
 

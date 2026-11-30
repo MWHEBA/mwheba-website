@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getPayload } from 'payload';
 import configPromise from '@/payload.config';
+import { sameAccountOrigin } from '@/modules/identity/services/customerMail';
 
 /**
  * Shared HTTP wrapper for fulfillment endpoints: resolves the authenticated user from the
@@ -10,6 +11,12 @@ export async function handleFulfillmentRequest(
   req: NextRequest,
   run: (ctx: { payload: any; user: any; body: any }) => Promise<unknown>
 ) {
+  if (req.method !== 'GET' && req.method !== 'HEAD' && !sameAccountOrigin(req)) {
+    return NextResponse.json(
+      { success: false, error: 'FORBIDDEN_ORIGIN: Cross-site fulfillment requests are rejected.' },
+      { status: 403 }
+    );
+  }
   try {
     const payload = await getPayload({ config: configPromise });
     let user: any = null;

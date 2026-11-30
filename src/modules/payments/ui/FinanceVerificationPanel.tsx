@@ -230,9 +230,9 @@ export function FinanceVerificationPanel({
             borderRadius: 'var(--radius-sm)',
             marginBottom: '1.25rem',
             fontSize: '0.875rem',
-            border: `1px solid ${feedback.type === 'success' ? 'var(--status-success)' : 'var(--status-danger)'}`,
-            backgroundColor: feedback.type === 'success' ? 'var(--status-success-bg)' : 'var(--status-danger-bg)',
-            color: feedback.type === 'success' ? 'var(--status-success)' : 'var(--status-danger)',
+            border: `1px solid ${feedback.type === 'success' ? 'var(--status-success)' : 'var(--status-error)'}`,
+            backgroundColor: feedback.type === 'success' ? 'var(--status-success-bg)' : 'var(--status-error-bg)',
+            color: feedback.type === 'success' ? 'var(--status-success)' : 'var(--status-error)',
           }}
         >
           {feedback.message}
@@ -277,18 +277,18 @@ export function FinanceVerificationPanel({
                           fontSize: '0.75rem',
                           fontWeight: 600,
                           padding: '0.2rem 0.5rem',
-                          borderRadius: 'var(--radius-xs)',
+                          borderRadius: 'var(--radius-sm)',
                           backgroundColor:
                             t.status === 'approved'
                               ? 'var(--status-success-bg)'
                               : t.status === 'rejected'
-                              ? 'var(--status-danger-bg)'
+                              ? 'var(--status-error-bg)'
                               : 'var(--status-warning-bg)',
                           color:
                             t.status === 'approved'
                               ? 'var(--status-success)'
                               : t.status === 'rejected'
-                              ? 'var(--status-danger)'
+                              ? 'var(--status-error)'
                               : 'var(--status-warning)',
                         }}
                       >
@@ -340,7 +340,7 @@ export function FinanceVerificationPanel({
                 </div>
                 <div>
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block' }}>{isArabic ? 'المبلغ المزعوم من العميل' : 'Customer Claimed Amount'}</span>
-                  <strong style={{ fontSize: '1.125rem', color: Number(selectedTransfer.claimedAmount) === Number(selectedTransfer.orderTotal) ? 'var(--status-success)' : 'var(--status-danger)' }}>
+                  <strong style={{ fontSize: '1.125rem', color: Number(selectedTransfer.claimedAmount) === Number(selectedTransfer.orderTotal) ? 'var(--status-success)' : 'var(--status-error)' }}>
                     {Number(selectedTransfer.claimedAmount).toLocaleString()} ج.م
                   </strong>
                 </div>
@@ -380,8 +380,8 @@ export function FinanceVerificationPanel({
 
               {/* Readonly info for already settled transfers */}
               {selectedTransfer.status !== 'pending_verification' ? (
-                <div style={{ padding: '1rem', backgroundColor: selectedTransfer.status === 'approved' ? 'var(--status-success-bg)' : 'var(--status-danger-bg)', borderRadius: 'var(--radius-sm)', border: `1px solid ${selectedTransfer.status === 'approved' ? 'var(--status-success)' : 'var(--status-danger)'}` }}>
-                  <div style={{ fontWeight: 700, color: selectedTransfer.status === 'approved' ? 'var(--status-success)' : 'var(--status-danger)', marginBottom: '0.5rem' }}>
+                <div style={{ padding: '1rem', backgroundColor: selectedTransfer.status === 'approved' ? 'var(--status-success-bg)' : 'var(--status-error-bg)', borderRadius: 'var(--radius-sm)', border: `1px solid ${selectedTransfer.status === 'approved' ? 'var(--status-success)' : 'var(--status-error)'}` }}>
+                  <div style={{ fontWeight: 700, color: selectedTransfer.status === 'approved' ? 'var(--status-success)' : 'var(--status-error)', marginBottom: '0.5rem' }}>
                     {selectedTransfer.status === 'approved'
                       ? isArabic ? 'تمت المطابقة والاعتماد بنجاح' : 'Transfer Approved & Reconciled'
                       : isArabic ? 'تم رفض التحويل' : 'Transfer Rejected'}
@@ -425,7 +425,7 @@ export function FinanceVerificationPanel({
                         padding: '0.5rem 1rem',
                         borderRadius: 'var(--radius-sm)',
                         border: '1px solid var(--border-default)',
-                        backgroundColor: activeAction === 'reject' ? 'var(--status-danger)' : 'var(--bg-secondary)',
+                        backgroundColor: activeAction === 'reject' ? 'var(--status-error)' : 'var(--bg-secondary)',
                         color: activeAction === 'reject' ? '#fff' : 'var(--text-primary)',
                         fontWeight: 600,
                         fontSize: '0.875rem',
@@ -539,7 +539,7 @@ export function FinanceVerificationPanel({
                           width: '100%',
                           padding: '0.85rem',
                           borderRadius: 'var(--radius-sm)',
-                          backgroundColor: 'var(--status-danger)',
+                          backgroundColor: 'var(--status-error)',
                           color: '#fff',
                           fontWeight: 700,
                           fontSize: '0.9375rem',

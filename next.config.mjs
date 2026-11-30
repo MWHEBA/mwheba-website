@@ -22,7 +22,7 @@ const nextConfig = {
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-          { key: 'X-XSS-Protection', value: '1; mode=block' },
+          { key: 'X-XSS-Protection', value: '0' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           // Safe HSTS: 30 days without 'includeSubDomains' or 'preload' to avoid breaking unverified agency subdomains (mail, cpanel, etc.)
           { key: 'Strict-Transport-Security', value: 'max-age=2592000' },

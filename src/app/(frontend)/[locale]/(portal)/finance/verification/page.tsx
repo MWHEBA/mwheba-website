@@ -77,9 +77,9 @@ export default async function FinanceVerificationPage({ params }: FinancePagePro
   if (!hasRole(user, ['super_admin', 'finance'])) {
     return (
       <div className="container" style={{ paddingBlock: '5rem', maxWidth: '580px', textAlign: 'center' }}>
-        <div style={{ padding: '2rem', border: '1px solid var(--status-danger)', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--status-danger-bg)' }}>
-          <div style={{ fontSize: '2rem', color: 'var(--status-danger)', marginBottom: '0.5rem' }}>⚠</div>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--status-danger)', marginBottom: '0.5rem' }}>
+        <div style={{ padding: '2rem', border: '1px solid var(--status-error)', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--status-error-bg)' }}>
+          <div style={{ fontSize: '2rem', color: 'var(--status-error)', marginBottom: '0.5rem' }}>⚠</div>
+          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--status-error)', marginBottom: '0.5rem' }}>
             {isArabic ? '403 - غير مصرح لك بالوصول' : '403 - Access Forbidden'}
           </h2>
           <p style={{ fontSize: '0.875rem', color: 'var(--text-primary)', margin: 0 }}>

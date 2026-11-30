@@ -157,13 +157,13 @@ export default async function CustomerOrderPage({ params }: OrderPageProps) {
 
         {/* Status Badges */}
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <div style={{ padding: '0.35rem 0.75rem', borderRadius: 'var(--radius-xs)', fontSize: '0.8125rem', fontWeight: 600, backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-default)' }}>
+          <div style={{ padding: '0.35rem 0.75rem', borderRadius: 'var(--radius-sm)', fontSize: '0.8125rem', fontWeight: 600, backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-default)' }}>
             {isArabic ? 'حالة الطلب:' : 'Order:'} <strong>{order.orderStatus || order.status || 'confirmed'}</strong>
           </div>
           <div
             style={{
               padding: '0.35rem 0.75rem',
-              borderRadius: 'var(--radius-xs)',
+              borderRadius: 'var(--radius-sm)',
               fontSize: '0.8125rem',
               fontWeight: 600,
               backgroundColor: order.paymentStatus === 'paid' ? 'var(--status-success-bg)' : 'var(--status-warning-bg)',

@@ -270,9 +270,9 @@ export function BankTransferReceiptUploadForm({
             borderRadius: 'var(--radius-sm)',
             marginBottom: '1.25rem',
             fontSize: '0.875rem',
-            border: `1px solid ${feedback.type === 'success' ? 'var(--status-success)' : 'var(--status-danger)'}`,
-            backgroundColor: feedback.type === 'success' ? 'var(--status-success-bg)' : 'var(--status-danger-bg)',
-            color: feedback.type === 'success' ? 'var(--status-success)' : 'var(--status-danger)',
+            border: `1px solid ${feedback.type === 'success' ? 'var(--status-success)' : 'var(--status-error)'}`,
+            backgroundColor: feedback.type === 'success' ? 'var(--status-success-bg)' : 'var(--status-error-bg)',
+            color: feedback.type === 'success' ? 'var(--status-success)' : 'var(--status-error)',
           }}
         >
           {feedback.message}

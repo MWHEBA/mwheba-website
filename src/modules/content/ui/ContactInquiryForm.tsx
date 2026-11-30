@@ -438,7 +438,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
         style={{
           padding: '0.85rem 2rem',
           backgroundColor: isPending ? 'var(--bg-muted)' : 'var(--brand-primary)',
-          color: 'var(--text-inverse, #ffffff)',
+          color: 'var(--text-inverted)',
           border: 'none',
           borderRadius: 'var(--radius-sm)',
           fontSize: '0.9375rem',
