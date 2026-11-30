@@ -24,6 +24,9 @@ import * as migration_20261125_100000_customer_default_address from './20261125_
 import * as migration_20261125_110000_pilot_fulfillment from './20261125_110000_pilot_fulfillment';
 import * as migration_20261126_090000_store_inventory from './20261126_090000_store_inventory';
 import * as migration_20261130_180457_add_security_audit_logs from './20261130_180457_add_security_audit_logs';
+import * as migration_20261130_214500_order_notification_outbox from './20261130_214500_order_notification_outbox';
+import * as migration_20261130_220000_merchant_profile from './20261130_220000_merchant_profile';
+import * as migration_20261130_223000_p1_shipping_coupons from './20261130_223000_p1_shipping_coupons';
 
 export const migrations = [
   {
@@ -155,5 +158,20 @@ export const migrations = [
     up: migration_20261130_180457_add_security_audit_logs.up,
     down: migration_20261130_180457_add_security_audit_logs.down,
     name: '20261130_180457_add_security_audit_logs'
+  },
+  {
+    up: migration_20261130_214500_order_notification_outbox.up,
+    down: migration_20261130_214500_order_notification_outbox.down,
+    name: '20261130_214500_order_notification_outbox',
+  },
+  {
+    up: migration_20261130_220000_merchant_profile.up,
+    down: migration_20261130_220000_merchant_profile.down,
+    name: '20261130_220000_merchant_profile',
+  },
+  {
+    up: migration_20261130_223000_p1_shipping_coupons.up,
+    down: migration_20261130_223000_p1_shipping_coupons.down,
+    name: '20261130_223000_p1_shipping_coupons',
   },
 ];

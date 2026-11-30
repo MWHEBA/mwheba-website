@@ -47,6 +47,7 @@ const cartCorrectionCodes = [
 const paymentLabels: Record<PaymentMethod, Record<Locale, string>> = {
   bank_transfer: { ar: 'تحويل بنكي رسمي للشركات', en: 'Corporate Bank Transfer' },
   cod: { ar: 'الدفع عند الاستلام', en: 'Cash on Delivery' },
+  paymob: { ar: 'الدفع الإلكتروني بالبطاقة (Paymob)', en: 'Online Card Payment (Paymob)' },
 };
 
 const orderMessages: Record<string, Record<Locale, string>> = {
@@ -153,6 +154,8 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
 
   const [fulfillmentSelection, setFulfillmentSelection] = useState<FulfillmentSelection | null>(null);
   const [paymentSelection, setPaymentSelection] = useState<PaymentMethod | null>(null);
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCouponCode, setAppliedCouponCode] = useState('');
   const [requiresReconfirmation, setRequiresReconfirmation] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isOrderPlaced, setIsOrderPlaced] = useState(false);
@@ -167,16 +170,19 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
   const hasPhysicalItems = items.some((item) => item.itemType === 'physical');
   const addressId = savedAddress?.id;
   const destinationGovernorate = savedAddress?.state || governorate || undefined;
-  const requestBody = JSON.stringify(hasPhysicalItems ? {
-    delivery: {
-      method: fulfillmentSelection?.method,
-      optionId: fulfillmentSelection?.id,
-      // Pickup needs no shipping address. Keep any destination solely to compare courier availability.
-      ...(addressId && fulfillmentSelection?.method !== 'pickup'
-        ? { addressId }
-        : { governorate: destinationGovernorate }),
-    },
-  } : {});
+  const requestBody = JSON.stringify({
+    ...(hasPhysicalItems ? {
+      delivery: {
+        method: fulfillmentSelection?.method,
+        optionId: fulfillmentSelection?.id,
+        // Pickup needs no shipping address. Keep any destination solely to compare courier availability.
+        ...(addressId && fulfillmentSelection?.method !== 'pickup'
+          ? { addressId }
+          : { governorate: destinationGovernorate }),
+      },
+    } : {}),
+    ...(appliedCouponCode ? { couponCode: appliedCouponCode } : {}),
+  });
   const quoteKey = `${cartId}|${customerSession?.profile.email ?? ''}|${quoteRetry}|${requestBody}`;
   const quote = quoteResult && quoteResult.cartId === cartId && quoteResult.items === items ? quoteResult.quote : null;
   const currentQuote = quoteResult && quoteResult.key === quoteKey && !isSignInOpen ? quote : null;
@@ -316,6 +322,7 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
             },
           } : {}),
           paymentMethod,
+          ...(appliedCouponCode ? { couponCode: appliedCouponCode } : {}),
           expectedCartId: cartId,
           expectedGrandTotal: currentQuote.grandTotal,
           expectedQuoteConfirmation: currentQuote.confirmation,
@@ -1172,6 +1179,58 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
                   <span>{isArabic ? 'الضريبة' : 'Tax'}</span>
                   <span>{formatAmount(currentQuote.taxAmount)}</span>
                 </div>
+              )}
+
+              {currentQuote && currentQuote.discountAmount > 0 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--status-success)' }}>
+                  <span>
+                    {isArabic
+                      ? `الخصم (${currentQuote.couponCode ?? ''})`
+                      : `Discount (${currentQuote.couponCode ?? ''})`}
+                  </span>
+                  <span>-{formatAmount(currentQuote.discountAmount)}</span>
+                </div>
+              )}
+
+              {/* Coupon Code Input */}
+              <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
+                <input
+                  type="text"
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value)}
+                  placeholder={isArabic ? 'كود الخصم' : 'Promo code'}
+                  aria-label={isArabic ? 'كود الخصم' : 'Promo code'}
+                  style={{
+                    flex: 1,
+                    padding: '0.5rem 0.75rem',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--border-default)',
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--text-primary)',
+                    fontSize: '0.875rem',
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setAppliedCouponCode(couponInput.trim().toUpperCase())}
+                  style={{
+                    padding: '0.5rem 0.9rem',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--border-strong)',
+                    backgroundColor: 'var(--bg-muted)',
+                    color: 'var(--text-primary)',
+                    fontWeight: 600,
+                    fontSize: '0.875rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {isArabic ? 'تطبيق' : 'Apply'}
+                </button>
+              </div>
+              {currentQuote?.couponIssue && (
+                <p role="alert" style={{ color: 'var(--status-error)', fontSize: '0.8125rem', margin: 0 }}>
+                  {isArabic ? `الكوبون غير صالح (${currentQuote.couponIssue})` : `Coupon invalid (${currentQuote.couponIssue})`}
+                </p>
               )}
 
               {items.length > 0 && !currentQuote && !quoteError && !isSignInOpen && (

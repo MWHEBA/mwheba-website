@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
 
     // 3. Parse checkout payload
     const body = await req.json();
-    const { customer, delivery, paymentMethod, expectedCartId } = body;
+    const { customer, delivery, paymentMethod, expectedCartId, couponCode } = body;
 
     if (!customer || !paymentMethod || (delivery != null && !['shipping', 'pickup'].includes(delivery.method))) {
       return respond(
@@ -54,8 +54,8 @@ export async function POST(req: NextRequest) {
       }, 400);
     }
 
-    // Explicitly reject Paymob payment method at this stage (D-008)
-    if (paymentMethod === 'paymob') {
+    // Reject Paymob unless explicitly enabled via ENABLE_PAYMOB_GATEWAY=true
+    if (paymentMethod === 'paymob' && process.env.ENABLE_PAYMOB_GATEWAY !== 'true') {
       return respond(
         {
           success: false,
@@ -129,6 +129,7 @@ export async function POST(req: NextRequest) {
       cartId: cart.id,
       guestSecret: user ? undefined : cart.secret ?? undefined,
       idempotencyKey,
+      couponCode: typeof couponCode === 'string' ? couponCode : undefined,
       user,
       customer,
       delivery,

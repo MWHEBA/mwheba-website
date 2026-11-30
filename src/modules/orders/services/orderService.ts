@@ -12,7 +12,13 @@ import type { CheckoutFulfillmentMethod } from './checkoutFulfillment';
 import { priceCheckoutCart, type CheckoutPaymentMethod, type CheckoutShippingAddress } from './checkoutQuote';
 import { createJobsForOrder } from '@/modules/fulfillment/services/fulfillmentService';
 import { normalizeCustomerEmail, validCustomerEmail } from '@/modules/identity/logic/accountPaths';
+import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
 import { allocateOrderInventory, getInventoryTransaction, inventoryOrderError } from '@/modules/inventory/services/inventoryService';
+import {
+  dispatchOrderConfirmation,
+  enqueueOrderConfirmationTx,
+} from './orderNotificationOutbox';
+import { redeemCouponTx } from './couponEngine';
 
 export interface CreateOrderCustomerInput {
   email: string;
@@ -38,6 +44,7 @@ export interface CreateOrderFromCartInput {
   cartId: number;
   guestSecret?: string;
   idempotencyKey?: string;
+  couponCode?: string;
   user?: {
     id: number;
     email: string;
@@ -215,6 +222,23 @@ export async function createOrderFromCart(
       throw err;
     }
 
+    // 3b. Enforce B2B feature-flag lifecycle for new orders (B03)
+    const merchantProfile = await getMerchantProfile(payload);
+    if (!merchantProfile.enableCustomArtwork) {
+      const hasCustomArtwork = cart.items.some(
+        (item: any) => Boolean(item?.artworkAssetId || (typeof item?.printingNotes === 'string' && item.printingNotes.trim()))
+      );
+      if (hasCustomArtwork) {
+        throw new APIError('B2B_CUSTOM_ARTWORK_DISABLED: Custom artwork orders are disabled for this store.', 403);
+      }
+    }
+    if (!merchantProfile.enableFixedServices) {
+      const hasServiceLine = cart.items.some((item: any) => item?.itemType === 'service');
+      if (hasServiceLine) {
+        throw new APIError('B2B_FIXED_SERVICES_DISABLED: Fixed-price service orders are disabled for this store.', 403);
+      }
+    }
+
     // 4. Customer validation & seamless registration check (D-013)
     const normalizedEmail = normalizeCustomerEmail(user?.email ?? customer.email);
     if (!validCustomerEmail(normalizedEmail)) {
@@ -288,10 +312,15 @@ export async function createOrderFromCart(
         addressId: delivery?.addressId,
         customerId: user?.id,
         shippingAddress: delivery?.shippingAddress,
+        couponCode: input.couponCode,
       }, txReq);
-      const { quote, lines, summary, shippingAddress: shippingAddressInput, amounts, settings, codEligibility } = priced;
+      const { quote, lines, summary, shippingAddress: shippingAddressInput, amounts, settings, codEligibility, couponEval } = priced;
       const { fulfillment } = quote;
       const option = fulfillment.selected;
+
+      if (quote.couponIssue) {
+        throw new APIError(`COUPON_INVALID: ${quote.couponIssue}`, 422);
+      }
 
       const unavailableLine = lines.find((line) => line.availabilityError);
       if (unavailableLine?.availabilityError) {
@@ -501,12 +530,33 @@ export async function createOrderFromCart(
       });
 
       // The order hook re-reads the catalog. Reject offsetting edits as well as changes to the total.
-      if (order.grandTotalPiastres !== amounts.grandTotalPiastres
-        || order.amount !== amounts.grandTotal || order.currency !== quote.currency
+      const discountPiastres = couponEval?.valid ? couponEval.discountPiastres : 0;
+      const expectedHookGrandTotalPiastres = amounts.grandTotalPiastres + discountPiastres;
+      if (order.grandTotalPiastres !== expectedHookGrandTotalPiastres
+        || order.currency !== quote.currency
         || order.subtotal !== amounts.subtotal || order.totalCustomizationFees !== amounts.totalCustomizationFees
         || order.shippingFee !== amounts.shippingFee || order.taxAmount !== amounts.taxAmount
         || !isDeepStrictEqual(order.items?.map(orderLinePricing), expectedOrderLinePricing)) {
         throw priceQuoteMismatch(input.expectedGrandTotal, order.amount);
+      }
+
+      if (couponEval?.valid && couponEval.couponId) {
+        await redeemCouponTx(tx, {
+          couponId: couponEval.couponId,
+          orderId: order.id,
+          discountAmount: couponEval.discountAmount,
+          discountPiastres: couponEval.discountPiastres,
+        });
+        await tx.execute(sql`
+          UPDATE "orders"
+          SET
+            "coupon_code" = ${couponEval.code},
+            "discount_amount" = ${couponEval.discountAmount},
+            "discount_piastres" = ${couponEval.discountPiastres},
+            "amount" = ${amounts.grandTotal},
+            "grand_total_piastres" = ${amounts.grandTotalPiastres}
+          WHERE "id" = ${order.id};
+        `);
       }
 
       await allocateOrderInventory(payload, txReq, order.id, lines);
@@ -538,11 +588,21 @@ export async function createOrderFromCart(
       // 14b. Create per-line fulfillment jobs (physical vs service tracks) inside the same transaction
       await createJobsForOrder(payload, order, txReq);
 
+      // 14c. Enqueue crash-safe order confirmation notification inside the same transaction
+      await enqueueOrderConfirmationTx(tx, {
+        orderId: order.id,
+        orderNumber,
+        recipientEmail: normalizedEmail,
+      });
+
       // 15. Commit PostgreSQL transaction
       attemptedOrder = order;
       await payload.db.commitTransaction(transactionID);
       const persisted = await readCommittedCheckout(payload, cartId, order);
       if (!persisted) throw new APIError('ORDER_COMMIT_UNCONFIRMED: Retry checkout with the same operation key.', 503);
+
+      // Dispatch notification post-commit without affecting committed order/stock state
+      await dispatchOrderConfirmation(payload, persisted.id).catch(() => {});
 
       return {
         success: true,

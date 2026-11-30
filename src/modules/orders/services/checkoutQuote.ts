@@ -9,8 +9,10 @@ import type { Cart } from '@/payload-types';
 import { calculateCheckoutAmounts, priceCheckoutLine } from '../logic/checkoutAmounts';
 import { getCommerceSettings } from './deliveryTariff';
 import { resolveCheckoutFulfillment, type CheckoutFulfillment, type CheckoutFulfillmentSelection } from './checkoutFulfillment';
+import { resolveZoneFulfillment } from './shippingZones';
+import { evaluateCoupon, type CouponEvaluationResult } from './couponEngine';
 
-export type CheckoutPaymentMethod = 'cod' | 'bank_transfer';
+export type CheckoutPaymentMethod = 'cod' | 'bank_transfer' | 'paymob';
 
 export interface CheckoutShippingAddress {
   governorate: string;
@@ -23,6 +25,7 @@ export interface CheckoutQuoteDeliveryInput extends CheckoutFulfillmentSelection
   addressId?: number;
   customerId?: number;
   shippingAddress?: CheckoutShippingAddress;
+  couponCode?: string;
 }
 
 export interface CheckoutQuoteLine {
@@ -43,6 +46,9 @@ export interface CheckoutQuote {
   totalCustomizationFees: number;
   shippingFee: number;
   taxAmount: number;
+  discountAmount: number;
+  couponCode: string | null;
+  couponIssue: string | null;
   grandTotal: number;
   currency: 'EGP';
   canCheckout: boolean;
@@ -96,18 +102,38 @@ export async function priceCheckoutCart(
     ? await checkoutSavedShippingAddress(payload, delivery.customerId, delivery.addressId, req)
     : null;
   const shippingAddress = savedAddress ?? delivery.shippingAddress;
-  const fulfillment = resolveCheckoutFulfillment(settings.pilotFulfillment, needsFulfillment, {
+  const fulfillmentSelection = {
     method: delivery.method,
     optionId: delivery.optionId,
     governorate: shippingAddress?.governorate ?? delivery.governorate,
-  });
+  };
+  const zoneFulfillment = await resolveZoneFulfillment(payload, needsFulfillment, fulfillmentSelection);
+  const fulfillment = zoneFulfillment ?? resolveCheckoutFulfillment(settings.pilotFulfillment, needsFulfillment, fulfillmentSelection);
   const isProvisional = fulfillment.issue === 'NO_APPROVED_FULFILLMENT';
   const lines = items.map((item) => ({
     ...item,
     ...priceCheckoutLine(item.unitPrice, item.customizationFeePerUnit, item.quantity),
   }));
   // Tax remains zero pending deployment-specific accountant review.
-  const amounts = calculateCheckoutAmounts(lines, fulfillment.selected?.amount ?? 0, 0);
+  const baseAmounts = calculateCheckoutAmounts(lines, fulfillment.selected?.amount ?? 0, 0);
+  let couponEval: CouponEvaluationResult | null = null;
+  if (typeof delivery.couponCode === 'string' && delivery.couponCode.trim()) {
+    couponEval = await evaluateCoupon(payload, {
+      code: delivery.couponCode,
+      lines: lines.map((l) => ({ itemType: l.itemType, lineTotal: l.lineTotal })),
+      subtotal: baseAmounts.subtotal + baseAmounts.totalCustomizationFees,
+    });
+  }
+  const discountPiastres = couponEval?.valid ? couponEval.discountPiastres : 0;
+  const discountAmount = couponEval?.valid ? couponEval.discountAmount : 0;
+  const discountedGrandTotalPiastres = Math.max(0, baseAmounts.grandTotalPiastres - discountPiastres);
+  const amounts = {
+    ...baseAmounts,
+    discountAmount,
+    discountPiastres,
+    grandTotalPiastres: discountedGrandTotalPiastres,
+    grandTotal: Math.round(discountedGrandTotalPiastres) / 100,
+  };
   const codEligibility = validateCodEligibility(items);
   const codEligible = Boolean(fulfillment.selected?.codAllowed && codEligibility.eligible);
   const paymentMethods: CheckoutPaymentMethod[] = [];
@@ -118,6 +144,9 @@ export async function priceCheckoutCart(
       || (settings.bankName?.trim() && settings.accountNumber?.trim())
     ));
   if (bankActive) paymentMethods.push('bank_transfer');
+  if (process.env.ENABLE_PAYMOB_GATEWAY === 'true') {
+    paymentMethods.push('paymob');
+  }
   const bankDetails: CheckoutQuote['bankDetails'] = {
     status: bankActive ? 'active' : 'pending_configuration',
     bankName: bankActive ? settings.bankName : null,
@@ -159,6 +188,9 @@ export async function priceCheckoutCart(
     totalCustomizationFees: amounts.totalCustomizationFees,
     shippingFee: amounts.shippingFee,
     taxAmount: amounts.taxAmount,
+    discountAmount: amounts.discountAmount,
+    couponCode: couponEval?.valid ? couponEval.code : null,
+    couponIssue: couponEval && !couponEval.valid ? couponEval.issue : null,
     grandTotal: amounts.grandTotal,
     currency: summary.currency,
     canCheckout,
@@ -171,5 +203,5 @@ export async function priceCheckoutCart(
     tariffScheduleStatus: isProvisional ? 'pending_owner_tariff_approval' : 'owner_approved',
     bankDetails,
   };
-  return { quote, summary, amounts, lines, shippingAddress, settings, codEligibility };
+  return { quote, summary, amounts, lines, shippingAddress, settings, codEligibility, couponEval };
 }

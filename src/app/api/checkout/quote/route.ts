@@ -47,6 +47,7 @@ export async function POST(req: NextRequest) {
       customerId,
       optionId: typeof body?.delivery?.optionId === 'string' ? body.delivery.optionId : undefined,
       governorate: typeof body?.delivery?.governorate === 'string' ? body.delivery.governorate : undefined,
+      couponCode: typeof body?.couponCode === 'string' ? body.couponCode : undefined,
     });
 
     return respond({ success: true, ...quote });

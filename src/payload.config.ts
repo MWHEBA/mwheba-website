@@ -7,6 +7,7 @@ import { ecommercePlugin } from '@payloadcms/plugin-ecommerce';
 
 import { Users } from './modules/identity/collections/Users';
 import { SecurityAuditLogs } from './modules/identity/collections/SecurityAuditLogs';
+import { MerchantProfile } from './modules/identity/globals/MerchantProfile';
 import { hasRole, isStorefrontCustomer } from './modules/identity/access/roles';
 import { customerEmailAdapter, customerSiteOrigin } from './modules/identity/services/customerMail';
 import { Media } from './modules/customization/collections/Media';
@@ -41,8 +42,7 @@ import { calculateCheckoutAmounts, priceCheckoutLine } from './modules/orders/lo
 import { getOrderLifecycleEndpoint, postOrderLifecycle } from './modules/orders/endpoints/orderLifecycle';
 import { lifecycleAuditEntries } from './modules/orders/services/orderLifecycle';
 import { inventoryEndpoints } from './modules/inventory/endpoints/inventory';
-// Paymob gateway engine is preserved dormant for Phase 2 (Decision D-008)
-// import { paymobWebhookHandler } from './modules/payments/endpoints/paymobWebhook';
+import { paymobWebhookHandler } from './modules/payments/endpoints/paymobWebhook';
 import { signPrivateMedia, downloadPrivateMedia } from './modules/customization/endpoints/privateMedia';
 
 const dbUri = process.env.DATABASE_URI || 'postgres://postgres@127.0.0.1:5432/mwheba_dev';
@@ -76,17 +76,18 @@ export default buildConfig({
     ...inventoryEndpoints,
     { path: '/private-media/:id/sign', method: 'post', handler: signPrivateMedia },
     { path: '/private-media/:id/download', method: 'get', handler: downloadPrivateMedia },
-    // Decision D-008: Paymob online gateway is formally deferred to Phase 2.
-    // Live activation via environment flag is permanently locked down in Phase 1 until formal approval.
     {
       path: '/paymob/webhook',
       method: 'post' as const,
-      handler: async () => {
+      handler: async (req) => {
+        if (process.env.ENABLE_PAYMOB_GATEWAY === 'true') {
+          return paymobWebhookHandler(req);
+        }
         return Response.json(
           {
             error: 'PAYMOB_DISABLED',
             message:
-              'Paymob gateway is formally deferred to Phase 2 per Decision D-008. Live activation via ENABLE_PAYMOB_GATEWAY is permanently locked in Phase 1.',
+              'Paymob gateway is disabled. Set ENABLE_PAYMOB_GATEWAY=true and configure PAYMOB_HMAC_SECRET to activate.',
           },
           { status: 404 }
         );
@@ -130,7 +131,7 @@ export default buildConfig({
     fallback: true,
   },
   editor: lexicalEditor({}),
-  globals: [Navigation, InquirySettings, CommerceSettings],
+  globals: [MerchantProfile, Navigation, InquirySettings, CommerceSettings],
   typescript: {
     outputFile: './src/payload-types.ts',
   },
