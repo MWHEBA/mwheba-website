@@ -73,6 +73,7 @@ export interface Config {
   blocks: {};
   collections: {
     users: User;
+    'security-audit-logs': SecurityAuditLog;
     pages: Page;
     'portfolio-projects': PortfolioProject;
     'blog-posts': BlogPost;
@@ -112,6 +113,7 @@ export interface Config {
   };
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
+    'security-audit-logs': SecurityAuditLogsSelect<false> | SecurityAuditLogsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     'portfolio-projects': PortfolioProjectsSelect<false> | PortfolioProjectsSelect<true>;
     'blog-posts': BlogPostsSelect<false> | BlogPostsSelect<true>;
@@ -297,6 +299,45 @@ export interface Address {
     | 'CH'
     | 'EG';
   phone?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "security-audit-logs".
+ */
+export interface SecurityAuditLog {
+  id: number;
+  event:
+    | 'login_success'
+    | 'login_failed'
+    | 'account_locked'
+    | 'logout'
+    | 'password_reset_requested'
+    | 'password_reset_completed'
+    | 'password_changed'
+    | 'role_changed'
+    | 'sessions_revoked'
+    | 'step_up_succeeded'
+    | 'step_up_failed'
+    | 'rate_limit_blocked'
+    | 'access_denied';
+  severity: 'info' | 'warn' | 'critical';
+  actorId?: number | null;
+  actorEmail?: string | null;
+  targetUserId?: number | null;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+  route?: string | null;
+  metadata?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1426,6 +1467,10 @@ export interface PayloadLockedDocument {
         value: number | User;
       } | null)
     | ({
+        relationTo: 'security-audit-logs';
+        value: number | SecurityAuditLog;
+      } | null)
+    | ({
         relationTo: 'pages';
         value: number | Page;
       } | null)
@@ -1590,6 +1635,23 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "security-audit-logs_select".
+ */
+export interface SecurityAuditLogsSelect<T extends boolean = true> {
+  event?: T;
+  severity?: T;
+  actorId?: T;
+  actorEmail?: T;
+  targetUserId?: T;
+  ipAddress?: T;
+  userAgent?: T;
+  route?: T;
+  metadata?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

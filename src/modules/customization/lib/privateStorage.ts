@@ -7,7 +7,7 @@ import { privateUploadDir } from '../collections/Media';
 const DEFAULT_TTL_SECONDS = 900; // 15 minutes per Ticket B2B-03
 
 /**
- * Resolves the cryptographic signing secret for temporary download tokens.
+ * Resolves the primary cryptographic signing secret for temporary download tokens.
  * Strictly enforces presence of MEDIA_SIGNING_SECRET or PAYLOAD_SECRET with >= 32 characters.
  * Rejects hardcoded fallback defaults in production or when keys are unconfigured.
  */
@@ -19,6 +19,26 @@ export function getSigningSecret(): string {
     );
   }
   return secret.trim();
+}
+
+/**
+ * Resolves all valid verification secrets (primary + optional previous rotation keys)
+ * so existing signed URLs remain valid during zero-downtime key rotation.
+ */
+export function getVerificationSecrets(): string[] {
+  const primary = getSigningSecret();
+  const candidates = [
+    primary,
+    process.env.MEDIA_SIGNING_SECRET_PREVIOUS,
+    process.env.PAYLOAD_SECRET_PREVIOUS,
+  ];
+  const unique = new Set<string>();
+  for (const candidate of candidates) {
+    if (typeof candidate === 'string' && candidate.trim().length >= 32) {
+      unique.add(candidate.trim());
+    }
+  }
+  return Array.from(unique);
 }
 
 /**
@@ -51,15 +71,14 @@ export function verifyArtworkDownloadToken(
   const [payload, signature, extra] = token.split('.');
   if (!payload || !signature || extra) return false;
 
-  let secret: string;
+  let secrets: string[];
   try {
-    secret = getSigningSecret();
+    secrets = getVerificationSecrets();
   } catch {
     // Fail closed: Refuse to verify or accept any token if signing configuration is missing or invalid
     return false;
   }
 
-  const expected = createHmac('sha256', secret).update(payload).digest();
   let supplied: Buffer;
   try {
     supplied = Buffer.from(signature, 'base64url');
@@ -67,7 +86,12 @@ export function verifyArtworkDownloadToken(
     return false;
   }
 
-  if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) {
+  const signatureValid = secrets.some((secret) => {
+    const expected = createHmac('sha256', secret).update(payload).digest();
+    return supplied.length === expected.length && timingSafeEqual(supplied, expected);
+  });
+
+  if (!signatureValid) {
     return false;
   }
 

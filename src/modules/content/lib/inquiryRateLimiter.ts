@@ -23,60 +23,72 @@ export interface RateLimitCheckResult {
   error?: 'RATE_LIMIT_STORE_UNAVAILABLE' | string;
 }
 
+export interface RateLimitOptions {
+  keyPrefix?: string;
+  maxAttempts?: number;
+  windowMinutes?: number;
+}
+
 /**
  * Atomically checks and records an attempt in PostgreSQL.
- * Serializes concurrent requests per IP hash using PostgreSQL transaction-level
+ * Serializes concurrent requests per key using PostgreSQL transaction-level
  * advisory locks. If the database store fails, it fails closed (allowed: false)
  * with an explicit error status, preventing silent multi-process rate limit bypasses.
  */
 export async function checkRateLimitPersistent(
   payload: Payload,
-  ip: string
+  ip: string,
+  options: RateLimitOptions = {}
 ): Promise<RateLimitCheckResult> {
+  const maxAttempts = options.maxAttempts ?? MAX_INQUIRIES_PER_WINDOW;
+  const windowMinutes = options.windowMinutes ?? Math.ceil(RATE_LIMIT_WINDOW_MS / 60000);
+  const windowSeconds = windowMinutes * 60;
+  const rateKey = options.keyPrefix ? `${options.keyPrefix}${ip}` : ip;
+
   try {
     const drizzle = (payload.db as any)?.drizzle;
     if (!drizzle) {
-      logger.error('Persistent rate limit check failed: missing database instance', { ip });
+      logger.error('Persistent rate limit check failed: missing database instance', { key: rateKey });
       return {
         allowed: false,
         remaining: 0,
-        currentCount: MAX_INQUIRIES_PER_WINDOW,
-        retryAfterSeconds: Math.ceil(RATE_LIMIT_WINDOW_MS / 1000),
+        currentCount: maxAttempts,
+        retryAfterSeconds: windowSeconds,
         error: 'RATE_LIMIT_STORE_UNAVAILABLE',
       };
     }
 
     const result = await drizzle.transaction(async (tx: any) => {
-      // Advisory transaction-level lock per IP hash serializes concurrent requests
-      // for the same IP while allowing different IPs to execute in parallel
-      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${ip}))`);
+      // Advisory transaction-level lock per key hash serializes concurrent requests
+      // for the same key while allowing different keys to execute in parallel
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${rateKey}))`);
 
       const countRes = await tx.execute(sql`
         SELECT count(*)::int AS count
         FROM "rate_limit_events"
-        WHERE "key" = ${ip} AND "created_at" > now() - interval '10 minutes';
+        WHERE "key" = ${rateKey} AND "created_at" > now() - make_interval(mins => ${windowMinutes});
       `);
 
       const rawCount = countRes.rows?.[0]?.count ?? countRes[0]?.count ?? 0;
       const currentCount = Number(rawCount);
 
-      if (currentCount >= MAX_INQUIRIES_PER_WINDOW) {
+      if (currentCount >= maxAttempts) {
         return {
           allowed: false,
           remaining: 0,
           currentCount: currentCount + 1,
-          retryAfterSeconds: Math.ceil(RATE_LIMIT_WINDOW_MS / 1000),
+          retryAfterSeconds: windowSeconds,
         };
       }
 
       await tx.execute(sql`
         INSERT INTO "rate_limit_events" ("key", "created_at", "updated_at")
-        VALUES (${ip}, now(), now());
+        VALUES (${rateKey}, now(), now());
       `);
 
       return {
         allowed: true,
-        remaining: Math.max(0, MAX_INQUIRIES_PER_WINDOW - (currentCount + 1)),
+        remaining: Math.max(0, maxAttempts - (currentCount + 1)),
         currentCount: currentCount + 1,
       };
     });
@@ -84,15 +96,15 @@ export async function checkRateLimitPersistent(
     return result;
   } catch (err) {
     logger.error('Persistent rate limit check failed: database store error', {
-      ip,
+      key: rateKey,
       error: err instanceof Error ? err.message : String(err),
     });
 
     return {
       allowed: false,
       remaining: 0,
-      currentCount: MAX_INQUIRIES_PER_WINDOW,
-      retryAfterSeconds: Math.ceil(RATE_LIMIT_WINDOW_MS / 1000),
+      currentCount: maxAttempts,
+      retryAfterSeconds: windowSeconds,
       error: 'RATE_LIMIT_STORE_UNAVAILABLE',
     };
   }

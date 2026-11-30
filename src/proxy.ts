@@ -5,7 +5,8 @@ import { edgeRedirectEngine } from './modules/redirects/edgeRedirectEngine';
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'SAMEORIGIN',
-  'X-XSS-Protection': '1; mode=block',
+  // OWASP recommendation: disable legacy XSS auditor when CSP is enforced
+  'X-XSS-Protection': '0',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   // Safe HSTS: 30 days without includeSubDomains or preload to prevent breaking unverified agency subdomains
   'Strict-Transport-Security': 'max-age=2592000',
@@ -23,7 +24,55 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
   return response;
 }
 
+const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+function evaluateEmergencyLockdown(request: NextRequest): NextResponse | null {
+  const mode = process.env.EMERGENCY_LOCKDOWN_MODE?.trim().toLowerCase();
+  if (!mode || mode === 'off' || mode === 'false') return null;
+
+  const { pathname } = request.nextUrl;
+  // Preserve healthcheck endpoint so load balancers and Passenger monitors do not false-fail
+  if (pathname === '/api/health') return null;
+
+  if (mode === 'full' || mode === 'true') {
+    const response = new NextResponse('503 Service Unavailable: Emergency lockdown mode is active.', {
+      status: 503,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Retry-After': '300',
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+        'X-Robots-Tag': 'noindex, nofollow',
+      },
+    });
+    return applySecurityHeaders(response);
+  }
+
+  if (mode === 'readonly' && MUTATING_METHODS.has(request.method.toUpperCase())) {
+    const response = NextResponse.json(
+      {
+        error: 'EMERGENCY_LOCKDOWN_READONLY',
+        message: 'System is temporarily in read-only maintenance mode.',
+      },
+      {
+        status: 503,
+        headers: {
+          'Retry-After': '300',
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+        },
+      }
+    );
+    return applySecurityHeaders(response);
+  }
+
+  return null;
+}
+
 export function proxy(request: NextRequest) {
+  const lockdownResponse = evaluateEmergencyLockdown(request);
+  if (lockdownResponse) {
+    return lockdownResponse;
+  }
+
   const { pathname, search } = request.nextUrl;
 
   const evaluation = edgeRedirectEngine.evaluate(pathname, search);

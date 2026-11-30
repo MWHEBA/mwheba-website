@@ -4,10 +4,16 @@ import { APIError, type CollectionConfig } from 'payload';
 import { hasRole, isStorefrontCustomer } from '../access/roles';
 import { accountLocale, normalizeCustomerEmail } from '../logic/accountPaths';
 import { customerPasswordResetEmail, customerSiteOrigin, secureAccountCookie } from '../services/customerMail';
+import { recordSecurityAudit } from '../services/securityAudit';
+import { revokeUserSessions } from '../services/sessionSecurity';
 
 export const Users: CollectionConfig = {
   slug: 'users',
   auth: {
+    useSessions: true,
+    maxLoginAttempts: 5,
+    lockTime: 15 * 60 * 1000,
+    tokenExpiration: 7200,
     cookies: { secure: secureAccountCookie(), sameSite: 'Lax' },
     forgotPassword: {
       expiration: 30 * 60 * 1000,
@@ -198,6 +204,67 @@ export const Users: CollectionConfig = {
           if (docs.length === 0) throw new APIError('The selected address is unavailable.', 404, undefined, true);
         }
         return data;
+      },
+    ],
+    afterLogin: [
+      async ({ req, user }) => {
+        await recordSecurityAudit(req.payload, {
+          event: 'login_success',
+          severity: 'info',
+          actorId: user.id,
+          actorEmail: user.email,
+          targetUserId: user.id,
+          req,
+        });
+      },
+    ],
+    afterChange: [
+      async ({ req, operation, doc, previousDoc }) => {
+        if (operation !== 'update' || !previousDoc) return doc;
+
+        const prevRoles = Array.isArray(previousDoc.roles) ? [...previousDoc.roles].sort() : [];
+        const nextRoles = Array.isArray(doc.roles) ? [...doc.roles].sort() : [];
+        const rolesChanged =
+          prevRoles.length !== nextRoles.length ||
+          prevRoles.some((role, idx) => role !== nextRoles[idx]);
+
+        if (rolesChanged) {
+          await recordSecurityAudit(req.payload, {
+            event: 'role_changed',
+            severity: 'critical',
+            actorId: req.user?.id ?? null,
+            actorEmail: req.user?.email ?? null,
+            targetUserId: doc.id,
+            req,
+            metadata: { previousRoles: prevRoles, newRoles: nextRoles },
+          });
+          await revokeUserSessions(req.payload, doc.id, {
+            reason: 'role_changed',
+            actorId: req.user?.id ?? null,
+            actorEmail: req.user?.email ?? null,
+            req,
+          });
+        }
+
+        const hashChanged = Boolean(doc.hash && previousDoc.hash && doc.hash !== previousDoc.hash);
+        if (hashChanged) {
+          await recordSecurityAudit(req.payload, {
+            event: 'password_changed',
+            severity: 'info',
+            actorId: req.user?.id ?? doc.id,
+            actorEmail: req.user?.email ?? doc.email,
+            targetUserId: doc.id,
+            req,
+          });
+          await revokeUserSessions(req.payload, doc.id, {
+            reason: 'password_changed',
+            actorId: req.user?.id ?? doc.id,
+            actorEmail: req.user?.email ?? doc.email,
+            req,
+          });
+        }
+
+        return doc;
       },
     ],
   },

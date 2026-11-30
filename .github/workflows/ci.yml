@@ -39,6 +39,9 @@ jobs:
       - name: Clean Dependency Installation
         run: npm ci
 
+      - name: Production Dependency Vulnerability Audit
+        run: npm run audit:prod
+
       - name: Strict TypeScript Compilation
         run: npm run typecheck
 

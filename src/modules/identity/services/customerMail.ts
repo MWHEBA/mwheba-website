@@ -24,9 +24,20 @@ export function secureAccountCookie() {
 }
 
 export function sameAccountOrigin(request: Request) {
-  const origin = request.headers.get('origin');
   const fetchSite = request.headers.get('sec-fetch-site');
-  return fetchSite !== 'cross-site' && (!origin || origin === new URL(request.url).origin || origin === customerSiteOrigin());
+  if (fetchSite === 'cross-site') return false;
+  const requestOrigin = new URL(request.url).origin;
+  const siteOrigin = customerSiteOrigin();
+  const isAllowed = (candidate: string) => candidate === requestOrigin || candidate === siteOrigin;
+  const origin = request.headers.get('origin');
+  if (origin) return isAllowed(origin);
+  const referer = request.headers.get('referer');
+  if (!referer) return true;
+  try {
+    return isAllowed(new URL(referer).origin);
+  } catch {
+    return false;
+  }
 }
 
 const unconfiguredMail: EmailAdapter = () => ({

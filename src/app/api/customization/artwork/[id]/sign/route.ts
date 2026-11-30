@@ -4,6 +4,7 @@ import configPromise from '@/payload.config';
 import { CART_COOKIE_NAME, cartRelationId } from '@/modules/cart-checkout/services/cartStorage';
 import { applyCartCookie, resolveCartRequest } from '@/modules/cart-checkout/services/cartRequest';
 import { hasRole } from '@/modules/identity/access/roles';
+import { sameAccountOrigin } from '@/modules/identity/services/customerMail';
 import { createArtworkDownloadToken } from '@/modules/customization/lib/privateStorage';
 import type { ArtworkAsset } from '@/payload-types';
 
@@ -19,6 +20,9 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  if (!sameAccountOrigin(req)) {
+    return NextResponse.json({ error: 'FORBIDDEN_ORIGIN', message: 'Forbidden request origin.' }, { status: 403 });
+  }
   let guestCookie: Awaited<ReturnType<typeof resolveCartRequest>>['guestCookie'] = null;
   const respond = (body: object, status = 200) =>
     applyCartCookie(NextResponse.json(body, { status }), guestCookie);

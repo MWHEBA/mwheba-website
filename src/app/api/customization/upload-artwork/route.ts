@@ -3,8 +3,9 @@ import { getPayload } from 'payload';
 import configPromise from '@/payload.config';
 import { CART_COOKIE_NAME, cartRelationId, isRetiredCart, withCartLock } from '@/modules/cart-checkout/services/cartStorage';
 import { applyCartCookie, resolveCartRequest } from '@/modules/cart-checkout/services/cartRequest';
-import { validateArtworkFile } from '@/modules/customization/lib/fileValidation';
+import { MAX_FILE_SIZE, validateArtworkFile } from '@/modules/customization/lib/fileValidation';
 import { saveArtworkFile, cleanupUploadedArtwork } from '@/modules/customization/lib/privateStorage';
+import { sameAccountOrigin } from '@/modules/identity/services/customerMail';
 import type { ArtworkAsset } from '@/payload-types';
 
 /**
@@ -19,6 +20,9 @@ import type { ArtworkAsset } from '@/payload-types';
  * 6. Atomic binding to cart line item under withCartLock PostgreSQL advisory lock with safe rollback
  */
 export async function POST(req: NextRequest) {
+  if (!sameAccountOrigin(req)) {
+    return NextResponse.json({ error: 'FORBIDDEN_ORIGIN', message: 'Forbidden request origin.' }, { status: 403 });
+  }
   let guestCookie: Awaited<ReturnType<typeof resolveCartRequest>>['guestCookie'] = null;
   const respond = (body: object, status = 200) =>
     applyCartCookie(NextResponse.json(body, { status }), guestCookie);
@@ -94,6 +98,16 @@ export async function POST(req: NextRequest) {
           422
         );
       }
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      return respond(
+        {
+          error: 'FILE_TOO_LARGE',
+          message: `File size exceeds the maximum allowed limit of ${Math.round(MAX_FILE_SIZE / (1024 * 1024))}MB.`,
+        },
+        413
+      );
     }
 
     const originalFilename = file.name || 'artwork.dat';

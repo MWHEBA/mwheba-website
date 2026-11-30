@@ -7,6 +7,10 @@ import { isStorefrontCustomer } from '@/modules/identity/access/roles';
 import { accountLocale, normalizeCustomerEmail, safeAccountReturnTo, validCustomerEmail } from '@/modules/identity/logic/accountPaths';
 import { accountProfile, customerAddressID, listCustomerAddresses, ownedCustomerAddress, payloadAccountCookie } from '@/modules/identity/services/customerAccount';
 import { customerSiteOrigin, hasTransactionalEmail, sameAccountOrigin } from '@/modules/identity/services/customerMail';
+import { recordSecurityAudit } from '@/modules/identity/services/securityAudit';
+import { revokeUserSessions, verifyStepUpPassword } from '@/modules/identity/services/sessionSecurity';
+import { checkRateLimitPersistent } from '@/modules/content/lib/inquiryRateLimiter';
+import { resolveClientIp } from '@/shared/lib/clientIp';
 
 function readFields(input: Record<string, unknown>, lengths: Record<string, number>) {
   const fields: Record<string, string> = {};
@@ -58,11 +62,45 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     const payload = await getPayload({ config });
 
+    if (operation === 'login' || operation === 'forgot-password' || operation === 'reset-password') {
+      const clientIp = resolveClientIp(request.headers);
+      const scopedSubject =
+        operation === 'reset-password' ? clientIp : `${clientIp}:${email || 'anonymous'}`;
+      const limit = await checkRateLimitPersistent(payload, scopedSubject, {
+        keyPrefix: `account:${operation}:`,
+        maxAttempts: operation === 'forgot-password' ? 5 : operation === 'reset-password' ? 20 : 10,
+        windowMinutes: 15,
+      });
+      if (!limit.allowed) {
+        await recordSecurityAudit(payload, {
+          event: 'rate_limit_blocked',
+          severity: 'warn',
+          actorEmail: email || undefined,
+          ipAddress: clientIp,
+          route: `/api/account/${operation}`,
+        });
+        const retryAfter = String(limit.retryAfterSeconds ?? 900);
+        return NextResponse.json(
+          { success: false, error: 'TOO_MANY_REQUESTS' },
+          { status: 429, headers: { 'Retry-After': retryAfter, 'Cache-Control': 'private, no-store' } }
+        );
+      }
+    }
+
     if (operation === 'login') {
       if (!validCustomerEmail(email) || !password || password.length > 128) return loginInvalid();
       const { token, user } = await payload.login({ collection: 'users', data: { email, password },
         depth: 0, context: storefrontContext });
-      if (!token || !isStorefrontCustomer(user)) return loginInvalid();
+      if (!token || !isStorefrontCustomer(user)) {
+        await recordSecurityAudit(payload, {
+          event: 'login_failed',
+          severity: 'warn',
+          actorEmail: email,
+          ipAddress: resolveClientIp(request.headers),
+          route: '/api/account/login',
+        });
+        return loginInvalid();
+      }
       const addresses = json ? await listCustomerAddresses(payload, user) : [];
       const response = respond(returnTo, 200, undefined, { profile: accountProfile(user), addresses });
       const signedCartCookie = request.cookies.get(CART_COOKIE_NAME)?.value;
@@ -81,6 +119,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     if (operation === 'forgot-password') {
+      await recordSecurityAudit(payload, {
+        event: 'password_reset_requested',
+        severity: 'info',
+        actorEmail: validCustomerEmail(email) ? email : undefined,
+        ipAddress: resolveClientIp(request.headers),
+        route: '/api/account/forgot-password',
+      });
       if (validCustomerEmail(email) && customerSiteOrigin() && hasTransactionalEmail(payload)) {
         const { docs: [target] } = await payload.find({ collection: 'users', where: { email: { equals: email } },
           limit: 1, depth: 0, select: { roles: true } });
@@ -95,6 +140,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       const token = typeof input.token === 'string' ? input.token : '';
       if (!/^[a-f0-9]{40}$/.test(token) || password.length < 8 || password.length > 128) return resetInvalid();
       await payload.resetPassword({ collection: 'users', data: { token, password }, overrideAccess: false, context: storefrontContext });
+      await recordSecurityAudit(payload, {
+        event: 'password_reset_completed',
+        severity: 'info',
+        ipAddress: resolveClientIp(request.headers),
+        route: '/api/account/reset-password',
+      });
       const response = respond(withStatus(`${account}/login`, 'reset', true));
       response.headers.append('Set-Cookie', payloadAccountCookie(payload));
       return response;
@@ -105,9 +156,59 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       if (isStorefrontCustomer(user)) {
         const req = await createLocalReq({ user, req: { headers: request.headers } }, payload);
         await logoutOperation({ collection: payload.collections.users, req });
+        await recordSecurityAudit(payload, {
+          event: 'logout',
+          severity: 'info',
+          actorId: user.id,
+          actorEmail: user.email,
+          targetUserId: user.id,
+          ipAddress: resolveClientIp(request.headers),
+          route: '/api/account/logout',
+        });
       }
       const response = respond(`${account}/login`);
       if (!user || isStorefrontCustomer(user)) response.headers.append('Set-Cookie', payloadAccountCookie(payload));
+      return response;
+    }
+
+    if (operation === 'logout-all') {
+      if (!isStorefrontCustomer(user)) return invalidAuth();
+      await revokeUserSessions(payload, user.id, {
+        reason: 'customer_logout_all',
+        actorId: user.id,
+        actorEmail: user.email,
+        route: '/api/account/logout-all',
+      });
+      const response = respond(`${account}/login`);
+      response.headers.append('Set-Cookie', payloadAccountCookie(payload));
+      return response;
+    }
+
+    if (operation === 'change-password') {
+      if (!isStorefrontCustomer(user)) return invalidAuth();
+      const newPassword = typeof input.newPassword === 'string' ? input.newPassword : password;
+      if (newPassword.length < 8 || newPassword.length > 128) {
+        return editFailure(`${account}/profile`, 400, 'INVALID_PASSWORD_LENGTH');
+      }
+      const stepUpOk = await verifyStepUpPassword(
+        payload,
+        { id: user.id, email: user.email },
+        input.currentPassword,
+        { action: 'change_password', route: '/api/account/change-password' }
+      );
+      if (!stepUpOk) {
+        return editFailure(`${account}/profile`, 403, 'STEP_UP_VERIFICATION_FAILED');
+      }
+      await payload.update({
+        collection: 'users',
+        id: user.id,
+        data: { password: newPassword },
+        user,
+        depth: 0,
+        overrideAccess: false,
+      });
+      const response = respond(withStatus(`${account}/login`, 'reset'));
+      response.headers.append('Set-Cookie', payloadAccountCookie(payload));
       return response;
     }
 
@@ -149,7 +250,21 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     return NextResponse.json({ success: false, error: 'ACCOUNT_OPERATION_NOT_FOUND' }, { status: 404 });
   } catch {
-    if (operation === 'login') return loginInvalid();
+    if (operation === 'login') {
+      try {
+        const payload = await getPayload({ config });
+        await recordSecurityAudit(payload, {
+          event: 'login_failed',
+          severity: 'warn',
+          actorEmail: email || undefined,
+          ipAddress: resolveClientIp(request.headers),
+          route: '/api/account/login',
+        });
+      } catch {
+        // Ignore audit failure in error path
+      }
+      return loginInvalid();
+    }
     if (operation === 'forgot-password') return recoverySent();
     if (operation === 'reset-password') return resetInvalid();
     if (operation === 'profile' || operation === 'addresses') return editFailure(`${account}/${operation}`);

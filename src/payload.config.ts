@@ -6,6 +6,7 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical';
 import { ecommercePlugin } from '@payloadcms/plugin-ecommerce';
 
 import { Users } from './modules/identity/collections/Users';
+import { SecurityAuditLogs } from './modules/identity/collections/SecurityAuditLogs';
 import { hasRole, isStorefrontCustomer } from './modules/identity/access/roles';
 import { customerEmailAdapter, customerSiteOrigin } from './modules/identity/services/customerMail';
 import { Media } from './modules/customization/collections/Media';
@@ -47,11 +48,24 @@ import { signPrivateMedia, downloadPrivateMedia } from './modules/customization/
 const dbUri = process.env.DATABASE_URI || 'postgres://postgres@127.0.0.1:5432/mwheba_dev';
 const isPostgres = dbUri.startsWith('postgres://') || dbUri.startsWith('postgresql://');
 
+export function resolvePayloadSecret(): string {
+  const secret = process.env.PAYLOAD_SECRET?.trim();
+  if (secret && secret.length >= 32) {
+    return secret;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'SECURITY_CONFIGURATION_ERROR: PAYLOAD_SECRET (minimum 32 characters) must be configured in production.'
+    );
+  }
+  return secret || 'mwheba-dev-foundation-secret-key-32chars-min';
+}
+
 export default buildConfig({
   sharp,
   email: customerEmailAdapter(),
   serverURL: customerSiteOrigin(),
-  secret: process.env.PAYLOAD_SECRET || 'mwheba-dev-foundation-secret-key-32chars-min',
+  secret: resolvePayloadSecret(),
   admin: {
     user: Users.slug,
     components: {
@@ -81,6 +95,7 @@ export default buildConfig({
   ],
   collections: [
     Users,
+    SecurityAuditLogs,
     Pages,
     PortfolioProjects,
     BlogPosts,

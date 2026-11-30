@@ -21,13 +21,60 @@ DB_USER="${POSTGRES_USER:-postgres}"
 DB_HOST="${POSTGRES_HOST:-localhost}"
 DB_PORT="${POSTGRES_PORT:-5432}"
 STORAGE_DIR="${STORAGE_DIR:-./storage}"
+BACKUP_DIR="${BACKUP_DIR:-/backups/mwheba}"
+SKIP_PRE_RESTORE_BACKUP="${SKIP_PRE_RESTORE_BACKUP:-false}"
+BACKUP_ENCRYPTION_KEY_FILE="${BACKUP_ENCRYPTION_KEY_FILE:-}"
+BACKUP_ENCRYPTION_KEY="${BACKUP_ENCRYPTION_KEY:-}"
+
+if [ -n "${BACKUP_ENCRYPTION_KEY_FILE}" ] && [ -f "${BACKUP_ENCRYPTION_KEY_FILE}" ]; then
+  BACKUP_ENCRYPTION_KEY="$(cat "${BACKUP_ENCRYPTION_KEY_FILE}")"
+fi
 
 if [ ! -f "${DB_DUMP_FILE}" ]; then
   echo "Error: Database dump file not found: ${DB_DUMP_FILE}"
   exit 1
 fi
 
+TEMP_FILES=()
+cleanup_temp_files() {
+  for f in "${TEMP_FILES[@]:-}"; do
+    [ -n "${f}" ] && [ -f "${f}" ] && rm -f "${f}"
+  done
+}
+trap cleanup_temp_files EXIT
+
+if [[ "${DB_DUMP_FILE}" == *.enc ]]; then
+  if [ -z "${BACKUP_ENCRYPTION_KEY}" ]; then
+    echo "Error: Encrypted dump provided (${DB_DUMP_FILE}) but BACKUP_ENCRYPTION_KEY is not set." >&2
+    exit 1
+  fi
+  DECRYPTED_DUMP="$(mktemp /tmp/mwheba_restore_db_XXXXXX.dump)"
+  TEMP_FILES+=("${DECRYPTED_DUMP}")
+  openssl enc -d -aes-256-cbc -pbkdf2 -in "${DB_DUMP_FILE}" -out "${DECRYPTED_DUMP}" -pass env:BACKUP_ENCRYPTION_KEY
+  DB_DUMP_FILE="${DECRYPTED_DUMP}"
+fi
+
+if [ -n "${STORAGE_TAR_FILE}" ] && [ -f "${STORAGE_TAR_FILE}" ] && [[ "${STORAGE_TAR_FILE}" == *.enc ]]; then
+  if [ -z "${BACKUP_ENCRYPTION_KEY}" ]; then
+    echo "Error: Encrypted storage archive provided (${STORAGE_TAR_FILE}) but BACKUP_ENCRYPTION_KEY is not set." >&2
+    exit 1
+  fi
+  DECRYPTED_STORAGE="$(mktemp /tmp/mwheba_restore_storage_XXXXXX.tar.gz)"
+  TEMP_FILES+=("${DECRYPTED_STORAGE}")
+  openssl enc -d -aes-256-cbc -pbkdf2 -in "${STORAGE_TAR_FILE}" -out "${DECRYPTED_STORAGE}" -pass env:BACKUP_ENCRYPTION_KEY
+  STORAGE_TAR_FILE="${DECRYPTED_STORAGE}"
+fi
+
 echo "[$(date -u +"%Y-%m-%dT%H:%M:%SZ")] Starting restoration drill into ${DB_NAME}..."
+
+# 0. Pre-Destructive Operation Safety Snapshot
+if [ "${SKIP_PRE_RESTORE_BACKUP}" != "true" ]; then
+  PRE_RESTORE_DIR="${BACKUP_DIR}/pre_restore"
+  mkdir -p "${PRE_RESTORE_DIR}"
+  PRE_RESTORE_FILE="${PRE_RESTORE_DIR}/mwheba_db_pre_restore_$(date +"%Y%m%d_%H%M%S").dump"
+  echo "[$(date -u +"%Y-%m-%dT%H:%M:%SZ")] Capturing pre-destructive safety dump at ${PRE_RESTORE_FILE}..."
+  PGPASSWORD="${POSTGRES_PASSWORD:-}" pg_dump -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -F c -b -f "${PRE_RESTORE_FILE}" "${DB_NAME}" || true
+fi
 
 # 1. Terminate existing connections and recreate database
 echo "[$(date -u +"%Y-%m-%dT%H:%M:%SZ")] Terminating active database connections..."
