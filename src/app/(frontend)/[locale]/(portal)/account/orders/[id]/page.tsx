@@ -269,7 +269,7 @@ export default async function CustomerOrderPage({ params }: OrderPageProps) {
                   padding: '0.5rem 1rem',
                   borderRadius: 'var(--radius-sm)',
                   backgroundColor: 'var(--brand-primary)',
-                  color: 'var(--text-inverse)',
+                  color: 'var(--text-inverted)',
                   fontSize: '0.8125rem',
                   fontWeight: 600,
                   textDecoration: 'none',

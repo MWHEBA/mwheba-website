@@ -2,17 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getPayload } from 'payload';
 import configPromise from '@/payload.config';
 import { hasRole } from '@/modules/identity/access/roles';
+import { isAuthorizedCronRequest } from '@/shared/lib/cronAuth';
 import {
   dispatchOrderConfirmation,
   listOrderNotificationsNeedingAttention,
   processPendingOrderNotifications,
 } from '@/modules/orders/services/orderNotificationOutbox';
-
-function isAuthorizedCron(request: NextRequest): boolean {
-  const cronSecret = process.env.CRON_SECRET?.trim();
-  const authHeader = request.headers.get('authorization');
-  return Boolean(cronSecret && authHeader === `Bearer ${cronSecret}`);
-}
 
 export async function GET(request: NextRequest) {
   const payload = await getPayload({ config: configPromise });
@@ -28,7 +23,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const payload = await getPayload({ config: configPromise });
   const { user } = await payload.auth({ headers: request.headers });
-  const authorized = isAuthorizedCron(request) || hasRole(user, ['super_admin', 'operations']);
+  const authorized = isAuthorizedCronRequest(request) || hasRole(user, ['super_admin', 'operations']);
   if (!authorized) {
     return NextResponse.json({ error: 'FORBIDDEN' }, { status: 403 });
   }

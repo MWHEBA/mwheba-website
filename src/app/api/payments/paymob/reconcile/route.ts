@@ -2,12 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getPayload } from 'payload';
 import configPromise from '@/payload.config';
 import { hasRole } from '@/modules/identity/access/roles';
+import { isAuthorizedCronRequest } from '@/shared/lib/cronAuth';
 import { expirePendingPaymobAttempts } from '@/modules/payments/services/paymobInitiation';
 
 function isAuthorizedCronOrStaff(request: NextRequest, user: unknown): boolean {
-  const cronSecret = process.env.CRON_SECRET?.trim();
-  const authHeader = request.headers.get('authorization');
-  if (cronSecret && authHeader === `Bearer ${cronSecret}`) {
+  if (isAuthorizedCronRequest(request)) {
     return true;
   }
   return hasRole(user as any, ['super_admin', 'operations', 'finance']);

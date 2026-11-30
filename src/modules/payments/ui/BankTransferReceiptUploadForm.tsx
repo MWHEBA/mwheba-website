@@ -371,7 +371,7 @@ export function BankTransferReceiptUploadForm({
               padding: '0.85rem',
               borderRadius: 'var(--radius-sm)',
               backgroundColor: 'var(--brand-primary)',
-              color: 'var(--text-inverse)',
+              color: 'var(--text-inverted)',
               fontWeight: 700,
               fontSize: '0.9375rem',
               border: 'none',

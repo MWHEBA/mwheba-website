@@ -13,10 +13,10 @@ export const Coupons: CollectionConfig = {
     defaultColumns: ['code', 'discountType', 'discountValue', 'isActive', 'usedCount', 'maxUses', 'expiresAt'],
   },
   access: {
-    read: ({ req }) => hasRole(req.user, ['super_admin', 'operations', 'finance']),
-    create: ({ req }) => hasRole(req.user, ['super_admin', 'operations', 'finance']),
-    update: ({ req }) => hasRole(req.user, ['super_admin', 'operations', 'finance']),
-    delete: ({ req }) => hasRole(req.user, ['super_admin', 'operations', 'finance']),
+    read: ({ req }) => hasRole(req.user, ['super_admin', 'operations', 'finance', 'marketer']),
+    create: ({ req }) => hasRole(req.user, ['super_admin', 'operations', 'finance', 'marketer']),
+    update: ({ req }) => hasRole(req.user, ['super_admin', 'operations', 'finance', 'marketer']),
+    delete: ({ req }) => hasRole(req.user, ['super_admin', 'operations', 'finance', 'marketer']),
   },
   hooks: {
     beforeValidate: [
