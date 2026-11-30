@@ -93,6 +93,58 @@ async function seed() {
   }
 
   // 4. Create sample Physical Product: Thermal Travel Mug (MOQ 10, variants, printing fee 35 EGP)
+  const existingColorType = await payload.find({
+    collection: 'variantTypes',
+    where: { name: { equals: 'color' } },
+    limit: 1,
+  });
+
+  let colorType = existingColorType.docs[0];
+  if (!colorType) {
+    colorType = await payload.create({
+      collection: 'variantTypes',
+      data: {
+        name: 'color',
+        label: 'Color',
+      },
+    });
+    logger.info('Created variantType: color');
+  }
+
+  const variantColors = [
+    { name: 'Matte Black', value: 'matte-black', sku: 'MUG-MATTE-BLACK', price: 250 },
+    { name: 'Pearl White', value: 'pearl-white', sku: 'MUG-PEARL-WHITE', price: 250 },
+    { name: 'Brushed Silver', value: 'brushed-silver', sku: 'MUG-BRUSHED-SILVER', price: 260 },
+  ];
+
+  const optionIdByValue = new Map<string, number>();
+  for (const v of variantColors) {
+    const existingOpt = await payload.find({
+      collection: 'variantOptions',
+      where: {
+        and: [
+          { variantType: { equals: colorType.id } },
+          { value: { equals: v.value } },
+        ],
+      },
+      limit: 1,
+    });
+    if (existingOpt.docs.length > 0) {
+      optionIdByValue.set(v.value, Number(existingOpt.docs[0].id));
+    } else {
+      const createdOpt = await payload.create({
+        collection: 'variantOptions',
+        data: {
+          variantType: colorType.id,
+          label: v.name,
+          value: v.value,
+        },
+      });
+      optionIdByValue.set(v.value, Number(createdOpt.id));
+      logger.info(`Created variantOption: ${v.name}`);
+    }
+  }
+
   const mugSlug = 'premium-thermal-mug';
   const existingMug = await payload.find({
     collection: 'products',
@@ -113,33 +165,41 @@ async function seed() {
         basePrice: 250,
         customizationFee: 35,
         enableVariants: true,
+        variantTypes: [colorType.id],
         _status: 'published',
       },
     });
     logger.info(`Created physical product: ${mugProduct.title}`);
+  } else {
+    logger.info(`Product ${mugSlug} already exists. Skipping product creation.`);
+  }
 
-    // Create variants for Product A: Matte Black, Pearl White, Brushed Silver
-    const variantColors = [
-      { name: 'Matte Black', price: 250 },
-      { name: 'Pearl White', price: 250 },
-      { name: 'Brushed Silver', price: 260 },
-    ];
-
-    for (const v of variantColors) {
+  for (const v of variantColors) {
+    const existingVariant = await payload.find({
+      collection: 'variants',
+      where: {
+        and: [
+          { product: { equals: mugProduct.id } },
+          { sku: { equals: v.sku } },
+        ],
+      },
+      limit: 1,
+    });
+    if (existingVariant.docs.length === 0) {
+      const optionId = optionIdByValue.get(v.value);
       await payload.create({
         collection: 'variants',
         data: {
           title: v.name,
+          sku: v.sku,
           product: mugProduct.id,
           priceInEGP: v.price,
           _status: 'published',
-          options: [],
+          options: optionId != null ? [optionId] : [],
         },
       });
-      logger.info(`Created variant: ${v.name} for mug product.`);
+      logger.info(`Created variant: ${v.name} (${v.sku}) for mug product.`);
     }
-  } else {
-    logger.info(`Product ${mugSlug} already exists. Skipping.`);
   }
 
   // 5. Create sample Digital Service Package: Brand Identity Package (MOQ 1, zero shipping)
@@ -168,6 +228,37 @@ async function seed() {
     logger.info(`Created digital service package: ${serviceProduct.title}`);
   } else {
     logger.info(`Service ${serviceSlug} already exists. Skipping.`);
+  }
+
+  // 6. Configure MWHEBA MerchantProfile idempotently for local dev
+  const existingProfile = (await payload.findGlobal({
+    slug: 'merchant-profile',
+    overrideAccess: true,
+  })) as { isConfigured?: boolean } | null;
+
+  if (!existingProfile?.isConfigured) {
+    await payload.updateGlobal({
+      slug: 'merchant-profile',
+      overrideAccess: true,
+      data: {
+        isConfigured: true,
+        storeNameAr: 'وكالة موهبة',
+        storeNameEn: 'MWHEBA Agency',
+        legalNameAr: 'وكالة موهبة للدعاية والإعلان',
+        legalNameEn: 'MWHEBA Agency',
+        taglineAr: 'تصميم الهوية، تطوير المنصات وهدايا الشركات',
+        taglineEn: 'Branding, Digital Platforms & Merchandise',
+        descriptionAr:
+          'وكالة رائدة في مصر لخدمات الهوية التجارية، تطوير المواقع والتطبيقات، وتوريد وتصنيع هدايا الشركات والمطبوعات الدعائية.',
+        descriptionEn:
+          'Leading agency delivering branding, web engineering, digital marketing, and premium corporate merchandise in Egypt.',
+        enableCustomArtwork: true,
+        enableFixedServices: true,
+      },
+    });
+    logger.info('Configured MWHEBA MerchantProfile defaults.');
+  } else {
+    logger.info('MerchantProfile already configured. Skipping.');
   }
 
   logger.info('Database seeding completed successfully and idempotently.');

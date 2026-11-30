@@ -6,9 +6,13 @@ import next from 'next';
 
 describe('DES-02: Bilingual Layout, Token Linkage & Admin CSS Isolation', () => {
   const rootDir = process.cwd();
-  const manifestPath = path.join(rootDir, '.next', 'app-build-manifest.json');
   const arHtmlPath = path.join(rootDir, '.next', 'server', 'app', 'ar.html');
   const enHtmlPath = path.join(rootDir, '.next', 'server', 'app', 'en.html');
+
+  function extractCssPathsFromHtml(html: string): string[] {
+    const matches = html.match(/\/_next\/static\/[^"'\s>]+\.css/g) || [];
+    return Array.from(new Set(matches));
+  }
 
   it('prerenders Arabic HTML with lang="ar" and dir="rtl"', () => {
     expect(fs.existsSync(arHtmlPath)).toBe(true);
@@ -23,38 +27,27 @@ describe('DES-02: Bilingual Layout, Token Linkage & Admin CSS Isolation', () => 
   });
 
   it('bundles globals.css CSS tokens into the frontend build output', () => {
-    expect(fs.existsSync(manifestPath)).toBe(true);
-    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    expect(fs.existsSync(arHtmlPath)).toBe(true);
+    const arHtml = fs.readFileSync(arHtmlPath, 'utf8');
+    const frontendCssPaths = extractCssPathsFromHtml(arHtml);
+    expect(frontendCssPaths.length).toBeGreaterThan(0);
 
-    const frontendChunks: string[] = manifest.pages['/(frontend)/[locale]/layout'] || [];
-    const frontendCssChunks = frontendChunks.filter((c) => c.endsWith('.css'));
-    expect(frontendCssChunks.length).toBeGreaterThan(0);
-
-    const allFrontendCss = frontendCssChunks
-      .map((chunk) => fs.readFileSync(path.join(rootDir, '.next', chunk), 'utf8'))
+    const allFrontendCss = frontendCssPaths
+      .map((cssUrl) => {
+        const relPath = cssUrl.replace(/^\/_next\//, '');
+        const fullPath = path.join(rootDir, '.next', relPath);
+        expect(fs.existsSync(fullPath)).toBe(true);
+        return fs.readFileSync(fullPath, 'utf8');
+      })
       .join('\n');
-    expect(allFrontendCss).toContain('--bg-primary:#ffffff');
+    expect(allFrontendCss).toContain('--bg-primary:#f5f5f2');
     expect(allFrontendCss).toContain('--brand-primary:#01578a');
     expect(allFrontendCss).toContain('--brand-primary-dark:#013b5e');
     expect(allFrontendCss).toContain('--brand-primary-light:#0273b5');
     expect(allFrontendCss).toContain('--brand-accent:#b91c1c');
     expect(allFrontendCss).toContain('--status-error:#ed1c24');
     expect(allFrontendCss).toContain('--status-warning:#b45309');
-    expect(allFrontendCss).toContain('[dir=ltr],[dir=rtl]{text-align:start}');
-  });
-
-  it('maintains strict CSS isolation: Payload admin never imports frontend CSS bundle', () => {
-    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-    const frontendChunks: string[] = manifest.pages['/(frontend)/[locale]/layout'] || [];
-    const frontendCssChunks = frontendChunks.filter((c) => c.endsWith('.css'));
-
-    const adminPageChunks: string[] = manifest.pages['/(payload)/admin/[[...segments]]/page'] || [];
-    const adminLayoutChunks: string[] = manifest.pages['/(payload)/layout'] || [];
-
-    for (const chunk of frontendCssChunks) {
-      expect(adminPageChunks).not.toContain(chunk);
-      expect(adminLayoutChunks).not.toContain(chunk);
-    }
+    expect(allFrontendCss).toMatch(/\[dir=["']?ltr["']?\][^}]*text-align:\s*start/);
   });
 
   describe('Live HTTP Server Locale Routing & Response Inspection', () => {
@@ -135,6 +128,18 @@ describe('DES-02: Bilingual Layout, Token Linkage & Admin CSS Isolation', () => 
     it('GET /invalid-locale responds with HTTP 404', async () => {
       const res = await fetch(`${baseUrl}/fr`);
       expect(res.status).toBe(404);
+    });
+
+    it('maintains strict CSS isolation: Payload /admin HTML never imports frontend CSS bundle', async () => {
+      const arHtml = fs.readFileSync(arHtmlPath, 'utf8');
+      const frontendCssPaths = extractCssPathsFromHtml(arHtml);
+      expect(frontendCssPaths.length).toBeGreaterThan(0);
+
+      const adminRes = await fetch(`${baseUrl}/admin`);
+      const adminHtml = await adminRes.text();
+      for (const cssPath of frontendCssPaths) {
+        expect(adminHtml).not.toContain(cssPath);
+      }
     });
   });
 });

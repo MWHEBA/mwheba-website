@@ -3,12 +3,11 @@ import { getPayloadClient } from '@/lib/payload';
 import { SITE_URL } from '@/shared/lib/seo';
 
 /**
- * Dynamic Sitemap Generator.
- * Rendered on-demand (`force-dynamic`) so newly published CMS articles, pages,
- * and portfolio case studies appear immediately without requiring an application rebuild.
+ * Bounded-Cache Sitemap Generator (5-minute revalidation).
+ * Avoids uncached full-database scans on every bot hit while keeping newly
+ * published CMS articles, pages, and products fresh within 5 minutes.
  */
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 300;
 
 /**
  * Paginates through all published documents in batches to ensure
