@@ -11,6 +11,7 @@ import { getPayload } from 'payload';
 import { NextRequest } from 'next/server';
 import configPromise from '@/payload.config';
 import { confirmedTestDelivery, setTestPilotFulfillment, testBankTransfer, testPilotFulfillment } from './fixtures/pilotFulfillment';
+import { configureTestMerchantProfile } from './fixtures/merchantProfile';
 import { signCartId } from '@/modules/cart-checkout/logic/cartSession';
 import { CART_COOKIE_NAME, getOrCreateCart } from '@/modules/cart-checkout/services/cartStorage';
 import { createOrderFromCart as createOrderFromCartRaw } from '@/modules/orders/services/orderService';
@@ -87,9 +88,11 @@ describe('B2B-04: Mixed Cart, Inline Checkout Registration & Order Snapshots', (
   const cleanupProductIds: (string | number)[] = [];
 
   let restorePilotFulfillment: (() => Promise<void>) | undefined;
+  let restoreMerchantProfile: (() => Promise<void>) | undefined;
   beforeAll(async () => {
     payload = await getPayload({ config: configPromise });
     restorePilotFulfillment = await setTestPilotFulfillment(payload, { bankTransfer: true });
+    restoreMerchantProfile = await configureTestMerchantProfile(payload);
 
     // 1. Create a physical product with MOQ = 10, customization fee = 30 EGP
     physicalProductA = await payload.create({
@@ -230,6 +233,7 @@ describe('B2B-04: Mixed Cart, Inline Checkout Registration & Order Snapshots', (
   });
 
   afterAll(async () => {
+    await restoreMerchantProfile?.();
     await restorePilotFulfillment?.();
     // Clean up created orders
     for (const orderId of cleanupOrderIds) {

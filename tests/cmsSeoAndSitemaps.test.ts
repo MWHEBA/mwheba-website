@@ -3,7 +3,7 @@ import { getPayload } from 'payload';
 import config from '../src/payload.config';
 import { buildBilingualMetadata, SITE_URL } from '../src/shared/lib/seo';
 import robots from '../src/app/robots';
-import sitemap, { dynamic as sitemapDynamic, revalidate as sitemapRevalidate } from '../src/app/sitemap';
+import sitemap, { revalidate as sitemapRevalidate } from '../src/app/sitemap';
 
 describe('CMS-06: Technical SEO, Dynamic Sitemaps & OpenGraph Engine', () => {
   let payloadInstance: any;
@@ -99,6 +99,14 @@ describe('CMS-06: Technical SEO, Dynamic Sitemaps & OpenGraph Engine', () => {
       expect(disallow).toContain('/api/');
       expect(disallow).toContain('/ar/checkout');
       expect(disallow).toContain('/en/checkout');
+      expect(disallow).toContain('/ar/account');
+      expect(disallow).toContain('/ar/account/');
+      expect(disallow).toContain('/en/account');
+      expect(disallow).toContain('/en/account/');
+      expect(disallow).toContain('/ar/finance');
+      expect(disallow).toContain('/ar/finance/');
+      expect(disallow).toContain('/en/finance');
+      expect(disallow).toContain('/en/finance/');
       expect(disallow).toContain('/*preview*');
       expect(disallow).toContain('/*token*');
 
@@ -199,9 +207,8 @@ describe('CMS-06: Technical SEO, Dynamic Sitemaps & OpenGraph Engine', () => {
       }
     });
 
-    it('exports dynamic force-dynamic and revalidate 0 for immediate on-demand sitemap refresh', () => {
-      expect(sitemapDynamic).toBe('force-dynamic');
-      expect(sitemapRevalidate).toBe(0);
+    it('exports bounded 300-second revalidate window for sitemap caching', () => {
+      expect(sitemapRevalidate).toBe(300);
     });
 
     it('immediately reflects new content created dynamically after initial generation', async () => {

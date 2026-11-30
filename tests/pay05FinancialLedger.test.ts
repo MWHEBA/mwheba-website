@@ -5,6 +5,7 @@ import React from 'react';
 import { renderToString } from 'react-dom/server';
 import configPromise from '@/payload.config';
 import { confirmedTestDelivery, setTestPilotFulfillment } from './fixtures/pilotFulfillment';
+import { configureTestMerchantProfile } from './fixtures/merchantProfile';
 import { getOrCreateCart } from '@/modules/cart-checkout/services/cartStorage';
 import { buildCheckoutQuote } from '@/modules/orders/services/checkoutQuote';
 import { createOrderFromCart } from '@/modules/orders/services/orderService';
@@ -14,8 +15,8 @@ import { GET as receiptViewerGet } from '@/app/api/payments/bank-transfer/[id]/r
 import { saveArtworkFile } from '@/modules/customization/lib/privateStorage';
 import { submitBankTransfer } from '@/modules/payments/services/bankTransferService';
 import { FinanceVerificationPanel } from '@/modules/payments/ui/FinanceVerificationPanel';
-import FinanceVerificationPage from '@/app/(frontend)/[locale]/finance/verification/page';
-import CustomerOrderPage from '@/app/(frontend)/[locale]/account/orders/[id]/page';
+import FinanceVerificationPage from '@/app/(frontend)/[locale]/(portal)/finance/verification/page';
+import CustomerOrderPage from '@/app/(frontend)/[locale]/(portal)/account/orders/[id]/page';
 import { BankTransferReceiptUploadForm } from '@/modules/payments/ui/BankTransferReceiptUploadForm';
 
 describe('PAY-05: Financial Ledger, Tax Review Boundary & Deferred Gateway Maintenance', () => {
@@ -42,6 +43,7 @@ describe('PAY-05: Financial Ledger, Tax Review Boundary & Deferred Gateway Maint
   const unique = () => `${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
 
   let restorePilotFulfillment: (() => Promise<void>) | undefined;
+  let restoreMerchantProfile: (() => Promise<void>) | undefined;
   beforeAll(async () => {
     payload = await getPayload({ config: configPromise });
     restorePilotFulfillment = await setTestPilotFulfillment(payload, {
@@ -51,6 +53,7 @@ describe('PAY-05: Financial Ledger, Tax Review Boundary & Deferred Gateway Maint
         { regionCode: 'EG-BA', amount: 120, codAllowed: true },
       ],
     });
+    restoreMerchantProfile = await configureTestMerchantProfile(payload);
     const password = 'Password2026!';
 
     customerUser = await payload.create({
@@ -148,6 +151,7 @@ describe('PAY-05: Financial Ledger, Tax Review Boundary & Deferred Gateway Maint
   });
 
   afterAll(async () => {
+    await restoreMerchantProfile?.();
     await restorePilotFulfillment?.();
     const del = async (collection: string, id: any, context?: any) => {
       try {
@@ -312,16 +316,30 @@ describe('PAY-05: Financial Ledger, Tax Review Boundary & Deferred Gateway Maint
       }
     });
 
-    it('permanently locks Paymob endpoint returning 404 PAYMOB_DISABLED and cannot be toggled on via ENABLE_PAYMOB_GATEWAY alone', async () => {
+    it('keeps Paymob endpoint disabled (404 PAYMOB_DISABLED) unless ENABLE_PAYMOB_GATEWAY=true, and fails closed without PAYMOB_HMAC_SECRET', async () => {
       const config = (await configPromise) as any;
       const paymobEndpoint = config.endpoints?.find((e: any) => e.path === '/paymob/webhook');
       expect(paymobEndpoint).toBeDefined();
 
-      const response = await paymobEndpoint.handler({} as any);
-      expect(response.status).toBe(404);
-      const data = await response.json();
-      expect(data.error).toBe('PAYMOB_DISABLED');
-      expect(data.message).toContain('Paymob gateway is formally deferred to Phase 2 per Decision D-008');
+      const prevFlag = process.env.ENABLE_PAYMOB_GATEWAY;
+      const prevSecret = process.env.PAYMOB_HMAC_SECRET;
+      try {
+        delete process.env.ENABLE_PAYMOB_GATEWAY;
+        const disabledRes = await paymobEndpoint.handler({} as any);
+        expect(disabledRes.status).toBe(404);
+        const disabledData = await disabledRes.json();
+        expect(disabledData.error).toBe('PAYMOB_DISABLED');
+
+        process.env.ENABLE_PAYMOB_GATEWAY = 'true';
+        delete process.env.PAYMOB_HMAC_SECRET;
+        const missingSecretRes = await paymobEndpoint.handler({} as any);
+        expect(missingSecretRes.status).toBe(500);
+      } finally {
+        if (prevFlag === undefined) delete process.env.ENABLE_PAYMOB_GATEWAY;
+        else process.env.ENABLE_PAYMOB_GATEWAY = prevFlag;
+        if (prevSecret === undefined) delete process.env.PAYMOB_HMAC_SECRET;
+        else process.env.PAYMOB_HMAC_SECRET = prevSecret;
+      }
     });
   });
 

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
+import { getDeploymentOrigin } from './deploymentOrigin';
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://mwheba.com';
+export const SITE_URL = getDeploymentOrigin() || 'https://example.com';
 
 export interface BilingualMetadataInput {
   title: string;

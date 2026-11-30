@@ -6,6 +6,8 @@ export const PaymentEvents: CollectionConfig = {
   admin: {
     useAsTitle: 'providerEventId',
     defaultColumns: ['providerEventId', 'providerTransactionId', 'provider', 'status', 'createdAt'],
+    group: 'Finance',
+    hidden: ({ user }) => !hasRole(user, ['super_admin']),
   },
   access: {
     read: ({ req }) => hasRole(req.user, ['super_admin', 'finance']),

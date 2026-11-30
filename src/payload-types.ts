@@ -148,11 +148,13 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('ar' | 'en') | ('ar' | 'en')[];
   globals: {
+    'merchant-profile': MerchantProfile;
     navigation: Navigation;
     'inquiry-settings': InquirySetting;
     'commerce-settings': CommerceSetting;
   };
   globalsSelect: {
+    'merchant-profile': MerchantProfileSelect<false> | MerchantProfileSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
     'inquiry-settings': InquirySettingsSelect<false> | InquirySettingsSelect<true>;
     'commerce-settings': CommerceSettingsSelect<false> | CommerceSettingsSelect<true>;
@@ -2437,6 +2439,37 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "merchant-profile".
+ */
+export interface MerchantProfile {
+  id: number;
+  isConfigured?: boolean | null;
+  storeNameAr?: string | null;
+  storeNameEn?: string | null;
+  legalNameAr?: string | null;
+  legalNameEn?: string | null;
+  taglineAr?: string | null;
+  taglineEn?: string | null;
+  descriptionAr?: string | null;
+  descriptionEn?: string | null;
+  logo?: (number | null) | Media;
+  favicon?: (number | null) | Media;
+  brandPrimary?: string | null;
+  brandPrimaryDark?: string | null;
+  brandPrimaryLight?: string | null;
+  brandAccent?: string | null;
+  supportEmail?: string | null;
+  supportPhone?: string | null;
+  whatsappNumber?: string | null;
+  addressAr?: string | null;
+  addressEn?: string | null;
+  enableCustomArtwork?: boolean | null;
+  enableFixedServices?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "navigation".
  */
 export interface Navigation {
@@ -2471,7 +2504,7 @@ export interface Navigation {
  */
 export interface InquirySetting {
   id: number;
-  recipientEmail: string;
+  recipientEmail?: string | null;
   emailSubjectTemplate: string;
   emailBodyTemplate: string;
   enableRealDispatch?: boolean | null;
@@ -2544,6 +2577,37 @@ export interface CommerceSetting {
     | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "merchant-profile_select".
+ */
+export interface MerchantProfileSelect<T extends boolean = true> {
+  isConfigured?: T;
+  storeNameAr?: T;
+  storeNameEn?: T;
+  legalNameAr?: T;
+  legalNameEn?: T;
+  taglineAr?: T;
+  taglineEn?: T;
+  descriptionAr?: T;
+  descriptionEn?: T;
+  logo?: T;
+  favicon?: T;
+  brandPrimary?: T;
+  brandPrimaryDark?: T;
+  brandPrimaryLight?: T;
+  brandAccent?: T;
+  supportEmail?: T;
+  supportPhone?: T;
+  whatsappNumber?: T;
+  addressAr?: T;
+  addressEn?: T;
+  enableCustomArtwork?: T;
+  enableFixedServices?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

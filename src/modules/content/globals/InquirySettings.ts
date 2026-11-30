@@ -12,14 +12,14 @@ export const InquirySettings: GlobalConfig = {
     {
       name: 'recipientEmail',
       type: 'text',
-      defaultValue: 'sales@mwheba.com',
-      required: true,
+      defaultValue: '',
+      required: false,
       label: 'Sales Team Notification Recipient Email',
     },
     {
       name: 'emailSubjectTemplate',
       type: 'text',
-      defaultValue: '[MWHEBA Lead] استفسار مشروع جديد من {{fullName}} ({{companyName}})',
+      defaultValue: '[New Lead] استفسار مشروع جديد من {{fullName}} ({{companyName}})',
       required: true,
       label: 'Notification Email Subject Template',
     },

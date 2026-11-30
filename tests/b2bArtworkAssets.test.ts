@@ -1,4 +1,5 @@
 import { openFixtureStock } from './fixtures/inventory';
+import { configureTestMerchantProfile } from './fixtures/merchantProfile';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { getPayload } from 'payload';
 import { NextRequest } from 'next/server';
@@ -37,12 +38,14 @@ describe('B2B-03: Line-Level Artwork Asset Management & Private Storage Pipeline
   const createdAssetIds: (string | number)[] = [];
   const createdCartIds: (string | number)[] = [];
   const testFilesToClean: string[] = [];
+  let restoreMerchantProfile: (() => Promise<void>) | undefined;
 
   beforeAll(async () => {
     process.env.MEDIA_SIGNING_SECRET = process.env.MEDIA_SIGNING_SECRET || 'mwheba-media-signing-secret-dev-2026-32chars';
     process.env.PAYLOAD_SECRET = process.env.PAYLOAD_SECRET || 'mwheba-dev-foundation-secret-key-32chars-min';
 
     payload = await getPayload({ config: configPromise });
+    restoreMerchantProfile = await configureTestMerchantProfile(payload);
 
     // 1. Initialize two separate test guest carts
     testCartA = await getOrCreateCart(payload);
@@ -99,6 +102,7 @@ describe('B2B-03: Line-Level Artwork Asset Management & Private Storage Pipeline
   });
 
   afterAll(async () => {
+    await restoreMerchantProfile?.();
     // Cleanup created database records
     for (const id of createdAssetIds) {
       try {

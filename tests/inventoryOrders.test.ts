@@ -13,6 +13,7 @@ import { adjustInventoryStock } from '@/modules/inventory/services/inventoryServ
 import type { CheckoutQuote } from '@/modules/orders/services/checkoutQuote';
 import type { Cart, User } from '@/payload-types';
 import { confirmedTestDelivery, setTestPilotFulfillment } from './fixtures/pilotFulfillment';
+import { configureTestMerchantProfile } from './fixtures/merchantProfile';
 
 const origin = 'http://localhost:3000';
 const shippingAddress = { governorate: 'EG-C', city: 'Cairo', streetAddress: '3 Synthetic Test Street' };
@@ -21,6 +22,7 @@ describe('Inventory and order consistency on PostgreSQL', () => {
   let payload: Payload;
   let db: PostgresAdapter['drizzle'];
   let restoreFulfillment: (() => Promise<void>) | undefined;
+  let restoreMerchantProfile: (() => Promise<void>) | undefined;
   let operator: User;
   let operatorToken: string;
   let financeToken: string;
@@ -40,13 +42,17 @@ describe('Inventory and order consistency on PostgreSQL', () => {
     payload = await getPayload({ config });
     db = (payload.db as unknown as PostgresAdapter).drizzle;
     restoreFulfillment = await setTestPilotFulfillment(payload, { bankTransfer: true });
+    restoreMerchantProfile = await configureTestMerchantProfile(payload);
     ({ user: operator, token: operatorToken } = await createActor('operations'));
     ({ token: financeToken } = await createActor('finance'));
     ({ token: catalogToken } = await createActor('catalog_manager'));
     ({ token: customerToken } = await createActor('customer'));
   });
 
-  afterAll(async () => { await restoreFulfillment?.(); });
+  afterAll(async () => {
+    await restoreMerchantProfile?.();
+    await restoreFulfillment?.();
+  });
 
   async function product(kind: 'simple' | 'variable' | 'service' = 'simple') {
     const suffix = randomUUID();

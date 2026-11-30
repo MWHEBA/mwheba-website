@@ -1,4 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
+import { configureTestMerchantProfile } from './fixtures/merchantProfile';
 import React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +20,7 @@ import {
 import { buildBilingualMetadata, SITE_URL } from '../src/shared/lib/seo';
 import { safeJsonLdReplacer } from '../src/shared/lib/safeJsonLd';
 import FrontendLayout from '../src/app/(frontend)/[locale]/layout';
-import ProductDetailPage from '../src/app/(frontend)/[locale]/store/[slug]/page';
+import ProductDetailPage from '../src/app/(frontend)/[locale]/(storefront)/store/[slug]/page';
 
 describe('MIG-04: Technical SEO, Verified Schema.org & Rendered Page Structured Data', () => {
   describe('1. Schema Generator Zero-Placeholder & Physical Asset Verification', () => {
@@ -144,6 +145,22 @@ describe('MIG-04: Technical SEO, Verified Schema.org & Rendered Page Structured 
   });
 
   describe('2. Direct Page Component Rendered JSON-LD Verification', () => {
+    let restoreMerchantProfile: (() => Promise<void>) | undefined;
+
+    beforeAll(async () => {
+      const payload = await getPayloadClient();
+      restoreMerchantProfile = await configureTestMerchantProfile(payload, {
+        storeNameAr: 'وكالة موهبة',
+        storeNameEn: 'MWHEBA Agency',
+        legalNameAr: 'وكالة موهبة للدعاية والإعلان',
+        legalNameEn: 'MWHEBA Agency',
+      });
+    });
+
+    afterAll(async () => {
+      await restoreMerchantProfile?.();
+    });
+
     it('FrontendLayout renders valid Organization JSON-LD in document head', async () => {
       const layoutJsx = await FrontendLayout({
         children: React.createElement('div', null, 'Content'),

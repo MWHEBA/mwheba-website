@@ -1,21 +1,10 @@
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer';
 import type { EmailAdapter, Payload } from 'payload';
+import { getDeploymentOrigin, isLoopbackHost as isLoopback } from '@/shared/lib/deploymentOrigin';
 import { accountLocale, safeAccountReturnTo } from '../logic/accountPaths';
 
-function isLoopback(hostname: string) {
-  return hostname === '127.0.0.1' || hostname === 'localhost' || hostname === '::1' || hostname === '[::1]';
-}
-
 export function customerSiteOrigin(): string | undefined {
-  const value = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.NEXT_PUBLIC_SERVER_URL;
-  if (!value) return undefined;
-  try {
-    const url = new URL(value);
-    if (url.username || url.password || url.pathname !== '/' || url.search || url.hash) return undefined;
-    if (url.protocol === 'https:' || (url.protocol === 'http:' && isLoopback(url.hostname))) return url.origin;
-  } catch {
-    return undefined;
-  }
+  return getDeploymentOrigin();
 }
 
 export function secureAccountCookie() {

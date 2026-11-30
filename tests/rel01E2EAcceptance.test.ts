@@ -3,6 +3,7 @@ import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { getPayload } from 'payload';
 import configPromise from '@/payload.config';
 import { confirmedTestDelivery, setTestPilotFulfillment } from './fixtures/pilotFulfillment';
+import { configureTestMerchantProfile } from './fixtures/merchantProfile';
 import {
   getOrCreateCart,
   addItemToCart,
@@ -16,7 +17,7 @@ import { resetLocalRateLimitsForTesting } from '@/modules/content/lib/inquiryRat
 import { submitBankTransfer, verifyBankTransfer } from '@/modules/payments/services/bankTransferService';
 import { edgeRedirectEngine } from '@/modules/redirects/edgeRedirectEngine';
 import rawRedirects from '@/config/redirects.json';
-import { buildBilingualMetadata } from '@/shared/lib/seo';
+import { buildBilingualMetadata, SITE_URL } from '@/shared/lib/seo';
 
 // Mock next/headers for Server Action testing
 let mockIp = '10.0.1.1';
@@ -48,9 +49,11 @@ describe('REL-01: End-to-End Acceptance Test Automation', () => {
   const unique = () => `${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
   let restorePilotFulfillment: (() => Promise<void>) | undefined;
+  let restoreMerchantProfile: (() => Promise<void>) | undefined;
   beforeAll(async () => {
     payload = await getPayload({ config: configPromise });
     restorePilotFulfillment = await setTestPilotFulfillment(payload, { bankTransfer: true });
+    restoreMerchantProfile = await configureTestMerchantProfile(payload);
 
     // Seed test customer user
     testUser = await payload.create({
@@ -196,6 +199,7 @@ describe('REL-01: End-to-End Acceptance Test Automation', () => {
   });
 
   afterAll(async () => {
+    await restoreMerchantProfile?.();
     await restorePilotFulfillment?.();
     for (const orderId of cleanupOrderIds) {
       try {
@@ -574,9 +578,9 @@ describe('REL-01: End-to-End Acceptance Test Automation', () => {
         locale: 'ar',
       });
 
-      expect(metaAr.alternates?.canonical).toBe('https://mwheba.com/ar/store');
-      expect(metaAr.alternates?.languages?.en).toBe('https://mwheba.com/en/store');
-      expect(metaAr.alternates?.languages?.ar).toBe('https://mwheba.com/ar/store');
+      expect(metaAr.alternates?.canonical).toBe(`${SITE_URL}/ar/store`);
+      expect(metaAr.alternates?.languages?.en).toBe(`${SITE_URL}/en/store`);
+      expect(metaAr.alternates?.languages?.ar).toBe(`${SITE_URL}/ar/store`);
     });
   });
 

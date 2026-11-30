@@ -161,6 +161,7 @@ export function buildOrderConfirmationEmail(order: {
   paymentMethod: string;
   hasPhysicalItems: boolean;
   hasServices: boolean;
+  brandName?: string;
   bankDetails?: {
     bankName: string;
     accountHolder: string;
@@ -168,7 +169,8 @@ export function buildOrderConfirmationEmail(order: {
     iban: string;
   };
 }): { subject: string; html: string; text: string } {
-  const subject = `تأكيد استلام طلبك رقم #${order.orderNumber} — وكالة موهبة`;
+  const brand = order.brandName?.trim() || 'المتجر الإلكتروني';
+  const subject = `تأكيد استلام طلبك رقم #${order.orderNumber} — ${brand}`;
 
   let paymentInstructions = '';
   if (order.paymentMethod === 'bank_transfer' && order.bankDetails) {

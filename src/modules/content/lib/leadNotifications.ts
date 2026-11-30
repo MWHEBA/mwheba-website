@@ -31,8 +31,8 @@ export function interpolateTemplate(template: string, data: Record<string, any>)
 }
 
 async function getInquirySettings(payload: Payload) {
-  let recipientEmail = 'sales@mwheba.com';
-  let subjectTemplate = '[MWHEBA Lead] استفسار مشروع جديد من {{fullName}} ({{companyName}})';
+  let recipientEmail = '';
+  let subjectTemplate = '[New Lead] استفسار مشروع جديد من {{fullName}} ({{companyName}})';
   let bodyTemplate =
     'تم استلام استفسار مشروع جديد من العميل:\nالاسم: {{fullName}}\nالشركة: {{companyName}}\nالبريد: {{email}}\nالهاتف: {{phone}}\nالخدمة: {{serviceInterest}}\nالميزانية: {{estimatedBudget}}\nالتفاصيل:\n{{projectDetails}}';
   let enableRealDispatch = false;
@@ -42,7 +42,7 @@ async function getInquirySettings(payload: Payload) {
       slug: 'inquiry-settings' as any,
     });
     if (settings) {
-      if (settings.recipientEmail) recipientEmail = settings.recipientEmail;
+      if (typeof settings.recipientEmail === 'string') recipientEmail = settings.recipientEmail.trim();
       if (settings.emailSubjectTemplate) subjectTemplate = settings.emailSubjectTemplate;
       if (settings.emailBodyTemplate) bodyTemplate = settings.emailBodyTemplate;
       if (typeof settings.enableRealDispatch === 'boolean') {
@@ -112,7 +112,32 @@ export async function dispatchInquiryNotification(
     };
   }
 
-  // Real dispatch mode
+  // Real dispatch mode: fail closed if no authorized recipientEmail is configured
+  if (!recipientEmail || !recipientEmail.includes('@')) {
+    const errorMsg = 'RECIPIENT_EMAIL_NOT_CONFIGURED: Configure inquiry-settings.recipientEmail before enabling live dispatch.';
+    logger.warn('Inquiry email dispatch blocked: no authorized recipient configured', { inquiryId: inquiry.id });
+    try {
+      await payload.update({
+        collection: 'inquiries',
+        id: inquiry.id,
+        data: {
+          emailDeliveryStatus: 'requires_manual_followup',
+          emailRecipient: '',
+          emailDeliveryAttempts: 1,
+          emailDeliveryError: errorMsg,
+        },
+      });
+    } catch {
+      // Ignore update failure
+    }
+    return {
+      status: 'requires_manual_followup',
+      recipient: '',
+      subject,
+      error: errorMsg,
+    };
+  }
+
   try {
     logger.info('Attempting live email dispatch for inquiry', { inquiryId: inquiry.id, recipientEmail });
 

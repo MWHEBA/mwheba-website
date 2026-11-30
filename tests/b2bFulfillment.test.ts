@@ -9,6 +9,7 @@ import { getPayload } from 'payload';
 import { NextRequest } from 'next/server';
 import configPromise from '@/payload.config';
 import { confirmedTestDelivery, setTestPilotFulfillment } from './fixtures/pilotFulfillment';
+import { configureTestMerchantProfile } from './fixtures/merchantProfile';
 import { getOrCreateCart } from '@/modules/cart-checkout/services/cartStorage';
 import { buildCheckoutQuote } from '@/modules/orders/services/checkoutQuote';
 import { createOrderFromCart } from '@/modules/orders/services/orderService';
@@ -162,9 +163,11 @@ describe('B2B-05: Operations Fulfillment Engine & Service Intake Workflow', () =
   };
 
   let restorePilotFulfillment: (() => Promise<void>) | undefined;
+  let restoreMerchantProfile: (() => Promise<void>) | undefined;
   beforeAll(async () => {
     payload = await getPayload({ config: configPromise });
     restorePilotFulfillment = await setTestPilotFulfillment(payload, { bankTransfer: true });
+    restoreMerchantProfile = await configureTestMerchantProfile(payload);
 
     flask = await payload.create({
       collection: 'products',
@@ -214,6 +217,7 @@ describe('B2B-05: Operations Fulfillment Engine & Service Intake Workflow', () =
   });
 
   afterAll(async () => {
+    await restoreMerchantProfile?.();
     await restorePilotFulfillment?.();
     const del = async (collection: string, id: any, context?: any) => {
       try {

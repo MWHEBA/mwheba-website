@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SITE_URL } from './seo';
+import type { PublicMerchantProfile } from '@/modules/identity/services/merchantProfile';
 
 export interface BreadcrumbItem {
   name: string;
@@ -71,23 +72,36 @@ export function getVerifiedLogoUrl(): string {
  * Generates Schema.org Organization structured data.
  * Zero placeholder rule: Omits phone, postal address, and hours unless explicitly documented.
  */
-export function generateOrganizationSchema(locale: 'ar' | 'en' = 'ar') {
+export function generateOrganizationSchema(
+  locale: 'ar' | 'en' = 'ar',
+  profile?: PublicMerchantProfile
+) {
   const isArabic = locale === 'ar';
-  const logoUrl = getVerifiedLogoUrl();
+  const logoUrl = profile?.logoUrl
+    ? (profile.logoUrl.startsWith('http') ? profile.logoUrl : `${SITE_URL}${profile.logoUrl}`)
+    : getVerifiedLogoUrl();
+
+  const name = profile
+    ? (isArabic ? profile.storeNameAr : profile.storeNameEn)
+    : (isArabic ? 'وكالة موهبة للدعاية والإعلان والبرمجيات' : 'MWHEBA Corporate Agency');
+  const legalName = profile
+    ? (isArabic ? profile.legalNameAr : profile.legalNameEn)
+    : (isArabic ? 'مؤسسة موهبة للدعاية والإعلان والتسويق الرقمي' : 'MWHEBA Agency for Advertising & Digital Marketing');
+  const description = profile
+    ? (isArabic ? profile.descriptionAr : profile.descriptionEn)
+    : (isArabic
+        ? 'وكالة مصرية متخصصة في الهوية المؤسسية، التسويق الرقمي، والحلول البرمجية وتوريد الهدايا الترويجية للشركات.'
+        : 'A premier Egyptian corporate agency specialized in brand identity, digital marketing, enterprise software, and corporate merchandising.');
 
   const schema: Record<string, any> = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': `${SITE_URL}#organization`,
-    name: isArabic ? 'وكالة موهبة للدعاية والإعلان والبرمجيات' : 'MWHEBA Corporate Agency',
-    legalName: isArabic
-      ? 'مؤسسة موهبة للدعاية والإعلان والتسويق الرقمي'
-      : 'MWHEBA Agency for Advertising & Digital Marketing',
+    name,
+    legalName,
     url: `${SITE_URL}/${locale}`,
     logo: logoUrl,
-    description: isArabic
-      ? 'وكالة مصرية متخصصة في الهوية المؤسسية، التسويق الرقمي، والحلول البرمجية وتوريد الهدايا الترويجية للشركات.'
-      : 'A premier Egyptian corporate agency specialized in brand identity, digital marketing, enterprise software, and corporate merchandising.',
+    description,
     email: 'info@mwheba.com',
     sameAs: [
       'https://www.facebook.com/mwheba',

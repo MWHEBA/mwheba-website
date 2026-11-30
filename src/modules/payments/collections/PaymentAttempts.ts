@@ -6,6 +6,8 @@ export const PaymentAttempts: CollectionConfig = {
   admin: {
     useAsTitle: 'providerTransactionId',
     defaultColumns: ['order', 'attemptNumber', 'amountCents', 'status', 'isActiveAttempt', 'createdAt'],
+    group: 'Finance',
+    hidden: ({ user }) => !hasRole(user, ['super_admin']),
   },
   access: {
     read: ({ req }) => {

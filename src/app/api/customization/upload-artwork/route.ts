@@ -6,6 +6,7 @@ import { applyCartCookie, resolveCartRequest } from '@/modules/cart-checkout/ser
 import { MAX_FILE_SIZE, validateArtworkFile } from '@/modules/customization/lib/fileValidation';
 import { saveArtworkFile, cleanupUploadedArtwork } from '@/modules/customization/lib/privateStorage';
 import { sameAccountOrigin } from '@/modules/identity/services/customerMail';
+import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
 import type { ArtworkAsset } from '@/payload-types';
 
 /**
@@ -65,6 +66,8 @@ export async function POST(req: NextRequest) {
 
     const file = formData.get('file');
     const lineItemId = formData.get('lineItemId')?.toString()?.trim() || undefined;
+    const purpose = formData.get('purpose')?.toString()?.trim() === 'service_brief' ? 'service_brief' : 'artwork';
+    const orderIdRaw = formData.get('orderId')?.toString()?.trim() || undefined;
 
     if (!file || typeof file === 'string' || !(file instanceof Blob)) {
       return respond(
@@ -74,6 +77,50 @@ export async function POST(req: NextRequest) {
         },
         400
       );
+    }
+
+    // 2b. Enforce B2B feature-flag lifecycle (B03):
+    // Disabling enableCustomArtwork blocks new custom artwork uploads while still permitting
+    // service_brief attachments when enableFixedServices is enabled, and allowing uploads for
+    // already-accepted orders owned by the caller.
+    const merchantProfile = await getMerchantProfile(payload);
+    const flagEnabled =
+      purpose === 'service_brief'
+        ? merchantProfile.enableFixedServices
+        : merchantProfile.enableCustomArtwork;
+
+    if (!flagEnabled) {
+      let authorizedExistingOrder = false;
+      if (orderIdRaw && authUser) {
+        const numericOrderId = Number(orderIdRaw);
+        if (Number.isInteger(numericOrderId) && numericOrderId > 0) {
+          try {
+            const existingOrder = await payload.findByID({
+              collection: 'orders',
+              id: numericOrderId,
+              depth: 0,
+              user: authUser,
+              overrideAccess: false,
+            });
+            authorizedExistingOrder = Boolean(existingOrder?.id);
+          } catch {
+            authorizedExistingOrder = false;
+          }
+        }
+      }
+
+      if (!authorizedExistingOrder) {
+        return respond(
+          {
+            error: purpose === 'service_brief' ? 'B2B_FIXED_SERVICES_DISABLED' : 'B2B_CUSTOM_ARTWORK_DISABLED',
+            message:
+              purpose === 'service_brief'
+                ? 'Service brief attachments are disabled for new orders on this store.'
+                : 'Custom artwork uploads are disabled for new orders on this store.',
+          },
+          403
+        );
+      }
     }
 
     // 3. Pre-validate Cart & Line Item if requested BEFORE modifying disk or database

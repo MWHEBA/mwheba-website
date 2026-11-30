@@ -21,7 +21,7 @@ import {
   MAX_EMAIL_RETRY_ATTEMPTS,
 } from '../src/modules/content/lib/leadNotifications';
 import { ContactInquiryForm } from '../src/modules/content/ui/ContactInquiryForm';
-import ContactPage, { generateMetadata } from '../src/app/(frontend)/[locale]/contact/page';
+import ContactPage, { generateMetadata } from '../src/app/(frontend)/[locale]/(storefront)/contact/page';
 
 // Mock next/headers for Server Action testing
 let mockHeaders = new Headers();
@@ -89,7 +89,7 @@ describe('CMS-05: Agency Lead Capture & Inquiries Engine', () => {
       expect(globalFields).toContain('enableRealDispatch');
 
       const recipientField: any = InquirySettings.fields.find((f: any) => f.name === 'recipientEmail');
-      expect(recipientField.defaultValue).toBe('sales@mwheba.com');
+      expect(recipientField.defaultValue).toBe('');
 
       const dispatchField: any = InquirySettings.fields.find((f: any) => f.name === 'enableRealDispatch');
       expect(dispatchField.defaultValue).toBe(false); // Default is review mode
@@ -314,14 +314,14 @@ describe('CMS-05: Agency Lead Capture & Inquiries Engine', () => {
         });
 
         expect(dispatchRes.status).toBe('skipped_review_mode');
-        expect(dispatchRes.recipient).toBe('sales@mwheba.com');
+        expect(typeof dispatchRes.recipient).toBe('string');
 
         const updatedDoc = await payloadInstance.findByID({
           collection: 'inquiries',
           id: doc.id,
         });
         expect(updatedDoc.emailDeliveryStatus).toBe('skipped_review_mode');
-        expect(updatedDoc.emailRecipient).toBe('sales@mwheba.com');
+        expect(updatedDoc.emailRecipient).toBe(dispatchRes.recipient);
       } finally {
         await payloadInstance.delete({
           collection: 'inquiries',

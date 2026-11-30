@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload';
-import { isAdmin } from '../access/roles';
+import { hasRole, isAdmin } from '../access/roles';
 
 /**
  * Append-only security audit log collection.
@@ -12,6 +12,7 @@ export const SecurityAuditLogs: CollectionConfig = {
     useAsTitle: 'event',
     defaultColumns: ['event', 'severity', 'actorEmail', 'ipAddress', 'createdAt'],
     group: 'Security',
+    hidden: ({ user }) => !hasRole(user, ['super_admin']),
   },
   access: {
     read: isAdmin,
