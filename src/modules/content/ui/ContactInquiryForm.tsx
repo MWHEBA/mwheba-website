@@ -114,10 +114,10 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
           role="status"
           style={{
             padding: '1rem 1.25rem',
-            backgroundColor: 'var(--status-success-bg, #f0fdf4)',
-            border: '1px solid var(--status-success, #22c55e)',
+            backgroundColor: 'var(--status-success-bg)',
+            border: '1px solid var(--status-success)',
             borderRadius: 'var(--radius-sm)',
-            color: 'var(--status-success, #166534)',
+            color: 'var(--status-success)',
             fontSize: '0.9375rem',
             lineHeight: 1.5,
           }}
@@ -131,10 +131,10 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
           role="alert"
           style={{
             padding: '1rem 1.25rem',
-            backgroundColor: 'var(--status-error-bg, #fef2f2)',
-            border: '1px solid var(--status-error, #ef4444)',
+            backgroundColor: 'var(--status-error-bg)',
+            border: '1px solid var(--status-error)',
             borderRadius: 'var(--radius-sm)',
-            color: 'var(--status-error, #991b1b)',
+            color: 'var(--status-error)',
             fontSize: '0.9375rem',
             lineHeight: 1.5,
           }}
@@ -170,7 +170,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
               width: '100%',
               padding: '0.75rem 1rem',
               backgroundColor: 'var(--bg-primary)',
-              border: `1px solid ${fieldErrors.fullName ? 'var(--status-error, #ef4444)' : 'var(--border-default)'}`,
+              border: `1px solid ${fieldErrors.fullName ? 'var(--status-error)' : 'var(--border-default)'}`,
               borderRadius: 'var(--radius-sm)',
               color: 'var(--text-primary)',
               fontSize: '0.9375rem',
@@ -179,7 +179,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
             }}
           />
           {fieldErrors.fullName && (
-            <span style={{ display: 'block', marginTop: '0.35rem', fontSize: '0.75rem', color: 'var(--status-error, #ef4444)' }}>
+            <span style={{ display: 'block', marginTop: '0.35rem', fontSize: '0.75rem', color: 'var(--status-error)' }}>
               {fieldErrors.fullName[0]}
             </span>
           )}
@@ -210,7 +210,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
               width: '100%',
               padding: '0.75rem 1rem',
               backgroundColor: 'var(--bg-primary)',
-              border: `1px solid ${fieldErrors.email ? 'var(--status-error, #ef4444)' : 'var(--border-default)'}`,
+              border: `1px solid ${fieldErrors.email ? 'var(--status-error)' : 'var(--border-default)'}`,
               borderRadius: 'var(--radius-sm)',
               color: 'var(--text-primary)',
               fontSize: '0.9375rem',
@@ -219,7 +219,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
             }}
           />
           {fieldErrors.email && (
-            <span style={{ display: 'block', marginTop: '0.35rem', fontSize: '0.75rem', color: 'var(--status-error, #ef4444)' }}>
+            <span style={{ display: 'block', marginTop: '0.35rem', fontSize: '0.75rem', color: 'var(--status-error)' }}>
               {fieldErrors.email[0]}
             </span>
           )}
@@ -254,7 +254,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
               width: '100%',
               padding: '0.75rem 1rem',
               backgroundColor: 'var(--bg-primary)',
-              border: `1px solid ${fieldErrors.phone ? 'var(--status-error, #ef4444)' : 'var(--border-default)'}`,
+              border: `1px solid ${fieldErrors.phone ? 'var(--status-error)' : 'var(--border-default)'}`,
               borderRadius: 'var(--radius-sm)',
               color: 'var(--text-primary)',
               fontSize: '0.9375rem',
@@ -264,7 +264,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
             }}
           />
           {fieldErrors.phone && (
-            <span style={{ display: 'block', marginTop: '0.35rem', fontSize: '0.75rem', color: 'var(--status-error, #ef4444)' }}>
+            <span style={{ display: 'block', marginTop: '0.35rem', fontSize: '0.75rem', color: 'var(--status-error)' }}>
               {fieldErrors.phone[0]}
             </span>
           )}
@@ -329,7 +329,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
               width: '100%',
               padding: '0.75rem 1rem',
               backgroundColor: 'var(--bg-primary)',
-              border: `1px solid ${fieldErrors.serviceInterest ? 'var(--status-error, #ef4444)' : 'var(--border-default)'}`,
+              border: `1px solid ${fieldErrors.serviceInterest ? 'var(--status-error)' : 'var(--border-default)'}`,
               borderRadius: 'var(--radius-sm)',
               color: 'var(--text-primary)',
               fontSize: '0.9375rem',
@@ -415,7 +415,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
             width: '100%',
             padding: '0.75rem 1rem',
             backgroundColor: 'var(--bg-primary)',
-            border: `1px solid ${fieldErrors.projectDetails ? 'var(--status-error, #ef4444)' : 'var(--border-default)'}`,
+            border: `1px solid ${fieldErrors.projectDetails ? 'var(--status-error)' : 'var(--border-default)'}`,
             borderRadius: 'var(--radius-sm)',
             color: 'var(--text-primary)',
             fontSize: '0.9375rem',
@@ -425,7 +425,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
           }}
         />
         {fieldErrors.projectDetails && (
-          <span style={{ display: 'block', marginTop: '0.35rem', fontSize: '0.75rem', color: 'var(--status-error, #ef4444)' }}>
+          <span style={{ display: 'block', marginTop: '0.35rem', fontSize: '0.75rem', color: 'var(--status-error)' }}>
             {fieldErrors.projectDetails[0]}
           </span>
         )}

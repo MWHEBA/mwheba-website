@@ -22,6 +22,8 @@
   --text-muted: #475569;          /* Balanced mid-slate with verified WCAG AA contrast */
   --text-inverted: #ffffff;       /* Crisp white on dark brand surfaces */
   --text-inverted-muted: #cbd5e1; /* Supporting copy on dark brand surfaces */
+  --surface-inverted-subtle: rgba(255, 255, 255, 0.1); /* Subtle translucent pill on dark surfaces */
+  --border-inverted-subtle: rgba(255, 255, 255, 0.2);  /* Subtle hairline border on dark surfaces */
 
   /* Corporate Brand Colors (MWHEBA Agency Visual Identity - Measured from Official Logos) */
   --brand-primary: #01578a;        /* Official Logo Petrol Blue - Dominant Brand Identity (7.69:1 AAA on white) */

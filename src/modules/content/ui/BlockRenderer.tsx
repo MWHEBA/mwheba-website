@@ -68,7 +68,7 @@ function HeroBlockComponent({ block, isArabic }: { block: any; isArabic: boolean
               display: 'inline-block',
               padding: '0.35rem 0.85rem',
               borderRadius: 'var(--radius-full)',
-              backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'var(--status-info-bg)',
+              backgroundColor: isDark ? 'var(--surface-inverted-subtle)' : 'var(--status-info-bg)',
               color: isDark ? 'var(--text-inverted)' : 'var(--brand-primary)',
               fontSize: '0.8125rem',
               fontWeight: 600,
@@ -131,7 +131,7 @@ function HeroBlockComponent({ block, isArabic }: { block: any; isArabic: boolean
                   fontWeight: 600,
                   textDecoration: 'none',
                   color: isDark ? 'var(--text-inverted)' : 'var(--text-primary)',
-                  borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'var(--border-default)',
+                  borderColor: isDark ? 'var(--border-inverted-subtle)' : 'var(--border-default)',
                 }}
               >
                 {block.secondaryCta.label}
@@ -525,7 +525,7 @@ function CTAComponent({ block }: { block: any; isArabic: boolean }) {
                   fontWeight: 600,
                   textDecoration: 'none',
                   color: isDark ? 'var(--text-inverted)' : 'var(--text-primary)',
-                  borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'var(--border-default)',
+                  borderColor: isDark ? 'var(--border-inverted-subtle)' : 'var(--border-default)',
                 }}
               >
                 {block.secondaryCta.label}
