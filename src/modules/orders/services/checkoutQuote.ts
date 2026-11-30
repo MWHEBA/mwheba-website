@@ -11,6 +11,7 @@ import { getCommerceSettings } from './deliveryTariff';
 import { resolveCheckoutFulfillment, type CheckoutFulfillment, type CheckoutFulfillmentSelection } from './checkoutFulfillment';
 import { resolveZoneFulfillment } from './shippingZones';
 import { evaluateCoupon, type CouponEvaluationResult } from './couponEngine';
+import { isPaymobConfigured } from '@/modules/payments/services/paymobInitiation';
 
 export type CheckoutPaymentMethod = 'cod' | 'bank_transfer' | 'paymob';
 
@@ -120,8 +121,15 @@ export async function priceCheckoutCart(
   if (typeof delivery.couponCode === 'string' && delivery.couponCode.trim()) {
     couponEval = await evaluateCoupon(payload, {
       code: delivery.couponCode,
-      lines: lines.map((l) => ({ itemType: l.itemType, lineTotal: l.lineTotal })),
+      lines: lines.map((l) => ({
+        lineId: l.id,
+        itemType: l.itemType,
+        lineTotal: l.lineTotal,
+        productId: l.productId,
+        categoryId: l.categoryId,
+      })),
       subtotal: baseAmounts.subtotal + baseAmounts.totalCustomizationFees,
+      customerId: delivery.customerId ?? null,
     });
   }
   const discountPiastres = couponEval?.valid ? couponEval.discountPiastres : 0;
@@ -144,7 +152,7 @@ export async function priceCheckoutCart(
       || (settings.bankName?.trim() && settings.accountNumber?.trim())
     ));
   if (bankActive) paymentMethods.push('bank_transfer');
-  if (process.env.ENABLE_PAYMOB_GATEWAY === 'true') {
+  if (isPaymobConfigured()) {
     paymentMethods.push('paymob');
   }
   const bankDetails: CheckoutQuote['bankDetails'] = {

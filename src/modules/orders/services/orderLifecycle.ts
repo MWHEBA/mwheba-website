@@ -9,6 +9,7 @@ import {
   inventoryQuantityLimit,
 } from '@/modules/inventory/services/inventoryService';
 import { withOrderTransaction, type OrderTransaction } from './orderTransaction';
+import { releaseCouponRedemptionTx } from './couponEngine';
 
 type Actor = { id: number | string; roles?: string[] } | null | undefined;
 type Action = 'cancel' | 'refuse' | 'receive_return';
@@ -269,6 +270,7 @@ export async function cancelOrderBeforeDispatch(
       if (!movement) fail('STOCK_RESTORE_FAILED', 'The stock balance could not accept the cancellation quantity.');
       restoredQuantity += quantity;
     }
+    await releaseCouponRedemptionTx(tx, orderId);
     const event: LifecycleEvent = { action: 'cancel', actor, at: new Date().toISOString(), reason, restoredQuantity };
     await saveLifecycleEvent(payload, req, order, event, {
       status: 'cancelled', orderStatus: 'cancelled', fulfillmentStatus: 'cancelled',

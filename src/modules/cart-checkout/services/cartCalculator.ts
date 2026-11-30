@@ -9,6 +9,7 @@ import { customizationFeePerUnit } from '../logic/customizationFee';
 export interface HydratedCartItem {
   id: string;
   productId: number;
+  categoryId?: number;
   productTitle: string;
   productSlug: string;
   productType: 'physical' | 'fixed_service';
@@ -224,9 +225,17 @@ export async function hydrateCartLines(
     const lineSubtotal = unitPrice * quantity;
     const lineTotal = lineSubtotal + lineCustomizationFee;
 
+    const categoryId =
+      product?.category && typeof product.category === 'object'
+        ? Number((product.category as { id?: unknown }).id) || undefined
+        : typeof product?.category === 'number'
+          ? product.category
+          : undefined;
+
     hydratedItems.push({
       id: String(raw.id || `line-${prodId}-${varId || 0}`),
       productId: prodId,
+      ...(categoryId !== undefined ? { categoryId } : {}),
       productTitle: product ? catalogProductTitle(product) : 'Product',
       productSlug: product?.slug ?? '',
       productType: product?.productType === 'fixed_service' ? 'fixed_service' : 'physical',

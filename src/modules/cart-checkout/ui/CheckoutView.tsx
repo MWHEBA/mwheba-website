@@ -25,6 +25,8 @@ interface PlacedOrder {
   status?: string | null;
   paymentStatus?: string | null;
   paymentMethod: PaymentMethod;
+  paymentUrl?: string | null;
+  paymentInitiationError?: string | null;
   fulfillment: (Pick<FulfillmentOption, 'method' | 'amount' | 'pickup'> & Partial<Pick<FulfillmentOption, 'label'>>) | null;
   shippingCity?: string | null;
   bankDetails?: CheckoutQuote['bankDetails'];
@@ -515,6 +517,46 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
             </span>
           </div>
         </div>
+
+        {placedOrder.paymentMethod === 'paymob' && (
+          <div
+            style={{
+              textAlign: isArabic ? 'right' : 'left',
+              padding: '1.25rem',
+              backgroundColor: 'var(--bg-secondary)',
+              border: '1px solid var(--border-default)',
+              borderRadius: 'var(--radius-sm)',
+              marginBottom: '2rem',
+              fontSize: '0.875rem',
+            }}
+          >
+            <div style={{ fontWeight: 700, color: 'var(--brand-primary-dark)', marginBottom: '0.5rem', fontSize: '0.9375rem' }}>
+              {isArabic ? 'استكمال الدفع الإلكتروني بالبطاقة (Paymob):' : 'Complete Online Card Payment (Paymob):'}
+            </div>
+            {placedOrder.paymentUrl ? (
+              <a
+                href={placedOrder.paymentUrl}
+                style={{
+                  display: 'inline-block',
+                  padding: '0.625rem 1.25rem',
+                  backgroundColor: 'var(--brand-primary)',
+                  color: 'var(--text-inverted)',
+                  borderRadius: 'var(--radius-sm)',
+                  fontWeight: 600,
+                  textDecoration: 'none',
+                }}
+              >
+                {isArabic ? 'الانتقال إلى بوابة الدفع الآمنة ←' : 'Proceed to Secure Payment Gateway →'}
+              </a>
+            ) : (
+              <p style={{ color: 'var(--status-error)', margin: 0 }}>
+                {isArabic
+                  ? 'تم حفظ الطلب، لكن تعذر تجهيز رابط الدفع الآن. يمكنك إعادة المحاولة من صفحة تفاصيل الطلب.'
+                  : 'Order saved, but the payment session could not be initialized right now. You can retry from your order details page.'}
+              </p>
+            )}
+          </div>
+        )}
 
         {placedOrder.paymentMethod === 'bank_transfer' && (
           <div

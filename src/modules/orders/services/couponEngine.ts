@@ -11,9 +11,12 @@ export interface CouponRecord {
   min_subtotal: string | number;
   max_uses: number | null;
   used_count: number;
+  per_customer_limit: number | null;
   starts_at: string | null;
   expires_at: string | null;
   eligible_item_types: Array<'physical' | 'service'> | null;
+  eligible_product_ids: Array<number | string> | null;
+  eligible_category_ids: Array<number | string> | null;
 }
 
 export type CouponEvaluationIssue =
@@ -22,8 +25,23 @@ export type CouponEvaluationIssue =
   | 'COUPON_NOT_STARTED'
   | 'COUPON_EXPIRED'
   | 'COUPON_USAGE_LIMIT_REACHED'
+  | 'COUPON_CUSTOMER_LIMIT_REACHED'
   | 'COUPON_MIN_SUBTOTAL_NOT_MET'
   | 'COUPON_NO_ELIGIBLE_ITEMS';
+
+export interface CouponLineInput {
+  lineId?: string;
+  itemType: 'physical' | 'service';
+  lineTotal: number;
+  productId?: number | string | null;
+  categoryId?: number | string | null;
+}
+
+export interface CouponLineAllocation {
+  lineId: string;
+  discountAmount: number;
+  discountPiastres: number;
+}
 
 export interface CouponEvaluationResult {
   valid: boolean;
@@ -31,6 +49,7 @@ export interface CouponEvaluationResult {
   code: string;
   discountAmount: number;
   discountPiastres: number;
+  lineAllocations: CouponLineAllocation[];
   issue: CouponEvaluationIssue | null;
 }
 
@@ -60,12 +79,66 @@ export function computeCouponDiscount(
   };
 }
 
+/**
+ * Deterministically distributes a total minor-unit discount across eligible lines
+ * using largest-remainder allocation so summed line discounts exactly equal totalDiscountPiastres.
+ */
+export function allocateCouponDiscountAcrossLines(
+  eligibleLines: Array<{ lineId: string; lineTotalPiastres: number }>,
+  totalDiscountPiastres: number
+): CouponLineAllocation[] {
+  const positiveLines = eligibleLines.filter((l) => l.lineTotalPiastres > 0);
+  if (positiveLines.length === 0 || totalDiscountPiastres <= 0) return [];
+
+  const totalEligiblePiastres = positiveLines.reduce((sum, l) => sum + l.lineTotalPiastres, 0);
+  const target = Math.min(totalDiscountPiastres, totalEligiblePiastres);
+  if (target <= 0) return [];
+
+  const rawAllocations = positiveLines.map((line, index) => {
+    const exact = (target * line.lineTotalPiastres) / totalEligiblePiastres;
+    const base = Math.min(line.lineTotalPiastres, Math.floor(exact));
+    return {
+      index,
+      lineId: line.lineId,
+      lineTotalPiastres: line.lineTotalPiastres,
+      piastres: base,
+      remainder: exact - Math.floor(exact),
+    };
+  });
+
+  let remaining = target - rawAllocations.reduce((sum, a) => sum + a.piastres, 0);
+  const byRemainder = [...rawAllocations].sort((a, b) =>
+    b.remainder !== a.remainder ? b.remainder - a.remainder : a.index - b.index
+  );
+
+  for (const item of byRemainder) {
+    if (remaining <= 0) break;
+    if (item.piastres < item.lineTotalPiastres) {
+      item.piastres += 1;
+      remaining -= 1;
+    }
+  }
+
+  return rawAllocations.map((a) => ({
+    lineId: a.lineId,
+    discountPiastres: a.piastres,
+    discountAmount: Math.round(a.piastres) / 100,
+  }));
+}
+
+function toNumericSet(raw: Array<number | string> | null | undefined): Set<number> | null {
+  if (!Array.isArray(raw) || raw.length === 0) return null;
+  const nums = raw.map((v) => Number(v)).filter((n) => Number.isInteger(n) && n > 0);
+  return nums.length > 0 ? new Set(nums) : null;
+}
+
 export async function evaluateCoupon(
   payload: Payload,
   input: {
     code: string;
-    lines: Array<{ itemType: 'physical' | 'service'; lineTotal: number }>;
+    lines: CouponLineInput[];
     subtotal: number;
+    customerId?: number | null;
     now?: Date;
   }
 ): Promise<CouponEvaluationResult> {
@@ -76,6 +149,7 @@ export async function evaluateCoupon(
     code: normalizedCode,
     discountAmount: 0,
     discountPiastres: 0,
+    lineAllocations: [],
     issue,
   });
 
@@ -101,18 +175,42 @@ export async function evaluateCoupon(
     return fail('COUPON_USAGE_LIMIT_REACHED', coupon.id);
   }
 
+  if (coupon.per_customer_limit != null && input.customerId != null && Number(input.customerId) > 0) {
+    const custRes = (await drizzle.execute(sql`
+      SELECT count(*)::int AS cnt
+      FROM "coupon_redemptions"
+      WHERE "coupon_id" = ${coupon.id}
+        AND "customer_id" = ${Number(input.customerId)}
+        AND "status" = 'redeemed';
+    `)) as unknown as { rows?: Array<{ cnt: number }> };
+    const custUsed = Number(custRes?.rows?.[0]?.cnt ?? 0);
+    if (custUsed >= Number(coupon.per_customer_limit)) {
+      return fail('COUPON_CUSTOMER_LIMIT_REACHED', coupon.id);
+    }
+  }
+
   const eligibleTypes =
     Array.isArray(coupon.eligible_item_types) && coupon.eligible_item_types.length > 0
       ? coupon.eligible_item_types
       : null;
+  const eligibleProducts = toNumericSet(coupon.eligible_product_ids);
+  const eligibleCategories = toNumericSet(coupon.eligible_category_ids);
 
-  const eligibleSubtotal = eligibleTypes
-    ? input.lines
-        .filter((line) => eligibleTypes.includes(line.itemType))
-        .reduce((sum, line) => sum + Number(line.lineTotal || 0), 0)
+  const hasAnyRestriction = Boolean(eligibleTypes || eligibleProducts || eligibleCategories);
+  const eligibleLines = hasAnyRestriction
+    ? input.lines.filter((line) => {
+        if (eligibleTypes && !eligibleTypes.includes(line.itemType)) return false;
+        if (eligibleProducts && !eligibleProducts.has(Number(line.productId))) return false;
+        if (eligibleCategories && !eligibleCategories.has(Number(line.categoryId))) return false;
+        return true;
+      })
+    : input.lines;
+
+  const eligibleSubtotal = hasAnyRestriction
+    ? eligibleLines.reduce((sum, line) => sum + Number(line.lineTotal || 0), 0)
     : input.subtotal;
 
-  if (eligibleSubtotal <= 0) {
+  if (eligibleLines.length === 0 || eligibleSubtotal <= 0) {
     return fail('COUPON_NO_ELIGIBLE_ITEMS', coupon.id);
   }
   if (eligibleSubtotal < Number(coupon.min_subtotal || 0)) {
@@ -120,37 +218,48 @@ export async function evaluateCoupon(
   }
 
   const { discountAmount, discountPiastres } = computeCouponDiscount(coupon, eligibleSubtotal);
+  const lineAllocations = allocateCouponDiscountAcrossLines(
+    eligibleLines.map((l, idx) => ({
+      lineId: l.lineId || `line-${idx}`,
+      lineTotalPiastres: Math.max(0, Math.round(Number(l.lineTotal || 0) * 100)),
+    })),
+    discountPiastres
+  );
+
   return {
     valid: true,
     couponId: coupon.id,
     code: coupon.code,
     discountAmount,
     discountPiastres,
+    lineAllocations,
     issue: null,
   };
 }
 
 /**
  * Atomically locks and redeems one coupon use inside the order PostgreSQL transaction.
- * Prevents concurrent oversubscription of max_uses and ensures idempotent replay per order_id.
+ * Prevents concurrent oversubscription of max_uses/per_customer_limit and ensures idempotent replay per order_id.
  */
 export async function redeemCouponTx(
   tx: { execute: (query: ReturnType<typeof sql>) => Promise<{ rows?: Array<Record<string, unknown>> }> },
   input: {
     couponId: number;
     orderId: number;
+    customerId?: number | null;
     discountAmount: number;
     discountPiastres: number;
+    lineAllocations?: CouponLineAllocation[];
   }
 ): Promise<void> {
   const lockedRes = await tx.execute(sql`
-    SELECT "id", "is_active", "max_uses", "used_count"
+    SELECT "id", "is_active", "max_uses", "used_count", "per_customer_limit"
     FROM "coupons"
     WHERE "id" = ${input.couponId}
     FOR UPDATE;
   `);
   const coupon = lockedRes?.rows?.[0] as
-    | { id: number; is_active: boolean; max_uses: number | null; used_count: number }
+    | { id: number; is_active: boolean; max_uses: number | null; used_count: number; per_customer_limit: number | null }
     | undefined;
 
   if (!coupon || !coupon.is_active) {
@@ -160,12 +269,42 @@ export async function redeemCouponTx(
     throw new Error('COUPON_USAGE_LIMIT_REACHED');
   }
 
+  if (coupon.per_customer_limit != null && input.customerId != null && Number(input.customerId) > 0) {
+    const existingForOrder = await tx.execute(sql`
+      SELECT "id" FROM "coupon_redemptions"
+      WHERE "coupon_id" = ${input.couponId} AND "order_id" = ${input.orderId}
+      LIMIT 1;
+    `);
+    if (!existingForOrder?.rows?.length) {
+      const custRes = await tx.execute(sql`
+        SELECT count(*)::int AS cnt
+        FROM "coupon_redemptions"
+        WHERE "coupon_id" = ${input.couponId}
+          AND "customer_id" = ${Number(input.customerId)}
+          AND "status" = 'redeemed';
+      `);
+      const custUsed = Number((custRes?.rows?.[0]?.cnt as number | undefined) ?? 0);
+      if (custUsed >= Number(coupon.per_customer_limit)) {
+        throw new Error('COUPON_CUSTOMER_LIMIT_REACHED');
+      }
+    }
+  }
+
+  const allocationsJson = input.lineAllocations ? JSON.stringify(input.lineAllocations) : null;
   const insertRes = await tx.execute(sql`
     INSERT INTO "coupon_redemptions" (
-      "coupon_id", "order_id", "discount_amount", "discount_piastres", "status", "created_at", "updated_at"
+      "coupon_id", "order_id", "customer_id", "discount_amount", "discount_piastres", "line_allocations", "status", "created_at", "updated_at"
     )
     VALUES (
-      ${input.couponId}, ${input.orderId}, ${input.discountAmount}, ${input.discountPiastres}, 'redeemed', now(), now()
+      ${input.couponId},
+      ${input.orderId},
+      ${input.customerId != null && Number(input.customerId) > 0 ? Number(input.customerId) : null},
+      ${input.discountAmount},
+      ${input.discountPiastres},
+      ${allocationsJson}::jsonb,
+      'redeemed',
+      now(),
+      now()
     )
     ON CONFLICT ("coupon_id", "order_id") DO NOTHING
     RETURNING "id";

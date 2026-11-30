@@ -36,6 +36,8 @@ import { RateLimitEvents } from './modules/content/collections/RateLimitEvents';
 import { Navigation } from './modules/content/globals/Navigation';
 import { InquirySettings } from './modules/content/globals/InquirySettings';
 import { CommerceSettings } from './modules/orders/globals/CommerceSettings';
+import { ShippingZones } from './modules/orders/collections/ShippingZones';
+import { Coupons } from './modules/orders/collections/Coupons';
 import { validateCartMoq } from './modules/cart-checkout/logic/moqEngine';
 import { toIntegerPiastres } from './modules/orders/logic/orderSnapshotEngine';
 import { calculateCheckoutAmounts, priceCheckoutLine } from './modules/orders/logic/checkoutAmounts';
@@ -113,6 +115,8 @@ export default buildConfig({
     CourierRemittances,
     FulfillmentJobs,
     ServiceBriefs,
+    ShippingZones,
+    Coupons,
   ],
   localization: {
     locales: [
@@ -942,17 +946,18 @@ export default buildConfig({
                       data.grandTotalPiastres = originalDoc.grandTotalPiastres;
                     }
 
-                    // Enforce mathematical financial consistency on updates
+                    // Enforce mathematical financial consistency on updates while preserving frozen coupon-discounted totals
                     const curSub = Number(data.subtotal ?? originalDoc.subtotal ?? 0);
                     const curFees = Number(data.totalCustomizationFees ?? originalDoc.totalCustomizationFees ?? 0);
                     const curShip = Number(data.shippingFee ?? originalDoc.shippingFee ?? 0);
                     const curTax = Number(data.taxAmount ?? originalDoc.taxAmount ?? 0);
                     const curComputedTotal = curSub + curFees + curShip + curTax;
-                    data.grandTotalPiastres = originalDoc.paymentMethod === 'cod'
-                      ? originalDoc.grandTotalPiastres ?? toIntegerPiastres(
-                        Number(originalDoc.amount ?? originalDoc.total), 'Frozen COD order total',
-                      )
-                      : toIntegerPiastres(curComputedTotal, 'Order ledger total');
+                    data.grandTotalPiastres = originalDoc.grandTotalPiastres
+                      ?? (originalDoc.paymentMethod === 'cod'
+                        ? toIntegerPiastres(
+                          Number(originalDoc.amount ?? originalDoc.total), 'Frozen COD order total',
+                        )
+                        : toIntegerPiastres(curComputedTotal, 'Order ledger total'));
                     return data;
                   }
 
@@ -1060,7 +1065,7 @@ export default buildConfig({
                     data.paymentStatus = 'unpaid';
                     data.remittanceStatus = 'pending_collection';
                     data.orderStatus = 'confirmed';
-                  } else if (data.paymentMethod === 'bank_transfer') {
+                  } else if (data.paymentMethod === 'bank_transfer' || data.paymentMethod === 'paymob') {
                     data.paymentStatus = data.paymentStatus || 'unpaid';
                     data.remittanceStatus = 'not_applicable';
                     data.orderStatus = data.orderStatus || 'pending';

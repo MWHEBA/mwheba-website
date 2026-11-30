@@ -19,6 +19,7 @@ import {
   enqueueOrderConfirmationTx,
 } from './orderNotificationOutbox';
 import { redeemCouponTx } from './couponEngine';
+import { isPaymobConfigured } from '@/modules/payments/services/paymobInitiation';
 
 export interface CreateOrderCustomerInput {
   email: string;
@@ -128,16 +129,25 @@ export async function createOrderFromCart(
     throw err;
   }
 
-  // Enforce Paymob rejection at service layer (D-008)
+  // Enforce Paymob gate unless enabled and configured (D-008)
   if ((paymentMethod as string) === 'paymob') {
-    const err = new Error(
-      'PAYMOB_GATEWAY_DEFERRED: Online gateway payments (Paymob) are deferred to Phase 2 per DECISIONS.md D-008. Please choose Corporate Bank Transfer or Cash on Delivery.'
-    );
-    (err as any).statusCode = 422;
-    throw err;
+    if (process.env.ENABLE_PAYMOB_GATEWAY !== 'true') {
+      const err = new Error(
+        'PAYMOB_GATEWAY_DEFERRED: Online gateway payments (Paymob) are deferred to Phase 2 per DECISIONS.md D-008. Please choose Corporate Bank Transfer or Cash on Delivery.'
+      );
+      (err as any).statusCode = 422;
+      throw err;
+    }
+    if (!isPaymobConfigured()) {
+      const err = new Error(
+        'PAYMOB_NOT_CONFIGURED: Paymob gateway credentials are incomplete for this merchant.'
+      );
+      (err as any).statusCode = 422;
+      throw err;
+    }
   }
 
-  if (paymentMethod !== 'cod' && paymentMethod !== 'bank_transfer') {
+  if (paymentMethod !== 'cod' && paymentMethod !== 'bank_transfer' && paymentMethod !== 'paymob') {
     throw new APIError('PAYMENT_METHOD_UNAVAILABLE: Choose an available payment method.', 422);
   }
 
@@ -544,8 +554,10 @@ export async function createOrderFromCart(
         await redeemCouponTx(tx, {
           couponId: couponEval.couponId,
           orderId: order.id,
+          customerId,
           discountAmount: couponEval.discountAmount,
           discountPiastres: couponEval.discountPiastres,
+          lineAllocations: couponEval.lineAllocations,
         });
         await tx.execute(sql`
           UPDATE "orders"

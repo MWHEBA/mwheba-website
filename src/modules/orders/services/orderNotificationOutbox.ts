@@ -372,3 +372,59 @@ export async function listOrderNotificationsNeedingAttention(payload: Payload): 
 
   return Array.isArray(res?.rows) ? res.rows : [];
 }
+
+export interface NotificationBatchResult {
+  processed: number;
+  sent: number;
+  pending: number;
+  failedPermanent: number;
+  uncertainDelivery: number;
+  orderIds: number[];
+}
+
+/**
+ * Automated batch worker for order notification retries.
+ * Reclaims expired sending leases, then dispatches due pending rows in FIFO order.
+ */
+export async function processPendingOrderNotifications(
+  payload: Payload,
+  options: { limit?: number } = {}
+): Promise<NotificationBatchResult> {
+  const summary: NotificationBatchResult = {
+    processed: 0,
+    sent: 0,
+    pending: 0,
+    failedPermanent: 0,
+    uncertainDelivery: 0,
+    orderIds: [],
+  };
+  const drizzle = (payload.db as { drizzle?: { execute: (q: unknown) => Promise<{ rows?: OutboxRow[] }> } })?.drizzle;
+  if (!drizzle) return summary;
+
+  await reconcileExpiredOrderNotificationLeases(payload);
+
+  const safeLimit = Math.min(100, Math.max(1, Math.trunc(options.limit ?? 25)));
+  const dueRes = await drizzle.execute(sql`
+    SELECT "order_id"
+    FROM "order_notification_outbox"
+    WHERE "status" = 'pending'
+      AND ("next_retry_at" IS NULL OR "next_retry_at" <= now())
+    ORDER BY "created_at" ASC
+    LIMIT ${safeLimit};
+  `);
+
+  const rows = Array.isArray(dueRes?.rows) ? dueRes.rows : [];
+  for (const row of rows) {
+    const orderId = Number(row.order_id);
+    if (!Number.isInteger(orderId) || orderId <= 0) continue;
+    const res = await dispatchOrderConfirmation(payload, orderId);
+    summary.processed += 1;
+    summary.orderIds.push(orderId);
+    if (res.status === 'sent') summary.sent += 1;
+    else if (res.status === 'pending') summary.pending += 1;
+    else if (res.status === 'failed_permanent') summary.failedPermanent += 1;
+    else if (res.status === 'uncertain_delivery') summary.uncertainDelivery += 1;
+  }
+
+  return summary;
+}

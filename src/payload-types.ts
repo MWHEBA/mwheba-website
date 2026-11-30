@@ -90,6 +90,8 @@ export interface Config {
     'courier-remittances': CourierRemittance;
     'fulfillment-jobs': FulfillmentJob;
     'service-briefs': ServiceBrief;
+    'shipping-zones': ShippingZone;
+    coupons: Coupon;
     addresses: Address;
     variants: Variant;
     variantTypes: VariantType;
@@ -130,6 +132,8 @@ export interface Config {
     'courier-remittances': CourierRemittancesSelect<false> | CourierRemittancesSelect<true>;
     'fulfillment-jobs': FulfillmentJobsSelect<false> | FulfillmentJobsSelect<true>;
     'service-briefs': ServiceBriefsSelect<false> | ServiceBriefsSelect<true>;
+    'shipping-zones': ShippingZonesSelect<false> | ShippingZonesSelect<true>;
+    coupons: CouponsSelect<false> | CouponsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
     variants: VariantsSelect<false> | VariantsSelect<true>;
     variantTypes: VariantTypesSelect<false> | VariantTypesSelect<true>;
@@ -1442,6 +1446,85 @@ export interface ServiceBrief {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shipping-zones".
+ */
+export interface ShippingZone {
+  id: number;
+  code: string;
+  nameAr: string;
+  nameEn: string;
+  isActive: boolean;
+  priority: number;
+  regionCodes:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  methods:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "coupons".
+ */
+export interface Coupon {
+  id: number;
+  code: string;
+  isActive: boolean;
+  discountType: 'fixed' | 'percentage';
+  discountValue: number;
+  currency: string;
+  minSubtotal: number;
+  maxUses?: number | null;
+  usedCount: number;
+  perCustomerLimit?: number | null;
+  startsAt?: string | null;
+  expiresAt?: string | null;
+  eligibleItemTypes?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  eligibleProductIds?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  eligibleCategoryIds?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1535,6 +1618,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'service-briefs';
         value: number | ServiceBrief;
+      } | null)
+    | ({
+        relationTo: 'shipping-zones';
+        value: number | ShippingZone;
+      } | null)
+    | ({
+        relationTo: 'coupons';
+        value: number | Coupon;
       } | null)
     | ({
         relationTo: 'addresses';
@@ -2132,6 +2223,43 @@ export interface ServiceBriefsSelect<T extends boolean = true> {
   attachmentAssetIds?: T;
   submittedAt?: T;
   notificationStatus?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shipping-zones_select".
+ */
+export interface ShippingZonesSelect<T extends boolean = true> {
+  code?: T;
+  nameAr?: T;
+  nameEn?: T;
+  isActive?: T;
+  priority?: T;
+  regionCodes?: T;
+  methods?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "coupons_select".
+ */
+export interface CouponsSelect<T extends boolean = true> {
+  code?: T;
+  isActive?: T;
+  discountType?: T;
+  discountValue?: T;
+  currency?: T;
+  minSubtotal?: T;
+  maxUses?: T;
+  usedCount?: T;
+  perCustomerLimit?: T;
+  startsAt?: T;
+  expiresAt?: T;
+  eligibleItemTypes?: T;
+  eligibleProductIds?: T;
+  eligibleCategoryIds?: T;
   updatedAt?: T;
   createdAt?: T;
 }

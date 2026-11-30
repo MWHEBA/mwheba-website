@@ -895,18 +895,32 @@ export async function processPaymobWebhook(options: {
         };
       }
 
+      const wasCancelledBeforeSettlement =
+        freshOrder.orderStatus === 'cancelled' || freshOrder.status === 'cancelled';
+
       await payload.update({
         req,
         collection: 'orders',
         id: merchantOrderId,
         data: {
-          paymentStatus: 'paid',
-          paidAt: freshOrder.paidAt || new Date().toISOString(),
+          ...(wasCancelledBeforeSettlement
+            ? {}
+            : {
+                paymentStatus: 'paid',
+                paidAt: freshOrder.paidAt || new Date().toISOString(),
+              }),
           auditLog: [
             ...prevLogs,
             {
               entry: `Payment confirmed via Paymob (Txn ID: ${obj.id}, Amount: ${obj.amount_cents / 100} EGP, Card: ${obj.source_data?.sub_type} ...${obj.source_data?.pan}).`,
             },
+            ...(wasCancelledBeforeSettlement
+              ? [
+                  {
+                    entry: `[FINANCE_REVIEW_REQUIRED] Late verified Paymob success received after order cancellation/expiry (Txn ID: ${obj.id}). Inventory/coupon may have been released; finance review required to reacquire stock or issue refund.`,
+                  },
+                ]
+              : []),
           ],
         },
         context: {
@@ -1014,12 +1028,16 @@ export async function processPaymobWebhook(options: {
     };
   } catch (err) {
     if (eventDoc?.id) {
-      await payload.update({
-        req,
-        collection: 'payment-events',
-        id: eventDoc.id,
-        data: { status: 'failed' },
-      });
+      try {
+        await payload.update({
+          req: req?.transactionID ? ({ transactionID: req.transactionID } as any) : undefined,
+          collection: 'payment-events',
+          id: eventDoc.id,
+          data: { status: 'failed' },
+        });
+      } catch {
+        // Preserve original error if transaction was aborted/rolled back.
+      }
     }
     throw err;
   }

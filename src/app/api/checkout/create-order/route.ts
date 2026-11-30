@@ -9,6 +9,7 @@ import { isStorefrontCustomer } from '@/modules/identity/access/roles';
 import { accountLocale, normalizeCustomerEmail } from '@/modules/identity/logic/accountPaths';
 import { payloadAccountCookie } from '@/modules/identity/services/customerAccount';
 import { sameAccountOrigin } from '@/modules/identity/services/customerMail';
+import { initiatePaymobPayment, isPaymobConfigured } from '@/modules/payments/services/paymobInitiation';
 
 export async function POST(req: NextRequest) {
   if (!sameAccountOrigin(req)) return NextResponse.json({ success: false, error: 'FORBIDDEN_ORIGIN' }, { status: 403 });
@@ -54,15 +55,26 @@ export async function POST(req: NextRequest) {
       }, 400);
     }
 
-    // Reject Paymob unless explicitly enabled via ENABLE_PAYMOB_GATEWAY=true
-    if (paymentMethod === 'paymob' && process.env.ENABLE_PAYMOB_GATEWAY !== 'true') {
-      return respond(
-        {
-          success: false,
-          error: 'PAYMOB_GATEWAY_DEFERRED: Online gateway payments (Paymob) are deferred to Phase 2 per DECISIONS.md D-008. Please choose Corporate Bank Transfer or Cash on Delivery.',
-        },
-        422
-      );
+    // Reject Paymob unless explicitly enabled and configured
+    if (paymentMethod === 'paymob') {
+      if (process.env.ENABLE_PAYMOB_GATEWAY !== 'true') {
+        return respond(
+          {
+            success: false,
+            error: 'PAYMOB_GATEWAY_DEFERRED: Online gateway payments (Paymob) are deferred to Phase 2 per DECISIONS.md D-008. Please choose Corporate Bank Transfer or Cash on Delivery.',
+          },
+          422
+        );
+      }
+      if (!isPaymobConfigured()) {
+        return respond(
+          {
+            success: false,
+            error: 'PAYMOB_NOT_CONFIGURED: Paymob gateway credentials are incomplete for this merchant.',
+          },
+          422
+        );
+      }
     }
 
     // 4. Resolve idempotency key from headers or body
@@ -158,6 +170,19 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    let paymentAttemptId: number | null = null;
+    let paymentUrl: string | null = null;
+    let paymentInitiationError: string | null = null;
+    if (result.order.paymentMethod === 'paymob' && result.order.paymentStatus !== 'paid') {
+      try {
+        const initRes = await initiatePaymobPayment(payload, { orderId: result.order.id });
+        paymentAttemptId = initRes.attemptId;
+        paymentUrl = initRes.checkoutUrl;
+      } catch (initErr: any) {
+        paymentInitiationError = initErr?.message || 'PAYMOB_INITIATION_FAILED';
+      }
+    }
+
     const response = respond(
       {
         success: true,
@@ -169,6 +194,9 @@ export async function POST(req: NextRequest) {
         status: result.order.orderStatus,
         paymentStatus: result.order.paymentStatus,
         paymentMethod: result.order.paymentMethod,
+        paymentAttemptId,
+        paymentUrl,
+        paymentInitiationError,
         fulfillment: result.order.appliedTariff ?? null,
         shippingCity: result.order.shippingAddress?.city ?? null,
         isIdempotentReplay: Boolean(result.isIdempotentReplay),
