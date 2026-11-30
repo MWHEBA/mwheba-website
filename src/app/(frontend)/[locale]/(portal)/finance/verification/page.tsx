@@ -7,6 +7,7 @@ import { getPayload } from 'payload';
 import configPromise from '@/payload.config';
 import { isValidLocale } from '@/shared/lib/i18n';
 import { hasRole } from '@/modules/identity/access/roles';
+import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
 import { FinanceVerificationPanel, type BankTransferItem } from '@/modules/payments/ui/FinanceVerificationPanel';
 
 export const dynamic = 'force-dynamic';
@@ -18,8 +19,10 @@ interface FinancePageProps {
 export async function generateMetadata({ params }: FinancePageProps): Promise<Metadata> {
   const { locale } = await params;
   const isArabic = locale === 'ar';
+  const profile = await getMerchantProfile();
+  const brandName = isArabic ? profile.storeNameAr : profile.storeNameEn;
   return {
-    title: isArabic ? 'لوحة المراجعة والمطابقة المالية | وكالة موهبة' : 'Finance Verification Portal | MWHEBA Agency',
+    title: isArabic ? `لوحة المراجعة والمطابقة المالية | ${brandName}` : `Finance Verification Portal | ${brandName}`,
     robots: { index: false, follow: false },
   };
 }

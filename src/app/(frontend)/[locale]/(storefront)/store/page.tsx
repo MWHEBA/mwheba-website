@@ -7,6 +7,7 @@ import { readPublishedCatalog } from '@/modules/catalog/services/publishedCatalo
 import { StoreView } from '@/themes/active';
 import { isValidLocale, type Locale } from '@/shared/lib/i18n';
 import { buildBilingualMetadata } from '@/shared/lib/seo';
+import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
 
 interface StorePageProps {
   params: Promise<{ locale: string }>;
@@ -21,15 +22,20 @@ export async function generateMetadata({
   if (!isValidLocale(locale)) return {};
 
   const isArabic = locale === 'ar';
+  const profile = await getMerchantProfile();
+  const brandName = isArabic ? profile.storeNameAr : profile.storeNameEn;
   const metadata = buildBilingualMetadata({
     locale,
     path: '/store',
+    brandName,
     title: isArabic
-      ? 'متجر هدايا الشركات والمطبوعات المؤسسية'
-      : 'Corporate Giveaways & B2B Merchandise',
-    description: isArabic
-      ? 'تصفح كتالوج هدايا ومطبوعات الشركات والخدمات المؤسسية من وكالة موهبة.'
-      : 'Browse MWHEBA’s catalog of corporate giveaways, stationery, and business services.',
+      ? 'متجر المنتجات والخدمات'
+      : 'Store Catalog & Services',
+    description: profile.isConfigured
+      ? (isArabic ? profile.descriptionAr : profile.descriptionEn)
+      : isArabic
+        ? `تصفح كتالوج المنتجات والخدمات المتاحة عبر ${brandName}.`
+        : `Browse the catalog of products and services offered by ${brandName}.`,
   });
   if (CATALOG_FILTER_KEYS.some((key) => query[key] !== undefined)) {
     metadata.robots = { index: false, follow: true };

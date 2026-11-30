@@ -4,6 +4,7 @@ import { draftMode, headers } from 'next/headers';
 import { isValidLocale, type Locale } from '@/shared/lib/i18n';
 import { getPayloadClient } from '@/lib/payload';
 import { hasRole } from '@/modules/identity/access/roles';
+import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
 import { CmsPageView } from '@/themes/active';
 
 interface DynamicPageProps {
@@ -38,9 +39,11 @@ export async function generateMetadata({ params }: DynamicPageProps): Promise<Me
 
     const metaTitle = page.meta?.title || page.title;
     const metaDesc = page.meta?.description || '';
+    const profile = await getMerchantProfile();
+    const brandName = locale === 'ar' ? profile.storeNameAr : profile.storeNameEn;
 
     return {
-      title: `${metaTitle} | ${locale === 'ar' ? 'وكالة موهبة' : 'MWHEBA Agency'}`,
+      title: `${metaTitle} | ${brandName}`,
       description: metaDesc,
       robots: page.meta?.noIndex ? { index: false, follow: false } : undefined,
     };

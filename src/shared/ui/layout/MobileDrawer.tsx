@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { LocaleSwitchLink } from './LocaleSwitchLink';
+import type { PublicMerchantProfile } from '@/shared/types/merchantProfile';
 
 interface NavItem {
   href: string;
@@ -14,6 +15,7 @@ interface MobileDrawerProps {
   items: NavItem[];
   otherLocaleHref: string;
   otherLocaleLabel: string;
+  profile?: PublicMerchantProfile;
 }
 
 export function MobileDrawer({
@@ -21,8 +23,28 @@ export function MobileDrawer({
   items,
   otherLocaleHref,
   otherLocaleLabel,
+  profile,
 }: MobileDrawerProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const isArabic = locale === 'ar';
+  const configured = Boolean(profile?.isConfigured);
+  const brandName = configured
+    ? (isArabic ? profile!.storeNameAr : profile!.storeNameEn)
+    : (isArabic ? 'موهبة' : 'MWHEBA');
+  const logoSrc = configured && profile?.logoUrl ? profile.logoUrl : '/brand/logo-wide.webp';
+  const addressText = configured
+    ? ((isArabic ? profile?.addressAr : profile?.addressEn) || (isArabic ? 'القاهرة، مصر' : 'Cairo, Egypt'))
+    : (isArabic ? 'ميامي، الإسكندرية، مصر' : 'Alexandria, Egypt');
+  const phoneDisplay = configured && profile?.supportPhone ? profile.supportPhone : '01010944010';
+  const phoneDigits = phoneDisplay.replace(/\D/g, '');
+  const telHref = phoneDisplay.startsWith('+')
+    ? `tel:${phoneDisplay.replace(/\s+/g, '')}`
+    : phoneDigits.startsWith('0') && phoneDigits.length === 11
+      ? `tel:+2${phoneDigits}`
+      : `tel:${phoneDigits}`;
+  const waRaw = (configured && (profile?.whatsappNumber || profile?.supportPhone)) || '01010944010';
+  const waDigitsRaw = waRaw.replace(/\D/g, '');
+  const waDigits = waDigitsRaw.startsWith('0') && waDigitsRaw.length === 11 ? `2${waDigitsRaw}` : waDigitsRaw;
 
   // Close drawer on escape key
   useEffect(() => {
@@ -87,8 +109,8 @@ export function MobileDrawer({
             <div className="drawer-header">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/brand/logo-wide.webp"
-                alt={locale === 'ar' ? 'موهبة' : 'MWHEBA'}
+                src={logoSrc}
+                alt={brandName}
                 height={30}
                 style={{ height: '30px', width: 'auto', display: 'block' }}
               />
@@ -121,25 +143,25 @@ export function MobileDrawer({
               {/* Quick Contact Coordinates */}
               <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                 <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
-                  {locale === 'ar' ? 'ميامي، الإسكندرية، مصر' : 'Alexandria, Egypt'}
+                  {addressText}
                 </span>
                 <a
-                  href="tel:+201010944010"
+                  href={telHref}
                   style={{ color: 'var(--brand-primary)', fontWeight: 700, textDecoration: 'none' }}
                 >
-                  (+2) 01010944010
+                  {configured ? phoneDisplay : `(+2) ${phoneDisplay}`}
                 </a>
               </div>
 
               {/* WhatsApp direct link */}
               <a
-                href="https://wa.me/201010944010"
+                href={`https://wa.me/${waDigits}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-secondary btn-sm"
                 style={{ width: '100%', justifyContent: 'center', gap: '0.5rem', color: 'var(--status-success)' }}
               >
-                <span>{locale === 'ar' ? 'واتساب موهبة' : 'WhatsApp Us'}</span>
+                <span>{configured ? (isArabic ? `واتساب ${brandName}` : `WhatsApp ${brandName}`) : (isArabic ? 'واتساب موهبة' : 'WhatsApp Us')}</span>
               </a>
 
               <LocaleSwitchLink

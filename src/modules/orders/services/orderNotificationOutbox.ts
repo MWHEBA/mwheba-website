@@ -46,7 +46,7 @@ function resolveMessageIdHost(): string {
       // Fallback below
     }
   }
-  return 'mwheba.local';
+  return 'store.local';
 }
 
 export function buildOrderConfirmationMessageId(orderId: number | string): string {

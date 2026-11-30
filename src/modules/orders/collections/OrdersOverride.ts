@@ -227,7 +227,7 @@ export const ordersCollectionOverride = ({
         options: [
           { label: 'Cash on Delivery (COD)', value: 'cod' },
           { label: 'Manual Bank Transfer', value: 'bank_transfer' },
-          { label: 'Paymob Gateway (Deferred)', value: 'paymob' },
+          { label: 'Paymob Online Gateway', value: 'paymob' },
         ],
         admin: {
           position: 'sidebar',

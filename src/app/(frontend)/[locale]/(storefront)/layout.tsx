@@ -1,6 +1,7 @@
 import React, { type ReactNode } from 'react';
 import { ThemeLayout } from '@/themes/active';
 import { isValidLocale } from '@/shared/lib/i18n';
+import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
 import { notFound } from 'next/navigation';
 
 export default async function StorefrontLayout({
@@ -15,5 +16,11 @@ export default async function StorefrontLayout({
     notFound();
   }
 
-  return <ThemeLayout locale={locale}>{children}</ThemeLayout>;
+  const profile = await getMerchantProfile();
+
+  return (
+    <ThemeLayout locale={locale} profile={profile}>
+      {children}
+    </ThemeLayout>
+  );
 }

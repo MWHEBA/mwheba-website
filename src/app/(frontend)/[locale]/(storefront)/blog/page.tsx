@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { isValidLocale, type Locale } from '@/shared/lib/i18n';
 import { getPayloadClient } from '@/lib/payload';
 import type { BlogPostItem } from '@/modules/content/ui/BlogListingView';
+import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
 import { BlogListView } from '@/themes/active';
 
 interface BlogPageProps {
@@ -16,12 +17,16 @@ export async function generateMetadata({ params }: BlogPageProps): Promise<Metad
   if (!isValidLocale(locale)) return {};
 
   const isArabic = locale === 'ar';
+  const profile = await getMerchantProfile();
+  const brandName = isArabic ? profile.storeNameAr : profile.storeNameEn;
   const title = isArabic
-    ? 'المدونة والرؤى التسويقية | وكالة موهبة'
-    : 'Agency Insights & Blog | MWHEBA Agency';
-  const description = isArabic
-    ? 'مقالات متخصصة وتحليلات استراتيجية في بناء الهوية المؤسسية، التسويق الرقمي، الهدايا الدعائية، والإنتاج المرئي في مصر والشرق الأوسط.'
-    : 'Strategic insights, corporate branding trends, marketing ROI analyses, and creative production thought leadership from MWHEBA Agency.';
+    ? `المدونة والمقالات | ${brandName}`
+    : `Insights & Blog | ${brandName}`;
+  const description = profile.isConfigured
+    ? (isArabic ? profile.descriptionAr : profile.descriptionEn)
+    : isArabic
+      ? `مقالات متخصصة وتحليلات استراتيجية من ${brandName}.`
+      : `Strategic insights, industry trends, and editorial articles from ${brandName}.`;
 
   return {
     title,

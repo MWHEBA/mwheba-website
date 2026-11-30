@@ -10,7 +10,9 @@ import { getCommerceSettings } from '@/modules/orders/services/deliveryTariff';
 import { fulfillmentRegions, normalizeFulfillmentRegion } from '@/modules/orders/logic/fulfillmentRegions';
 import type { CheckoutFulfillmentOption } from '@/modules/orders/services/checkoutFulfillment';
 import { BankTransferReceiptUploadForm } from '@/modules/payments/ui/BankTransferReceiptUploadForm';
+import { PaymobRetryPaymentPanel } from '@/modules/payments/ui/PaymobRetryPaymentPanel';
 import { accountLoginHref } from '@/modules/identity/logic/accountPaths';
+import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,8 +23,10 @@ interface OrderPageProps {
 export async function generateMetadata({ params }: OrderPageProps): Promise<Metadata> {
   const { locale, id } = await params;
   const isArabic = locale === 'ar';
+  const profile = await getMerchantProfile();
+  const brandName = isArabic ? profile.storeNameAr : profile.storeNameEn;
   return {
-    title: isArabic ? `تفاصيل الطلب #${id} | وكالة موهبة` : `Order #${id} Details | MWHEBA Agency`,
+    title: isArabic ? `تفاصيل الطلب #${id} | ${brandName}` : `Order #${id} Details | ${brandName}`,
     robots: { index: false, follow: false },
   };
 }
@@ -209,6 +213,18 @@ export default async function CustomerOrderPage({ params }: OrderPageProps) {
                 <span>{Number(order.shippingFee).toLocaleString()} {isArabic ? 'ج.م' : 'EGP'}</span>
               </div>
             )}
+            {Number(order.discountTotal) > 0 && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--status-success)' }}>
+                <span>
+                  {isArabic
+                    ? `الخصم${order.couponCode ? ` (${order.couponCode})` : ''}:`
+                    : `Discount${order.couponCode ? ` (${order.couponCode})` : ''}:`}
+                </span>
+                <span dir="ltr">
+                  - {Number(order.discountTotal).toLocaleString()} {isArabic ? 'ج.م' : 'EGP'}
+                </span>
+              </div>
+            )}
             <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border-default)', paddingTop: '0.5rem', marginTop: '0.5rem', fontSize: '1rem', fontWeight: 700, color: 'var(--brand-primary-dark)' }}>
               <span>{isArabic ? 'الإجمالي النهائي:' : 'Grand Total:'}</span>
               <span>{orderTotal.toLocaleString()} {isArabic ? 'ج.م' : 'EGP'}</span>
@@ -331,6 +347,13 @@ export default async function CustomerOrderPage({ params }: OrderPageProps) {
                 />
               )}
             </div>
+          ) : order.paymentMethod === 'paymob' ? (
+            <PaymobRetryPaymentPanel
+              orderId={Number(order.id)}
+              locale={locale}
+              paymentStatus={String(order.paymentStatus || 'unpaid')}
+              orderStatus={String(order.orderStatus || order.status || 'pending')}
+            />
           ) : isCod && (
             /* Cash on Delivery Notice */
             <div style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-sm)', padding: '1.5rem', backgroundColor: 'var(--bg-secondary)' }}>

@@ -5,14 +5,38 @@ import { StickyHeaderWrapper } from './StickyHeaderWrapper';
 import { CartButton } from '@/modules/cart-checkout/ui/CartButton';
 import { getBilingualNavigation } from '@/modules/content/ui/Navigation';
 import { PhoneIcon, MapPinIcon, WhatsAppIcon, ArrowUpRightIcon, UsersIcon } from '@/shared/ui/icons';
+import type { PublicMerchantProfile } from '@/shared/types/merchantProfile';
 import styles from '@/modules/identity/ui/account.module.css';
 
 interface HeaderProps {
   locale: string;
+  profile?: PublicMerchantProfile;
 }
 
-export async function Header({ locale }: HeaderProps) {
+export async function Header({ locale, profile }: HeaderProps) {
   const isArabic = locale === 'ar';
+  const configured = Boolean(profile?.isConfigured);
+  const brandName = configured
+    ? (isArabic ? profile!.storeNameAr : profile!.storeNameEn)
+    : (isArabic ? 'وكالة موهبة' : 'MWHEBA Agency');
+  const brandWordmark = configured
+    ? (isArabic ? profile!.storeNameAr : profile!.storeNameEn)
+    : 'MWHEBA';
+  const logoSrc = configured && profile?.logoUrl ? profile.logoUrl : '/brand/icon-192.png';
+  const addressText = configured
+    ? ((isArabic ? profile?.addressAr : profile?.addressEn) || (isArabic ? 'القاهرة، مصر' : 'Cairo, Egypt'))
+    : (isArabic ? 'ميامي، الإسكندرية، مصر' : 'Alexandria, Egypt');
+  const phoneDisplay = configured && profile?.supportPhone ? profile.supportPhone : '01010944010';
+  const phoneDigits = phoneDisplay.replace(/\D/g, '');
+  const telHref = phoneDisplay.startsWith('+')
+    ? `tel:${phoneDisplay.replace(/\s+/g, '')}`
+    : phoneDigits.startsWith('0') && phoneDigits.length === 11
+      ? `tel:+2${phoneDigits}`
+      : `tel:${phoneDigits}`;
+  const waRaw = (configured && (profile?.whatsappNumber || profile?.supportPhone)) || '01010944010';
+  const waDigitsRaw = waRaw.replace(/\D/g, '');
+  const waDigits = waDigitsRaw.startsWith('0') && waDigitsRaw.length === 11 ? `2${waDigitsRaw}` : waDigitsRaw;
+
   const { headerMenu: navItems } = await getBilingualNavigation(locale);
 
   const otherLocaleHref = isArabic ? '/en' : '/ar';
@@ -33,25 +57,25 @@ export async function Header({ locale }: HeaderProps) {
           <div>
             <span>
               <MapPinIcon size={14} />
-              <span>{isArabic ? 'ميامي، الإسكندرية، مصر' : 'Alexandria, Egypt'}</span>
+              <span>{addressText}</span>
             </span>
             <span>
               <span>{isArabic ? 'الأحد – الخميس | 10:00 ص – 6:00 م' : 'Sun – Thu | 10:00 AM – 6:00 PM'}</span>
             </span>
           </div>
           <div>
-            <a href="tel:+201010944010" className="header-top-contact-item">
+            <a href={telHref} className="header-top-contact-item">
               <PhoneIcon size={14} />
-              <span dir="ltr">01010944010</span>
+              <span dir="ltr">{phoneDisplay}</span>
             </a>
             <a
-              href="https://wa.me/201010944010"
+              href={`https://wa.me/${waDigits}`}
               target="_blank"
               rel="noopener noreferrer"
               className="header-top-contact-item"
             >
               <WhatsAppIcon size={14} />
-              <span>{isArabic ? 'واتساب موهبة' : 'WhatsApp'}</span>
+              <span>{configured ? (isArabic ? `واتساب ${brandName}` : 'WhatsApp') : (isArabic ? 'واتساب موهبة' : 'WhatsApp')}</span>
             </a>
           </div>
         </div>
@@ -62,16 +86,16 @@ export async function Header({ locale }: HeaderProps) {
         <div className="header-container">
           <div className="topbar">
             {/* Brand Link */}
-            <Link href={homeHref} className="brand" aria-label={isArabic ? 'وكالة موهبة' : 'MWHEBA Agency'}>
+            <Link href={homeHref} className="brand" aria-label={brandName}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/brand/icon-192.png"
-                alt={isArabic ? 'شعار موهبة' : 'MWHEBA logo'}
+                src={logoSrc}
+                alt={isArabic ? `شعار ${brandName}` : `${brandName} logo`}
                 className="brand-mark"
                 width={38}
                 height={38}
               />
-              <span>MWHEBA</span>
+              <span>{brandWordmark}</span>
               <span className="brand-dot">.</span>
             </Link>
 
@@ -84,7 +108,7 @@ export async function Header({ locale }: HeaderProps) {
                 {isArabic ? 'هدايا الشركات' : 'Corporate Gifts'}
               </Link>
               <Link href={isArabic ? '/ar/about' : '/en/about'}>
-                {isArabic ? 'عن موهبة' : 'About'}
+                {configured ? (isArabic ? 'من نحن' : 'About') : (isArabic ? 'عن موهبة' : 'About')}
               </Link>
               <a href="#process">
                 {isArabic ? 'كيف نعمل' : 'How It Works'}
@@ -123,6 +147,7 @@ export async function Header({ locale }: HeaderProps) {
                 items={mobileItems}
                 otherLocaleHref={otherLocaleHref}
                 otherLocaleLabel={otherLocaleLabel}
+                profile={profile}
               />
             </div>
           </div>

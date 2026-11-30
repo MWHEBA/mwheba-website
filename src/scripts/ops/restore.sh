@@ -33,6 +33,7 @@ BACKUP_ENCRYPTION_KEY="${BACKUP_ENCRYPTION_KEY:-}"
 if [ -n "${BACKUP_ENCRYPTION_KEY_FILE}" ] && [ -f "${BACKUP_ENCRYPTION_KEY_FILE}" ]; then
   BACKUP_ENCRYPTION_KEY="$(cat "${BACKUP_ENCRYPTION_KEY_FILE}")"
 fi
+export BACKUP_ENCRYPTION_KEY
 
 # 1. Pre-flight File Existence & Readability Checks (before touching target DB)
 if [ ! -f "${DB_DUMP_FILE}" ] || [ ! -r "${DB_DUMP_FILE}" ]; then

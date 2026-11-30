@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { isValidLocale, type Locale } from '@/shared/lib/i18n';
 import { getPayloadClient } from '@/lib/payload';
 import { hasRole } from '@/modules/identity/access/roles';
+import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
 
 interface CaseStudyPageProps {
   params: Promise<{
@@ -36,7 +37,9 @@ export async function generateMetadata({ params }: CaseStudyPageProps): Promise<
 
     if (res.docs?.[0]) {
       const doc = res.docs[0];
-      const title = `${doc.title} | ${isArabic ? 'وكالة موهبة' : 'MWHEBA Agency'}`;
+      const profile = await getMerchantProfile();
+      const brandName = isArabic ? profile.storeNameAr : profile.storeNameEn;
+      const title = `${doc.title} | ${brandName}`;
       const description = doc.summary || '';
 
       return {

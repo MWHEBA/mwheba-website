@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
         return respond(
           {
             success: false,
-            error: 'PAYMOB_GATEWAY_DEFERRED: Online gateway payments (Paymob) are deferred to Phase 2 per DECISIONS.md D-008. Please choose Corporate Bank Transfer or Cash on Delivery.',
+            error: 'PAYMOB_GATEWAY_DEFERRED: Online gateway payments (Paymob) are not enabled for this merchant. Please choose Corporate Bank Transfer or Cash on Delivery.',
           },
           422
         );

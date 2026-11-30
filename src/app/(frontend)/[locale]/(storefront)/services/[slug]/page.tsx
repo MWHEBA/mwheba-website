@@ -18,6 +18,7 @@ import {
 } from '@/shared/ui/icons';
 import { legacyServicesData } from '@/scripts/migration/data/legacyServices';
 import { agencyWorkflow } from '@/shared/data/agencyData';
+import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
 
 interface ServicePageProps {
   params: Promise<{
@@ -47,7 +48,8 @@ export async function generateMetadata({
 
   const isArabic = locale === 'ar';
   const content = isArabic ? service.ar : service.en;
-  const siteName = isArabic ? 'وكالة موهبة' : 'MWHEBA Agency';
+  const profile = await getMerchantProfile();
+  const siteName = isArabic ? profile.storeNameAr : profile.storeNameEn;
 
   return {
     title: `${content.title} | ${siteName}`,

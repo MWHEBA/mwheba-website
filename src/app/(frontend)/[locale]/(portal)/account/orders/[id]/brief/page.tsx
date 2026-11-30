@@ -5,6 +5,7 @@ import { getPayload } from 'payload';
 import configPromise from '@/payload.config';
 import { isValidLocale } from '@/shared/lib/i18n';
 import { ServiceBriefForm, type BriefJobSummary } from '@/modules/fulfillment/ui/ServiceBriefForm';
+import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
 
 // Per-customer, session-dependent page: never statically rendered or cached.
 export const dynamic = 'force-dynamic';
@@ -16,8 +17,10 @@ interface BriefPageProps {
 export async function generateMetadata({ params }: BriefPageProps): Promise<Metadata> {
   const { locale } = await params;
   const isArabic = locale === 'ar';
+  const profile = await getMerchantProfile();
+  const brandName = isArabic ? profile.storeNameAr : profile.storeNameEn;
   return {
-    title: isArabic ? 'Brief الخدمة | وكالة موهبة' : 'Service Brief | MWHEBA Agency',
+    title: isArabic ? `Brief الخدمة | ${brandName}` : `Service Brief | ${brandName}`,
     robots: { index: false, follow: false },
   };
 }

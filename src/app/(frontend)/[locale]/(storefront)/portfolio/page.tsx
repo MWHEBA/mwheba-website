@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { isValidLocale, type Locale } from '@/shared/lib/i18n';
 import { getPayloadClient } from '@/lib/payload';
 import { PortfolioView, type PortfolioItem } from '@/modules/content/ui/PortfolioView';
+import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
 
 interface PortfolioPageProps {
   params: Promise<{
@@ -17,12 +18,16 @@ export async function generateMetadata({ params }: PortfolioPageProps): Promise<
   if (!isValidLocale(locale)) return {};
 
   const isArabic = locale === 'ar';
+  const profile = await getMerchantProfile();
+  const brandName = isArabic ? profile.storeNameAr : profile.storeNameEn;
   const title = isArabic
-    ? 'أعمالنا ودراسات الحالة | وكالة موهبة'
-    : 'Our Portfolio & Case Studies | MWHEBA Agency';
-  const description = isArabic
-    ? 'استكشف مشروعاتنا وقصص نجاح عملائنا في الهوية البصرية، التسويق الرقمي، الهدايا المؤسسية، والإنتاج المرئي في مصر والشرق الأوسط.'
-    : 'Explore our client transformations across corporate branding, digital marketing, executive merchandise, and video production in Egypt and the MENA region.';
+    ? `أعمالنا ودراسات الحالة | ${brandName}`
+    : `Our Portfolio & Case Studies | ${brandName}`;
+  const description = profile.isConfigured
+    ? (isArabic ? profile.descriptionAr : profile.descriptionEn)
+    : isArabic
+      ? `استكشف مشروعاتنا وقصص نجاح عملائنا في ${brandName}.`
+      : `Explore our portfolio and client case studies at ${brandName}.`;
 
   return {
     title,

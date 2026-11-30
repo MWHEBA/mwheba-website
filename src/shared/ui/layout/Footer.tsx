@@ -7,14 +7,42 @@ import {
   TwitterXIcon,
   ArrowUpRightIcon,
 } from '@/shared/ui/icons';
+import type { PublicMerchantProfile } from '@/shared/types/merchantProfile';
 
 interface FooterProps {
   locale: string;
+  profile?: PublicMerchantProfile;
 }
 
-export function Footer({ locale }: FooterProps) {
+export function Footer({ locale, profile }: FooterProps) {
   const isArabic = locale === 'ar';
   const currentYear = new Date().getFullYear();
+  const configured = Boolean(profile?.isConfigured);
+  const displayBrand = configured
+    ? (isArabic ? profile!.storeNameAr : profile!.storeNameEn)
+    : 'MWHEBA';
+  const tagline = configured
+    ? (isArabic ? profile!.descriptionAr : profile!.descriptionEn)
+    : isArabic
+      ? 'استوديو إبداعي مستقل وشريك معتمد لتوريد هدايا ومطبوعات الشركات الفاخرة في مصر والشرق الأوسط.'
+      : 'Independent creative agency & corporate merchandise studio serving forward-thinking enterprises.';
+  const eyebrow = configured
+    ? (isArabic ? profile!.taglineAr : profile!.taglineEn)
+    : (isArabic ? 'فكر إبداعي. أثر ملموس.' : 'CREATIVE THINKING. TANGIBLE IMPACT.');
+  const addressText = configured
+    ? ((isArabic ? profile?.addressAr : profile?.addressEn) || (isArabic ? 'القاهرة، مصر' : 'Cairo, Egypt'))
+    : (isArabic ? 'ميامي، شارع إسكندر إبراهيم، الإسكندرية، مصر' : 'Miami, Iskander Ibrahim St., Alexandria, Egypt');
+  const supportPhone = configured && profile?.supportPhone ? profile.supportPhone : '01010944010';
+  const phoneDigits = supportPhone.replace(/\D/g, '');
+  const telHref = supportPhone.startsWith('+')
+    ? `tel:${supportPhone.replace(/\s+/g, '')}`
+    : phoneDigits.startsWith('0') && phoneDigits.length === 11
+      ? `tel:+2${phoneDigits}`
+      : `tel:${phoneDigits}`;
+  const supportEmail = configured && profile?.supportEmail ? profile.supportEmail : 'info@mwheba.com';
+  const legalName = configured
+    ? (isArabic ? profile!.legalNameAr : profile!.legalNameEn)
+    : (isArabic ? 'وكالة موهبة للدعاية والإنتاج' : 'MWHEBA Agency');
 
   return (
     <footer className="footer site-footer reveal-on-scroll" data-aos="fade-up-sm" role="contentinfo">
@@ -23,73 +51,77 @@ export function Footer({ locale }: FooterProps) {
         <div className="footer-top">
           <div>
             <div className="eyebrow">
-              {isArabic ? 'فكر إبداعي. أثر ملموس.' : 'CREATIVE THINKING. TANGIBLE IMPACT.'}
+              {eyebrow}
             </div>
             <p className="footer-tagline">
-              {isArabic
-                ? 'استوديو إبداعي مستقل وشريك معتمد لتوريد هدايا ومطبوعات الشركات الفاخرة في مصر والشرق الأوسط.'
-                : 'Independent creative agency & corporate merchandise studio serving forward-thinking enterprises.'}
+              {tagline}
             </p>
             <div className="footer-contact-strip">
-              <span>{isArabic ? 'ميامي، شارع إسكندر إبراهيم، الإسكندرية، مصر' : 'Miami, Iskander Ibrahim St., Alexandria, Egypt'}</span>
+              <span>{addressText}</span>
               <span>·</span>
-              <a href="tel:+201010944010" dir="ltr">01010944010</a>
-              <span>-</span>
-              <a href="tel:+201229609292" dir="ltr">01229609292</a>
+              <a href={telHref} dir="ltr">{supportPhone}</a>
+              {!configured && (
+                <>
+                  <span>-</span>
+                  <a href="tel:+201229609292" dir="ltr">01229609292</a>
+                </>
+              )}
               <span>·</span>
-              <a href="mailto:info@mwheba.com">info@mwheba.com</a>
+              <a href={`mailto:${supportEmail}`}>{supportEmail}</a>
               <span>·</span>
               <span>{isArabic ? 'الأحد - الخميس | 10:00 ص - 6:00 م' : 'Sun - Thu | 10:00 AM - 6:00 PM'}</span>
             </div>
           </div>
 
-          <div className="footer-social-links" aria-label={isArabic ? 'قنوات التواصل الاجتماعي الرسمية' : 'Official Social Channels'}>
-            <a
-              href="https://www.facebook.com/mwhebaeg"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-social-btn"
-              aria-label="Facebook"
-            >
-              <FacebookIcon size={16} />
-            </a>
-            <a
-              href="https://www.instagram.com/mwhebaeg"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-social-btn"
-              aria-label="Instagram"
-            >
-              <InstagramIcon size={16} />
-            </a>
-            <a
-              href="https://www.linkedin.com/company/mwhebaeg"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-social-btn"
-              aria-label="LinkedIn"
-            >
-              <LinkedInIcon size={16} />
-            </a>
-            <a
-              href="https://www.behance.net/mwhebaeg"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-social-btn"
-              aria-label="Behance"
-            >
-              <BehanceIcon size={16} />
-            </a>
-            <a
-              href="https://x.com/mwhebaeg"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-social-btn"
-              aria-label="X (Twitter)"
-            >
-              <TwitterXIcon size={16} />
-            </a>
-          </div>
+          {!configured && (
+            <div className="footer-social-links" aria-label={isArabic ? 'قنوات التواصل الاجتماعي الرسمية' : 'Official Social Channels'}>
+              <a
+                href="https://www.facebook.com/mwhebaeg"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-social-btn"
+                aria-label="Facebook"
+              >
+                <FacebookIcon size={16} />
+              </a>
+              <a
+                href="https://www.instagram.com/mwhebaeg"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-social-btn"
+                aria-label="Instagram"
+              >
+                <InstagramIcon size={16} />
+              </a>
+              <a
+                href="https://www.linkedin.com/company/mwhebaeg"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-social-btn"
+                aria-label="LinkedIn"
+              >
+                <LinkedInIcon size={16} />
+              </a>
+              <a
+                href="https://www.behance.net/mwhebaeg"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-social-btn"
+                aria-label="Behance"
+              >
+                <BehanceIcon size={16} />
+              </a>
+              <a
+                href="https://x.com/mwhebaeg"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-social-btn"
+                aria-label="X (Twitter)"
+              >
+                <TwitterXIcon size={16} />
+              </a>
+            </div>
+          )}
         </div>
 
         {/* 2. Structured Link Columns (Disciplines & Corporate Navigation) */}
@@ -172,7 +204,7 @@ export function Footer({ locale }: FooterProps) {
             <ul className="footer-nav-list">
               <li>
                 <Link href={isArabic ? '/ar/about' : '/en/about'}>
-                  {isArabic ? 'عن موهبة وفريق العمل' : 'About MWHEBA'}
+                  {configured ? (isArabic ? 'من نحن وفريق العمل' : 'About Us') : (isArabic ? 'عن موهبة وفريق العمل' : 'About MWHEBA')}
                 </Link>
               </li>
               <li>
@@ -196,16 +228,16 @@ export function Footer({ locale }: FooterProps) {
 
         {/* 3. Monumental Brand Headline (From mwheba-visual-redesign-v6-smooth.html) */}
         <h2 className="display footer-brand-display">
-          MWHEBA<span style={{ color: 'var(--color-brand-red)' }}>.</span>
+          {displayBrand}<span style={{ color: 'var(--color-brand-red)' }}>.</span>
         </h2>
 
         {/* 4. Elegant Minimal Bottom Bar */}
         <div className="footer-bottom">
           <span>
-            © {currentYear} {isArabic ? 'وكالة موهبة للدعاية والإنتاج. جميع الحقوق محفوظة.' : 'MWHEBA Agency. All rights reserved.'}
+            © {currentYear} {isArabic ? `${legalName}. جميع الحقوق محفوظة.` : `${legalName}. All rights reserved.`}
           </span>
           <span className="footer-bottom-tag">
-            DESIGNED TO MAKE AN IMPACT · ALEXANDRIA, EGYPT
+            {configured ? `${eyebrow} · ${addressText}` : 'DESIGNED TO MAKE AN IMPACT · ALEXANDRIA, EGYPT'}
           </span>
           <a href="#top" className="footer-back-to-top">
             {isArabic ? 'العودة للأعلى ↑' : 'BACK TO TOP ↑'}

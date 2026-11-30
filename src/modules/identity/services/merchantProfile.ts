@@ -1,30 +1,8 @@
 import { getPayload, type Payload } from 'payload';
 import configPromise from '@/payload.config';
+import type { PublicMerchantProfile } from '@/shared/types/merchantProfile';
 
-export interface PublicMerchantProfile {
-  isConfigured: boolean;
-  storeNameAr: string;
-  storeNameEn: string;
-  legalNameAr: string;
-  legalNameEn: string;
-  taglineAr: string;
-  taglineEn: string;
-  descriptionAr: string;
-  descriptionEn: string;
-  logoUrl: string | null;
-  faviconUrl: string | null;
-  brandPrimary: string | null;
-  brandPrimaryDark: string | null;
-  brandPrimaryLight: string | null;
-  brandAccent: string | null;
-  supportEmail: string | null;
-  supportPhone: string | null;
-  whatsappNumber: string | null;
-  addressAr: string | null;
-  addressEn: string | null;
-  enableCustomArtwork: boolean;
-  enableFixedServices: boolean;
-}
+export type { PublicMerchantProfile };
 
 const NEUTRAL_DEFAULT_PROFILE: PublicMerchantProfile = {
   isConfigured: false,

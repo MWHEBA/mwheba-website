@@ -7,6 +7,7 @@ import { safeJsonLdReplacer } from '@/shared/lib/safeJsonLd';
 import { generateArticleSchema, generateBreadcrumbSchema } from '@/shared/lib/schemaGenerator';
 import { getPayloadClient } from '@/lib/payload';
 import { hasRole } from '@/modules/identity/access/roles';
+import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
 import { BlogPostView, type BlogPostDetailData } from '@/themes/active';
 
 interface BlogPostDetailPageProps {
@@ -38,7 +39,9 @@ export async function generateMetadata({ params }: BlogPostDetailPageProps): Pro
 
     if (res.docs?.[0]) {
       const doc = res.docs[0];
-      const title = doc.meta?.title || `${doc.title} | ${isArabic ? 'وكالة موهبة' : 'MWHEBA Agency'}`;
+      const profile = await getMerchantProfile();
+      const brandName = isArabic ? profile.storeNameAr : profile.storeNameEn;
+      const title = doc.meta?.title || `${doc.title} | ${brandName}`;
       const description = doc.meta?.description || doc.excerpt || '';
 
       return {

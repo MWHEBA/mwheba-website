@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { CheckoutView } from '@/modules/cart-checkout/ui/CheckoutView';
 import { accountProfile, getCustomerAccount, listCustomerAddresses } from '@/modules/identity/services/customerAccount';
+import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
 import { isValidLocale, locales } from '@/shared/lib/i18n';
 
 export function generateStaticParams() {
@@ -16,10 +17,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const isArabic = locale === 'ar';
+  const profile = await getMerchantProfile();
+  const brandName = isArabic ? profile.storeNameAr : profile.storeNameEn;
   return {
     title: isArabic
-      ? 'إتمام أمر الشراء المؤسسي (B2B) | وكالة موهبة'
-      : 'Corporate Order Checkout | MWHEBA Agency',
+      ? `إتمام أمر الشراء المؤسسي (B2B) | ${brandName}`
+      : `Corporate Order Checkout | ${brandName}`,
     description: isArabic
       ? 'إتمام طلب الشراء المؤسسي ومراجعة خيارات الاستلام والدفع المتاحة لطلبك.'
       : 'Complete your corporate order and review the delivery and payment options available for your purchase.',
