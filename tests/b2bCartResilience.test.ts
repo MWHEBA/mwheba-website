@@ -60,6 +60,8 @@ describe('B2B-02: Cart Resilience, Product ID MOQ & Separate Printing Fees', () 
   }
 
   beforeAll(async () => {
+    process.env.MEDIA_SIGNING_SECRET = process.env.MEDIA_SIGNING_SECRET || 'mwheba-media-signing-secret-dev-2026-32chars';
+    process.env.PAYLOAD_SECRET = process.env.PAYLOAD_SECRET || 'mwheba-dev-foundation-secret-key-32chars-min';
     payload = await getPayload({ config: configPromise });
 
     // 1. Create Category

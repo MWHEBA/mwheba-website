@@ -1107,12 +1107,19 @@ describe('B2B-03: Line-Level Artwork Asset Management & Private Storage Pipeline
   // 7. Signing Secret Key Enforcement & Production Security Guards
   // =========================================================================
   describe('7. Secret Key Enforcement & Configuration Guards', () => {
-    const originalMediaSecret = process.env.MEDIA_SIGNING_SECRET;
-    const originalPayloadSecret = process.env.PAYLOAD_SECRET;
+    let originalMediaSecret: string | undefined;
+    let originalPayloadSecret: string | undefined;
+
+    beforeAll(() => {
+      originalMediaSecret = process.env.MEDIA_SIGNING_SECRET;
+      originalPayloadSecret = process.env.PAYLOAD_SECRET;
+    });
 
     afterAll(() => {
-      process.env.MEDIA_SIGNING_SECRET = originalMediaSecret;
-      process.env.PAYLOAD_SECRET = originalPayloadSecret;
+      if (originalMediaSecret === undefined) delete process.env.MEDIA_SIGNING_SECRET;
+      else process.env.MEDIA_SIGNING_SECRET = originalMediaSecret;
+      if (originalPayloadSecret === undefined) delete process.env.PAYLOAD_SECRET;
+      else process.env.PAYLOAD_SECRET = originalPayloadSecret;
     });
 
     it('strictly throws SECURITY_CONFIGURATION_ERROR when signing secret is unconfigured or under 32 chars', () => {

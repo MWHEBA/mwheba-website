@@ -5,6 +5,7 @@ import configPromise from '@/payload.config';
 import {
   buildOrderConfirmationMessageId,
   classifySmtpFailure,
+  processPendingOrderNotifications,
   reconcileExpiredOrderNotificationLeases,
 } from '@/modules/orders/services/orderNotificationOutbox';
 
@@ -88,6 +89,40 @@ describe('Step 1 / B10: Order Confirmation Notification Outbox & RFC 5321 Policy
       await drizzle.execute(sql`
         DELETE FROM "order_notification_outbox"
         WHERE "order_id" = ${order.id} AND "kind" = 'test_lease_expiry';
+      `);
+    }
+  });
+
+  it('processes due pending outbox rows via automated batch runner', async () => {
+    const drizzle = (payload.db as { drizzle?: { execute: (q: unknown) => Promise<{ rows?: Array<Record<string, unknown>> }> } })
+      ?.drizzle;
+    expect(drizzle).toBeDefined();
+    if (!drizzle) return;
+
+    const orders = await payload.find({ collection: 'orders', limit: 1, depth: 0, overrideAccess: true });
+    if (orders.docs.length === 0) return;
+    const order = orders.docs[0];
+
+    await drizzle.execute(sql`
+      DELETE FROM "order_notification_outbox" WHERE "order_id" = ${order.id};
+    `);
+    await drizzle.execute(sql`
+      INSERT INTO "order_notification_outbox" (
+        "order_id", "order_number", "kind", "recipient_email", "message_id", "status", "attempts", "max_attempts"
+      )
+      VALUES (
+        ${order.id}, ${order.orderNumber}, 'order_confirmation', 'batch-test@example.com',
+        ${buildOrderConfirmationMessageId(order.id)}, 'pending', 0, 5
+      );
+    `);
+
+    try {
+      const batch = await processPendingOrderNotifications(payload, { limit: 10 });
+      expect(batch.processed).toBeGreaterThanOrEqual(1);
+      expect(batch.orderIds).toContain(order.id);
+    } finally {
+      await drizzle.execute(sql`
+        DELETE FROM "order_notification_outbox" WHERE "order_id" = ${order.id};
       `);
     }
   });
