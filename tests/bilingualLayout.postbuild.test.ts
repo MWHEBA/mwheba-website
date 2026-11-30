@@ -26,7 +26,7 @@ describe('DES-02: Bilingual Layout, Token Linkage & Admin CSS Isolation', () => 
     expect(enHtml).toMatch(/<html[^>]*lang="en"[^>]*dir="ltr"/);
   });
 
-  it('bundles globals.css CSS tokens into the frontend build output', () => {
+  it('bundles core.css CSS tokens into the frontend build output', () => {
     expect(fs.existsSync(arHtmlPath)).toBe(true);
     const arHtml = fs.readFileSync(arHtmlPath, 'utf8');
     const frontendCssPaths = extractCssPathsFromHtml(arHtml);
@@ -140,6 +140,14 @@ describe('DES-02: Bilingual Layout, Token Linkage & Admin CSS Isolation', () => 
       for (const cssPath of frontendCssPaths) {
         expect(adminHtml).not.toContain(cssPath);
       }
+    });
+
+    it('isolates (portal) /ar/checkout inside .portal-scope without rendering .theme-mwheba', async () => {
+      const res = await fetch(`${baseUrl}/ar/checkout`);
+      expect(res.status).toBe(200);
+      const html = await res.text();
+      expect(html).toContain('portal-scope');
+      expect(html).not.toContain('theme-mwheba');
     });
   });
 });

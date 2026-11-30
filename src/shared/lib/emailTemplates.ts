@@ -9,6 +9,9 @@ export interface EmailLayoutOptions {
   title: string;
   preheader?: string;
   contentHtml: string;
+  brandName?: string;
+  brandTagline?: string;
+  legalName?: string;
 }
 
 /**
@@ -21,6 +24,15 @@ export function wrapEmailLayout(options: EmailLayoutOptions): string {
   const fontStack = isAr
     ? "'Segoe UI', Tahoma, Arial, sans-serif"
     : "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+  const hasCustomBrand = Boolean(options.brandName && options.brandName.trim());
+  const headerBrand = options.brandName?.trim() || 'MWHEBA';
+  const headerTagline =
+    options.brandTagline?.trim() ??
+    (hasCustomBrand ? '' : isAr ? 'وكالة الدعاية والإنتاج الإعلاني' : 'Advertising & Media Agency');
+  const footerLegal =
+    options.legalName?.trim() ||
+    (hasCustomBrand ? headerBrand : isAr ? 'وكالة موهبة للدعاية والإعلان' : 'MWHEBA Advertising Agency');
+  const footerSystem = hasCustomBrand ? headerBrand : 'MWHEBA 2.0';
 
   return `<!DOCTYPE html>
 <html lang="${isAr ? 'ar' : 'en'}" dir="${dir}">
@@ -61,8 +73,8 @@ export function wrapEmailLayout(options: EmailLayoutOptions): string {
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                 <tr>
                   <td style="text-align: ${textAlign};">
-                    <span style="color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: 0.5px;">MWHEBA</span>
-                    <span style="color: #94a3b8; font-size: 13px; margin-${isAr ? 'right' : 'left'}: 8px;">${isAr ? 'وكالة الدعاية والإنتاج الإعلاني' : 'Advertising & Media Agency'}</span>
+                    <span style="color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: 0.5px;">${headerBrand}</span>
+                    ${headerTagline ? `<span style="color: #94a3b8; font-size: 13px; margin-${isAr ? 'right' : 'left'}: 8px;">${headerTagline}</span>` : ''}
                   </td>
                 </tr>
               </table>
@@ -79,9 +91,9 @@ export function wrapEmailLayout(options: EmailLayoutOptions): string {
           <!-- Footer -->
           <tr>
             <td style="background-color: #f1f5f9; padding: 24px 32px; text-align: center; color: #64748b; font-size: 12px; line-height: 1.5; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; border: 1px solid #e2e8f0; border-top: none;">
-              <p style="margin: 0 0 8px 0;"><strong>${isAr ? 'وكالة موهبة للدعاية والإعلان' : 'MWHEBA Advertising Agency'}</strong></p>
+              <p style="margin: 0 0 8px 0;"><strong>${footerLegal}</strong></p>
               <p style="margin: 0 0 8px 0;">${isAr ? 'جمهورية مصر العربية — خدمة الشركات والتوريدات B2B' : 'Arab Republic of Egypt — Enterprise B2B Services'}</p>
-              <p style="margin: 0; color: #94a3b8;">${isAr ? 'هذه الرسالة آلية ومعتمدة من نظام MWHEBA 2.0.' : 'This is an automated operational notification from MWHEBA 2.0.'}</p>
+              <p style="margin: 0; color: #94a3b8;">${isAr ? `هذه الرسالة آلية ومعتمدة من نظام ${footerSystem}.` : `This is an automated operational notification from ${footerSystem}.`}</p>
             </td>
           </tr>
 
@@ -104,8 +116,12 @@ export function buildLeadNotificationEmail(lead: {
   serviceInterest: string;
   estimatedBudget?: string | null;
   projectDetails: string;
+  brandName?: string;
+  brandTagline?: string;
+  legalName?: string;
 }): { subject: string; html: string; text: string } {
-  const subject = `[MWHEBA Lead] استفسار مشروع جديد: ${lead.fullName} (${lead.companyName || 'فردي'})`;
+  const prefix = lead.brandName?.trim() ? `${lead.brandName.trim()} Lead` : 'MWHEBA Lead';
+  const subject = `[${prefix}] استفسار مشروع جديد: ${lead.fullName} (${lead.companyName || 'فردي'})`;
 
   const contentHtml = `
     <h2 style="margin: 0 0 16px 0; color: #0f172a; font-size: 18px; font-weight: 700;">استفسار مشروع جديد من عميل مؤسسي</h2>
@@ -146,7 +162,14 @@ export function buildLeadNotificationEmail(lead: {
 
   return {
     subject,
-    html: wrapEmailLayout({ locale: 'ar', title: subject, contentHtml }),
+    html: wrapEmailLayout({
+      locale: 'ar',
+      title: subject,
+      contentHtml,
+      brandName: lead.brandName,
+      brandTagline: lead.brandTagline,
+      legalName: lead.legalName,
+    }),
     text,
   };
 }
@@ -162,6 +185,8 @@ export function buildOrderConfirmationEmail(order: {
   hasPhysicalItems: boolean;
   hasServices: boolean;
   brandName?: string;
+  brandTagline?: string;
+  legalName?: string;
   bankDetails?: {
     bankName: string;
     accountHolder: string;
@@ -210,7 +235,14 @@ export function buildOrderConfirmationEmail(order: {
 
   return {
     subject,
-    html: wrapEmailLayout({ locale: 'ar', title: subject, contentHtml }),
+    html: wrapEmailLayout({
+      locale: 'ar',
+      title: subject,
+      contentHtml,
+      brandName: order.brandName,
+      brandTagline: order.brandTagline,
+      legalName: order.legalName,
+    }),
     text,
   };
 }
@@ -223,6 +255,9 @@ export function buildProofReadyNotificationEmail(proof: {
   customerName: string;
   productName: string;
   reviewUrl: string;
+  brandName?: string;
+  brandTagline?: string;
+  legalName?: string;
 }): { subject: string; html: string; text: string } {
   const subject = `بروفة الطباعة جاهزة للاعتماد — طلب #${proof.orderNumber}`;
 
@@ -247,7 +282,14 @@ export function buildProofReadyNotificationEmail(proof: {
 
   return {
     subject,
-    html: wrapEmailLayout({ locale: 'ar', title: subject, contentHtml }),
+    html: wrapEmailLayout({
+      locale: 'ar',
+      title: subject,
+      contentHtml,
+      brandName: proof.brandName,
+      brandTagline: proof.brandTagline,
+      legalName: proof.legalName,
+    }),
     text,
   };
 }
@@ -259,6 +301,9 @@ export function buildBankTransferClearedEmail(clearance: {
   orderNumber: string;
   customerName: string;
   clearedAmountEgp: number;
+  brandName?: string;
+  brandTagline?: string;
+  legalName?: string;
 }): { subject: string; html: string; text: string } {
   const subject = `تم تأكيد سداد التحويل البنكي — طلب #${clearance.orderNumber}`;
 
@@ -275,7 +320,14 @@ export function buildBankTransferClearedEmail(clearance: {
 
   return {
     subject,
-    html: wrapEmailLayout({ locale: 'ar', title: subject, contentHtml }),
+    html: wrapEmailLayout({
+      locale: 'ar',
+      title: subject,
+      contentHtml,
+      brandName: clearance.brandName,
+      brandTagline: clearance.brandTagline,
+      legalName: clearance.legalName,
+    }),
     text,
   };
 }

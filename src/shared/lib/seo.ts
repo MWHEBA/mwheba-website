@@ -15,6 +15,8 @@ export interface BilingualMetadataInput {
   modifiedTime?: string;
   authors?: string[];
   noIndex?: boolean;
+  brandName?: string;
+  siteName?: string;
 }
 
 /**
@@ -33,11 +35,17 @@ export function buildBilingualMetadata({
   modifiedTime,
   authors,
   noIndex = false,
+  brandName,
+  siteName,
 }: BilingualMetadataInput): Metadata {
   const isArabic = locale === 'ar';
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  const brandSuffix = isArabic ? 'وكالة موهبة' : 'MWHEBA Agency';
+  const brandSuffix = brandName?.trim() || (isArabic ? 'وكالة موهبة' : 'MWHEBA Agency');
   const fullTitle = title.includes(brandSuffix) ? title : `${title} | ${brandSuffix}`;
+  const resolvedSiteName =
+    siteName?.trim() ||
+    brandName?.trim() ||
+    (isArabic ? 'وكالة موهبة للدعاية والإعلان' : 'MWHEBA Corporate Agency');
 
   const canonicalUrl = `${SITE_URL}/${locale}${cleanPath === '/' ? '' : cleanPath}`;
   const arUrl = `${SITE_URL}/ar${cleanPath === '/' ? '' : cleanPath}`;
@@ -63,7 +71,7 @@ export function buildBilingualMetadata({
       title: fullTitle,
       description,
       url: canonicalUrl,
-      siteName: isArabic ? 'وكالة موهبة للدعاية والإعلان' : 'MWHEBA Corporate Agency',
+      siteName: resolvedSiteName,
       locale: isArabic ? 'ar_EG' : 'en_US',
       alternateLocale: isArabic ? ['en_US'] : ['ar_EG'],
       type,
@@ -78,7 +86,7 @@ export function buildBilingualMetadata({
       ...(type === 'article' && {
         publishedTime,
         modifiedTime,
-        authors: authors || [isArabic ? 'فريق موهبة التحريري' : 'MWHEBA Editorial Team'],
+        authors: authors || [brandName?.trim() || (isArabic ? 'فريق موهبة التحريري' : 'MWHEBA Editorial Team')],
       }),
     },
     twitter: {

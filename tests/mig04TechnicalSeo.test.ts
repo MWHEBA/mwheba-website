@@ -154,6 +154,7 @@ describe('MIG-04: Technical SEO, Verified Schema.org & Rendered Page Structured 
         storeNameEn: 'MWHEBA Agency',
         legalNameAr: 'وكالة موهبة للدعاية والإعلان',
         legalNameEn: 'MWHEBA Agency',
+        supportEmail: 'info@mwheba.com',
       });
     });
 

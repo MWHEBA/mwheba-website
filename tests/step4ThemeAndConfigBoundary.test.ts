@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import postcss from 'postcss';
 
 function walkFiles(dir: string): string[] {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -100,5 +101,28 @@ describe('Step 4: Modular payload.config.ts & Theme Boundary', () => {
       expect(content, `${relPath} must import from @/themes/active`).toContain("from '@/themes/active'");
       expect(content, `${relPath} must render ${expectedView}`).toContain(expectedView);
     }
+  });
+
+  it('scopes all non-keyframe theme.css selectors under .theme-mwheba and removes dead globals.css', () => {
+    expect(fs.existsSync(path.join(rootDir, 'src', 'styles', 'globals.css'))).toBe(false);
+    expect(fs.existsSync(path.join(rootDir, 'src', 'styles', 'core.css'))).toBe(true);
+    expect(fs.existsSync(path.join(rootDir, 'src', 'styles', 'portal.css'))).toBe(true);
+
+    const themeCss = fs.readFileSync(path.join(rootDir, 'src', 'themes', 'mwheba', 'theme.css'), 'utf8');
+    const root = postcss.parse(themeCss);
+    const unscoped: string[] = [];
+
+    root.walkRules((rule) => {
+      if (rule.parent && rule.parent.type === 'atrule' && /keyframes/i.test(rule.parent.name)) {
+        return;
+      }
+      for (const sel of rule.selectors) {
+        if (!sel.includes('.theme-mwheba')) {
+          unscoped.push(sel.trim());
+        }
+      }
+    });
+
+    expect(unscoped).toEqual([]);
   });
 });

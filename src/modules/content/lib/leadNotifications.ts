@@ -1,5 +1,6 @@
 import type { Payload } from 'payload';
 import { logger } from '../../../shared/lib/logger';
+import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
 
 export const MAX_EMAIL_RETRY_ATTEMPTS = 3;
 
@@ -66,11 +67,13 @@ export async function dispatchInquiryNotification(
 ): Promise<DispatchResult> {
   const { recipientEmail, subjectTemplate, bodyTemplate, enableRealDispatch } =
     await getInquirySettings(payload);
+  const merchantProfile = await getMerchantProfile(payload);
 
   const subject = interpolateTemplate(subjectTemplate, {
     fullName: inquiry.fullName,
     companyName: inquiry.companyName || 'فردي / غير محدد',
     serviceInterest: inquiry.serviceInterest,
+    brandName: merchantProfile.storeNameAr,
   });
 
   const body = interpolateTemplate(bodyTemplate, {
@@ -81,6 +84,7 @@ export async function dispatchInquiryNotification(
     serviceInterest: inquiry.serviceInterest,
     estimatedBudget: inquiry.estimatedBudget || 'غير محدد',
     projectDetails: inquiry.projectDetails,
+    brandName: merchantProfile.storeNameAr,
   });
 
   // If real dispatch is disabled (review mode active), record skipped status
@@ -253,11 +257,13 @@ export async function retryFailedInquiryNotification(
 
   const { recipientEmail, subjectTemplate, bodyTemplate, enableRealDispatch } =
     await getInquirySettings(payload);
+  const merchantProfile = await getMerchantProfile(payload);
 
   const subject = interpolateTemplate(subjectTemplate, {
     fullName: inquiry.fullName,
     companyName: inquiry.companyName || 'فردي / غير محدد',
     serviceInterest: inquiry.serviceInterest,
+    brandName: merchantProfile.storeNameAr,
   });
 
   const body = interpolateTemplate(bodyTemplate, {
@@ -268,6 +274,7 @@ export async function retryFailedInquiryNotification(
     serviceInterest: inquiry.serviceInterest,
     estimatedBudget: inquiry.estimatedBudget || 'غير محدد',
     projectDetails: inquiry.projectDetails,
+    brandName: merchantProfile.storeNameAr,
   });
 
   if (!enableRealDispatch) {

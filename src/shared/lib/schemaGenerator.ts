@@ -102,13 +102,20 @@ export function generateOrganizationSchema(
     url: `${SITE_URL}/${locale}`,
     logo: logoUrl,
     description,
-    email: 'info@mwheba.com',
-    sameAs: [
+  };
+
+  if (profile) {
+    if (profile.supportEmail) {
+      schema.email = profile.supportEmail;
+    }
+  } else {
+    schema.email = 'info@mwheba.com';
+    schema.sameAs = [
       'https://www.facebook.com/mwheba',
       'https://www.linkedin.com/company/mwheba',
       'https://www.instagram.com/mwheba',
-    ],
-  };
+    ];
+  }
 
   return schema;
 }
@@ -120,15 +127,21 @@ export function generateOrganizationSchema(
 export function generateLocalBusinessSchema(
   locale: 'ar' | 'en' = 'ar',
   verified?: LocalBusinessVerificationOptions,
+  profile?: PublicMerchantProfile,
 ) {
   const isArabic = locale === 'ar';
-  const logoUrl = getVerifiedLogoUrl();
+  const logoUrl = profile?.logoUrl
+    ? (profile.logoUrl.startsWith('http') ? profile.logoUrl : `${SITE_URL}${profile.logoUrl}`)
+    : getVerifiedLogoUrl();
+  const businessName = profile
+    ? (isArabic ? profile.storeNameAr : profile.storeNameEn)
+    : (isArabic ? 'وكالة موهبة' : 'MWHEBA Agency');
 
   const schema: Record<string, any> = {
     '@context': 'https://schema.org',
     '@type': 'ProfessionalService',
     '@id': `${SITE_URL}#localbusiness`,
-    name: isArabic ? 'وكالة موهبة' : 'MWHEBA Agency',
+    name: businessName,
     image: logoUrl,
     url: `${SITE_URL}/${locale}`,
     priceRange: 'EGP',
@@ -175,8 +188,15 @@ export function generateLocalBusinessSchema(
  * Generates Schema.org Product structured data for B2B merchandise products.
  * Zero placeholder rule: Only emits availability when inStock is explicitly defined (never defaults to InStock).
  */
-export function generateProductSchema(product: SchemaProductInput, locale: 'ar' | 'en' = 'ar') {
+export function generateProductSchema(
+  product: SchemaProductInput,
+  locale: 'ar' | 'en' = 'ar',
+  profile?: PublicMerchantProfile,
+) {
   const productUrl = `${SITE_URL}/${locale}/store/${product.slug}`;
+  const sellerName = profile
+    ? (locale === 'ar' ? profile.storeNameAr : profile.storeNameEn)
+    : (locale === 'ar' ? 'وكالة موهبة' : 'MWHEBA Agency');
 
   const offers: Record<string, any> = {
     '@type': 'Offer',
@@ -185,7 +205,7 @@ export function generateProductSchema(product: SchemaProductInput, locale: 'ar' 
     price: product.priceEgp.toFixed(2),
     seller: {
       '@type': 'Organization',
-      name: locale === 'ar' ? 'وكالة موهبة' : 'MWHEBA Agency',
+      name: sellerName,
     },
   };
 
@@ -225,10 +245,19 @@ export function generateProductSchema(product: SchemaProductInput, locale: 'ar' 
  * Generates Schema.org BlogPosting structured data for knowledge articles.
  * Zero placeholder rule: Only emits datePublished and dateModified if actual dates exist (never invents fallback dates).
  */
-export function generateArticleSchema(article: SchemaArticleInput, locale: 'ar' | 'en' = 'ar') {
+export function generateArticleSchema(
+  article: SchemaArticleInput,
+  locale: 'ar' | 'en' = 'ar',
+  profile?: PublicMerchantProfile,
+) {
   const isArabic = locale === 'ar';
   const articleUrl = `${SITE_URL}/${locale}/blog/${article.slug}`;
-  const logoUrl = getVerifiedLogoUrl();
+  const logoUrl = profile?.logoUrl
+    ? (profile.logoUrl.startsWith('http') ? profile.logoUrl : `${SITE_URL}${profile.logoUrl}`)
+    : getVerifiedLogoUrl();
+  const publisherName = profile
+    ? (isArabic ? profile.storeNameAr : profile.storeNameEn)
+    : (isArabic ? 'وكالة موهبة' : 'MWHEBA Agency');
 
   const schema: Record<string, any> = {
     '@context': 'https://schema.org',
@@ -241,7 +270,7 @@ export function generateArticleSchema(article: SchemaArticleInput, locale: 'ar' 
     headline: article.title,
     publisher: {
       '@type': 'Organization',
-      name: isArabic ? 'وكالة موهبة' : 'MWHEBA Agency',
+      name: publisherName,
       logo: {
         '@type': 'ImageObject',
         url: logoUrl,

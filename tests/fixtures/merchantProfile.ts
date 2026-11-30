@@ -6,6 +6,7 @@ export interface TestMerchantProfileOverrides {
   storeNameEn?: string;
   legalNameAr?: string;
   legalNameEn?: string;
+  supportEmail?: string | null;
   enableCustomArtwork?: boolean;
   enableFixedServices?: boolean;
 }
@@ -34,6 +35,7 @@ export async function configureTestMerchantProfile(
       ...(overrides.storeNameEn !== undefined ? { storeNameEn: overrides.storeNameEn } : {}),
       ...(overrides.legalNameAr !== undefined ? { legalNameAr: overrides.legalNameAr } : {}),
       ...(overrides.legalNameEn !== undefined ? { legalNameEn: overrides.legalNameEn } : {}),
+      ...(overrides.supportEmail !== undefined ? { supportEmail: overrides.supportEmail } : {}),
     },
   });
 
@@ -49,6 +51,7 @@ export async function configureTestMerchantProfile(
         ...(typeof prev?.storeNameEn === 'string' ? { storeNameEn: prev.storeNameEn } : {}),
         ...(typeof prev?.legalNameAr === 'string' ? { legalNameAr: prev.legalNameAr } : {}),
         ...(typeof prev?.legalNameEn === 'string' ? { legalNameEn: prev.legalNameEn } : {}),
+        ...(typeof prev?.supportEmail === 'string' || prev?.supportEmail === null ? { supportEmail: prev.supportEmail } : {}),
       },
     });
   };
