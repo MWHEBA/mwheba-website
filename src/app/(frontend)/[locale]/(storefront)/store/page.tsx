@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { getPayloadClient } from '@/lib/payload';
 import { CATALOG_FILTER_KEYS, type CatalogSearchParams } from '@/modules/catalog/services/catalogFilters';
 import { readPublishedCatalog } from '@/modules/catalog/services/publishedCatalog';
-import { ProductListingGrid } from '@/modules/catalog/ui/ProductListingGrid';
+import { StoreView } from '@/themes/active';
 import { isValidLocale, type Locale } from '@/shared/lib/i18n';
 import { buildBilingualMetadata } from '@/shared/lib/seo';
 
@@ -40,7 +40,7 @@ export async function generateMetadata({
 async function StoreResults({ locale, query }: { locale: Locale; query: CatalogSearchParams }) {
   const payload = await getPayloadClient();
   const catalog = await readPublishedCatalog(payload, locale, query);
-  return <ProductListingGrid locale={locale} catalog={catalog} />;
+  return <StoreView locale={locale} catalog={catalog} />;
 }
 
 export default async function StorePage({ params, searchParams }: StorePageProps) {

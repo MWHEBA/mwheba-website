@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getPayloadClient } from '@/lib/payload';
 import { readPublishedProduct } from '@/modules/catalog/services/publishedCatalog';
-import { ProductDetailView } from '@/modules/catalog/ui/ProductDetailView';
+import { ProductView } from '@/themes/active';
 import { isValidLocale, type Locale } from '@/shared/lib/i18n';
 import { buildBilingualMetadata } from '@/shared/lib/seo';
 import { generateBreadcrumbSchema, generateProductSchema } from '@/shared/lib/schemaGenerator';
@@ -76,7 +76,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         id="product-breadcrumbs-jsonld"
         dangerouslySetInnerHTML={{ __html: safeJsonLdReplacer(breadcrumbs) }}
       />
-      <ProductDetailView key={product.id} product={product} locale={locale} />
+      <ProductView product={product} locale={locale} />
     </>
   );
 }

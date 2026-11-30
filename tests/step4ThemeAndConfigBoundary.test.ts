@@ -1,0 +1,104 @@
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+
+function walkFiles(dir: string): string[] {
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  const files: string[] = [];
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...walkFiles(full));
+    } else if (entry.isFile()) {
+      files.push(full);
+    }
+  }
+  return files;
+}
+
+describe('Step 4: Modular payload.config.ts & Theme Boundary', () => {
+  const rootDir = process.cwd();
+
+  it('keeps src/payload.config.ts thin (< 250 lines) and wired to extracted overrides', () => {
+    const configPath = path.join(rootDir, 'src', 'payload.config.ts');
+    const content = fs.readFileSync(configPath, 'utf8');
+    const lines = content.split(/\r?\n/);
+
+    expect(lines.length).toBeLessThan(250);
+    expect(content).toContain('addressesCollectionOverride');
+    expect(content).toContain('cartsCollectionOverride');
+    expect(content).toContain('ordersCollectionOverride');
+    expect(content).toContain('productsCollectionOverride');
+    expect(content).toContain('variantsCollectionOverride');
+  });
+
+  it('exports all required named symbols from src/themes/active.ts without a monolithic object', async () => {
+    const activePath = path.join(rootDir, 'src', 'themes', 'active.ts');
+    const source = fs.readFileSync(activePath, 'utf8');
+
+    expect(source).not.toMatch(/export\s+default\s+/);
+    const requiredExports = [
+      'ThemeLayout',
+      'ThemeHeader',
+      'ThemeFooter',
+      'HomeView',
+      'StoreView',
+      'ProductView',
+      'BlogListView',
+      'BlogPostView',
+      'AboutView',
+      'ContactView',
+      'CmsPageView',
+    ];
+
+    for (const sym of requiredExports) {
+      expect(source).toContain(sym);
+    }
+
+    const mod = await import('@/themes/active');
+    for (const sym of requiredExports) {
+      expect(typeof (mod as Record<string, unknown>)[sym]).toBe('function');
+    }
+  });
+
+  it('enforces Presentational Theme Contract: zero DB or Payload imports inside src/themes/', () => {
+    const themesDir = path.join(rootDir, 'src', 'themes');
+    const files = walkFiles(themesDir).filter((f) => /\.(ts|tsx)$/.test(f));
+    expect(files.length).toBeGreaterThan(0);
+
+    const forbiddenImportPatterns = [
+      /from\s+['"]payload['"]/,
+      /from\s+['"]@payloadcms\//,
+      /from\s+['"]@\/payload\.config['"]/,
+      /from\s+['"]@\/lib\/payload['"]/,
+      /from\s+['"][^'"]*\/services\//,
+    ];
+
+    for (const filePath of files) {
+      const content = fs.readFileSync(filePath, 'utf8');
+      for (const pattern of forbiddenImportPatterns) {
+        expect(content, `Forbidden import ${pattern} in ${path.relative(rootDir, filePath)}`).not.toMatch(pattern);
+      }
+    }
+  });
+
+  it('wires all 8 retained storefront pages to @/themes/active', () => {
+    const retainedPages: Array<{ relPath: string; expectedView: string }> = [
+      { relPath: 'src/app/(frontend)/[locale]/(storefront)/page.tsx', expectedView: 'HomeView' },
+      { relPath: 'src/app/(frontend)/[locale]/(storefront)/store/page.tsx', expectedView: 'StoreView' },
+      { relPath: 'src/app/(frontend)/[locale]/(storefront)/store/[slug]/page.tsx', expectedView: 'ProductView' },
+      { relPath: 'src/app/(frontend)/[locale]/(storefront)/blog/page.tsx', expectedView: 'BlogListView' },
+      { relPath: 'src/app/(frontend)/[locale]/(storefront)/blog/[slug]/page.tsx', expectedView: 'BlogPostView' },
+      { relPath: 'src/app/(frontend)/[locale]/(storefront)/about/page.tsx', expectedView: 'AboutView' },
+      { relPath: 'src/app/(frontend)/[locale]/(storefront)/contact/page.tsx', expectedView: 'ContactView' },
+      { relPath: 'src/app/(frontend)/[locale]/(storefront)/[...slug]/page.tsx', expectedView: 'CmsPageView' },
+    ];
+
+    for (const { relPath, expectedView } of retainedPages) {
+      const fullPath = path.join(rootDir, relPath);
+      const content = fs.readFileSync(fullPath, 'utf8');
+      expect(content, `${relPath} must import from @/themes/active`).toContain("from '@/themes/active'");
+      expect(content, `${relPath} must render ${expectedView}`).toContain(expectedView);
+    }
+  });
+});
