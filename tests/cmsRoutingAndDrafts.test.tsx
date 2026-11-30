@@ -6,7 +6,7 @@ import config from '../src/payload.config';
 import { getBilingualNavigation } from '../src/modules/content/ui/Navigation';
 import { GET as previewHandler } from '../src/app/api/preview/route';
 import { GET as exitPreviewHandler } from '../src/app/api/exit-preview/route';
-import DynamicCmsPage from '../src/app/(frontend)/[locale]/[...slug]/page';
+import DynamicCmsPage from '../src/app/(frontend)/[locale]/(storefront)/[...slug]/page';
 import {
   generatePreviewToken,
   verifyPreviewToken,

@@ -20,8 +20,9 @@ import {
 describe('PLAN-04: Studio Editorial Unified Design System & Components', () => {
   describe('CSS Architecture & Token Integrity', () => {
     it('declares all Studio tokens strictly in :root without hardcoded hex in component rules', () => {
-      const cssPath = path.resolve(process.cwd(), 'src/styles/globals.css');
-      const cssContent = fs.readFileSync(cssPath, 'utf-8');
+      const coreCss = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/core.css'), 'utf-8');
+      const themeCss = fs.readFileSync(path.resolve(process.cwd(), 'src/themes/mwheba/theme.css'), 'utf-8');
+      const cssContent = `${coreCss}\n${themeCss}`;
 
       // Verify tokens exist in :root
       expect(cssContent).toContain('--color-brand-blue:');
@@ -38,8 +39,9 @@ describe('PLAN-04: Studio Editorial Unified Design System & Components', () => {
     });
 
     it('verifies that background styles use valid root tokens and subtle atmospheric depth', () => {
-      const cssPath = path.resolve(process.cwd(), 'src/styles/globals.css');
-      const cssContent = fs.readFileSync(cssPath, 'utf-8');
+      const coreCss = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/core.css'), 'utf-8');
+      const themeCss = fs.readFileSync(path.resolve(process.cwd(), 'src/themes/mwheba/theme.css'), 'utf-8');
+      const cssContent = `${coreCss}\n${themeCss}`;
 
       // Check that root tokens support background lighting
       expect(cssContent).toContain('--cta-bg-start:');

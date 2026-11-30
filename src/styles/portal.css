@@ -1,0 +1,51 @@
+/* ==========================================================================
+   MWHEBA Platform — Fixed Portal Scope (.portal-scope)
+   Isolated layout & transactional styles for /account/*, /finance/*, /checkout.
+   Consumes only semantic :root tokens so all client deployments share one
+   predictable, regression-free dashboard and checkout experience.
+   ========================================================================== */
+
+.portal-scope {
+  min-height: 100dvh;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  padding-block: 1.5rem 3rem;
+}
+
+.portal-scope .portal-header-bar {
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  margin-block-end: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border-default);
+  padding-block-end: 1rem;
+}
+
+.portal-scope .portal-brand-link {
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--brand-primary-dark);
+  text-decoration: none;
+}
+
+.portal-scope .portal-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.9375rem;
+}
+
+.portal-scope .portal-nav-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.portal-scope .portal-nav-links a:hover {
+  color: var(--brand-primary);
+}

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
-import HomePage, { generateMetadata } from '@/app/(frontend)/[locale]/page';
+import HomePage, { generateMetadata } from '@/app/(frontend)/[locale]/(storefront)/page';
 import { agencyClients, agencyServices, agencyWorkflow } from '@/shared/data/agencyData';
 
 describe('Phase 10.1: Homepage Parity & Agency Corporate Marketing Suite', () => {

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
-import ContactPage, { generateMetadata, generateStaticParams } from '@/app/(frontend)/[locale]/contact/page';
+import ContactPage, { generateMetadata, generateStaticParams } from '@/app/(frontend)/[locale]/(storefront)/contact/page';
 
 describe('Phase 10.4: High-Trust Contact Page Suite (/contact)', () => {
   it('generates static params for all supported locales', () => {

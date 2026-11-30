@@ -1,0 +1,186 @@
+﻿/* ==========================================================================
+   MWHEBA 2.0 Corporate Design System | Token Architecture & Core UI
+   Rules:
+   - All colors strictly defined via :root CSS variables (flat colors only, no gradients)
+   - Never hardcode hex/rgb in components
+   - Font family preserved strictly as-is
+   - Full bidirectional RTL/LTR support via CSS Logical Properties
+   - Minimal, calm, high-end corporate aesthetic
+   ========================================================================== */
+
+:root {
+  /* Surfaces & Backgrounds (Pristine, calm corporate canvas matching v6) */
+  --bg-primary: #f5f5f2;          /* Warm minimal studio canvas (v6) */
+  --bg-secondary: #eeefed;        /* Ultra-soft cool neutral for alternating sections */
+  --bg-surface: #ffffff;          /* Clean white surface for cards and panels */
+  --bg-muted: #f1f5f9;            /* Subtle neutral tint for inactive controls and tags */
+  --bg-dark: #013b5e;             /* Corporate dark surface mapped to darker brand petrol */
+
+  /* Content & Typography (Strictly preserving established project fonts) */
+  --text-primary: #0f172a;        /* Deep midnight slate for commanding headlines and body */
+  --text-secondary: #334155;      /* Refined slate for labels, descriptions, and metadata */
+  --text-muted: #475569;          /* Balanced mid-slate with verified WCAG AA contrast */
+  --text-inverted: #ffffff;       /* Crisp white on dark brand surfaces */
+  --text-inverted-muted: #cbd5e1; /* Supporting copy on dark brand surfaces */
+
+  /* Corporate Brand Colors (MWHEBA Agency Visual Identity - Measured from Official Logos) */
+  --brand-primary: #01578a;        /* Official Logo Petrol Blue - Dominant Brand Identity (7.69:1 AAA on white) */
+  --brand-primary-dark: #013b5e;   /* Darker Petrol Blue - Deep Anchor (11.74:1 AAA on white) */
+  --brand-primary-light: #0273b5;  /* Lighter Petrol Blue - Vibrant Tint (5.09:1 AA on white) */
+  --brand-primary-hover: #01436b;  /* Deep interactive hover state */
+  --brand-secondary: #334155;      /* Slate secondary button fill */
+  --brand-secondary-hover: #1e293b;
+  --brand-accent: #b91c1c;         /* Elegant crimson brick accent (6.44:1 WCAG AA on white) */
+  --brand-accent-hover: #991b1b;   /* Deep crimson hover state */
+  --brand-highlight: #b91c1c;      /* Accent highlight */
+  --brand-highlight-hover: #991b1b;
+  --brand-ice: #b9dbe9;            /* Editorial ice blue for section numbers and subtitles */
+  --brand-coral: #ff4556;          /* Editorial brand coral accent dot */
+  --cta-bg-start: #0b719f;         /* CTA radial lighting highlight */
+  --cta-bg-mid: #005687;           /* CTA dominant petrol body */
+  --cta-bg-end: #003c60;           /* CTA deep anchor base */
+  --cta-ring-border: rgba(255, 255, 255, 0.05); /* Architectural ring geometry */
+
+  /* Focus Rings & Accessibility (WCAG 2.1 Non-Text Contrast >= 3:1) */
+  --focus-ring: #01578a;          /* High-visibility logo petrol blue focus ring (7.69:1) */
+  --focus-ring-inverted: #93c5fd; /* High-visibility focus ring on dark surfaces (9.90:1) */
+
+  /* Hairline Neutral Borders */
+  --border-subtle: #f1f5f9;       /* Ultra-soft hairline divider */
+  --border-default: #e2e8f0;      /* Standard minimal card and field boundary */
+  --border-strong: #cbd5e1;       /* Active, focused, or emphasized border */
+
+  /* Status & Feedback (Flat, high-contrast, mathematically verified) */
+  --status-success: #15803d;       /* Green for confirmations & receipts */
+  --status-success-bg: #f0fdf4;
+  --status-warning: #b45309;       /* Amber for MOQ shortage in cart notices */
+  --status-warning-bg: #fffbeb;
+  --status-error: #ed1c24;         /* Official Logo Red for vivid error alerts & validation flags */
+  --status-error-bg: #fef2f2;
+  --status-info: #01578a;          /* Info callouts */
+  --status-info-bg: #eff6ff;
+  --status-highlight-bg: #fef2f2;
+
+  /* Spacing & Geometry (Sharp, architectural, minimal) */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+  --transition-fast: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Micro-Elevation & Ambient Hairline Shadows */
+  --shadow-subtle: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --shadow-card: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+  --shadow-card-hover: 0 6px 16px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+  --shadow-elevated: 0 12px 24px -4px rgba(15, 23, 42, 0.14), 0 4px 8px -4px rgba(15, 23, 42, 0.06);
+
+  /* Typography Stacks (Cairo exclusively across both Arabic & English, matching mwheba.com) */
+  --font-primary: var(--font-cairo), system-ui, -apple-system, sans-serif;
+
+  /* Studio Editorial & Visual Redesign Tokens (Extracted from v6 - Flat Colors Only) */
+  --color-brand-blue: var(--brand-primary);
+  --color-brand-blue-dark: var(--brand-primary-dark);
+  --color-brand-blue-subtle: #e6f0f6;
+  --color-brand-red: #ed2337;
+  --color-bg-canvas: #f5f5f2;
+  --color-surface-card: #ffffff;
+  --color-surface-subtle: #eeefed;
+  --color-surface-muted: #e4e7e6;
+  --color-surface-dark: #003a5c;
+  --color-text-ink: #14232b;
+  --color-text-muted: #66727b;
+  --color-text-inverse: #ffffff;
+  --color-border-line: #dfe2e1;
+  --color-border-subtle: #eaecea;
+  --radius-pill: 100px;
+
+  /* Aliases strictly mapping v6 design tokens */
+  --blue: var(--color-brand-blue);
+  --blue-dark: var(--color-brand-blue-dark);
+  --red: var(--color-brand-red);
+  --ink: var(--color-text-ink);
+  --muted: var(--color-text-muted);
+  --bg: var(--color-bg-canvas);
+  --line: var(--color-border-line);
+}
+
+/* Base Reset & Typography Preservation */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:lang(ar) {
+  font-family: var(--font-cairo), system-ui, -apple-system, sans-serif;
+}
+
+:lang(en) {
+  font-family: var(--font-cairo), system-ui, -apple-system, sans-serif;
+}
+
+/* Bidirectional Logical Alignment (Arabic RTL & English LTR) */
+[dir='rtl'] {
+  text-align: start;
+}
+
+[dir='ltr'] {
+  text-align: start;
+}
+
+/* Accessibility: Keyboard Focus Outlines & Visually Hidden Utility */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.surface-dark :focus-visible,
+[data-theme='dark'] :focus-visible {
+  outline: 2px solid var(--focus-ring-inverted);
+  outline-offset: 2px;
+}
+
+/* Semantic Corporate Utility Classes */
+.bg-primary { background-color: var(--bg-primary); }
+.bg-secondary { background-color: var(--bg-secondary); }
+.bg-surface { background-color: var(--bg-surface); }
+.bg-muted { background-color: var(--bg-muted); }
+
+.text-primary { color: var(--text-primary); }
+.text-secondary { color: var(--text-secondary); }
+.text-muted { color: var(--text-muted); }
+.text-inverted { color: var(--text-inverted); }
+.text-accent { color: var(--brand-accent); }
+
+.border-subtle { border-color: var(--border-subtle); }
+.border-default { border-color: var(--border-default); }
+.border-strong { border-color: var(--border-strong); }
+

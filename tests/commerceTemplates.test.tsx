@@ -1,13 +1,23 @@
 import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
-import { sampleProducts } from '@/modules/catalog/data/sampleProducts';
 import type { PublicCatalogProductDetail } from '@/modules/catalog/services/publishedCatalog';
 import { ProductDetailView } from '@/modules/catalog/ui/ProductDetailView';
 import { CartDrawer } from '@/modules/cart-checkout/ui/CartDrawer';
 import { CheckoutView } from '@/modules/cart-checkout/ui/CheckoutView';
 import { CartProvider } from '@/modules/cart-checkout/context/CartContext';
-import { calculateCartState } from '@/modules/cart-checkout/logic/moqEngine';
+import { calculateCartState, type ProductItem } from '@/modules/cart-checkout/logic/moqEngine';
+
+const sampleProducts: Record<string, ProductItem> = {
+  'flask-01': {
+    id: 'flask-01',
+    title: 'Executive Flask',
+    itemType: 'physical',
+    minOrderQuantity: 10,
+    basePrice: 250,
+    customizationFee: 35,
+  },
+};
 
 describe('DES-04: Commerce Interaction Templates (PDP, Cart Drawer, Checkout)', () => {
   describe('ProductDetailView (PDP)', () => {

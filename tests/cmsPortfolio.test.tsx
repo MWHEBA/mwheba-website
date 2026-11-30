@@ -5,7 +5,7 @@ import { getPayload } from 'payload';
 import config from '../src/payload.config';
 import { PortfolioProjects } from '../src/modules/content/collections/PortfolioProjects';
 import { PortfolioView, type PortfolioItem } from '../src/modules/content/ui/PortfolioView';
-import CaseStudyDetailPage from '../src/app/(frontend)/[locale]/portfolio/[slug]/page';
+import CaseStudyDetailPage from '../src/app/(frontend)/[locale]/(storefront)/portfolio/[slug]/page';
 import {
   generatePreviewToken,
   verifyPreviewToken,

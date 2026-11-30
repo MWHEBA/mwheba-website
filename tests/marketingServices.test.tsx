@@ -4,11 +4,11 @@ import { renderToString } from 'react-dom/server';
 import ServicesHubPage, {
   generateMetadata as generateHubMetadata,
   generateStaticParams as generateHubStaticParams,
-} from '@/app/(frontend)/[locale]/services/page';
+} from '@/app/(frontend)/[locale]/(storefront)/services/page';
 import ServiceDetailPage, {
   generateMetadata as generateDetailMetadata,
   generateStaticParams as generateDetailStaticParams,
-} from '@/app/(frontend)/[locale]/services/[slug]/page';
+} from '@/app/(frontend)/[locale]/(storefront)/services/[slug]/page';
 import { legacyServicesData } from '@/scripts/migration/data/legacyServices';
 
 describe('Phase 10.2: Services Hub & Dedicated Subpages Suite', () => {

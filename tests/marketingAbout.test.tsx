@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
-import AboutPage, { generateMetadata, generateStaticParams } from '@/app/(frontend)/[locale]/about/page';
+import AboutPage, { generateMetadata, generateStaticParams } from '@/app/(frontend)/[locale]/(storefront)/about/page';
 import { agencyAboutStats, agencyValues, agencyClients } from '@/shared/data/agencyData';
 
 describe('Phase 10.3: About Page Suite (/about)', () => {

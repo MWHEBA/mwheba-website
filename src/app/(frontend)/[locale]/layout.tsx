@@ -1,16 +1,13 @@
-import React, { type ReactNode } from 'react';
+import React, { type ReactNode, type CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Cairo } from 'next/font/google';
-import '@/styles/globals.css';
-import { Header } from '@/shared/ui/layout/Header';
-import { Footer } from '@/shared/ui/layout/Footer';
+import '@/styles/core.css';
 import { locales, isValidLocale } from '@/shared/lib/i18n';
 import { generateOrganizationSchema } from '@/shared/lib/schemaGenerator';
 import { safeJsonLdReplacer } from '@/shared/lib/safeJsonLd';
+import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
 import { CartProvider } from '@/modules/cart-checkout/context/CartContext';
-import { CartDrawer } from '@/modules/cart-checkout/ui/CartDrawer';
-import { ScrollRevealProvider, SmoothScrollProvider } from '@/shared/ui/studio';
 
 const cairo = Cairo({
   subsets: ['arabic', 'latin'],
@@ -30,22 +27,19 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const isArabic = locale === 'ar';
+  const profile = await getMerchantProfile();
+  const title = isArabic
+    ? `${profile.storeNameAr} | ${profile.taglineAr}`
+    : `${profile.storeNameEn} | ${profile.taglineEn}`;
+  const description = isArabic ? profile.descriptionAr : profile.descriptionEn;
+  const iconUrl = profile.faviconUrl || '/favicon.ico';
+
   return {
-    title: isArabic
-      ? 'وكالة موهبة | تصميم الهوية، تطوير المنصات وهدايا الشركات'
-      : 'MWHEBA Agency | Branding, Digital Platforms & Merchandise',
-    description: isArabic
-      ? 'وكالة رائدة في مصر لخدمات الهوية التجارية، تطوير المواقع والتطبيقات، وتوريد وتصنيع هدايا الشركات والمطبوعات الدعائية.'
-      : 'Leading agency delivering branding, web engineering, digital marketing, and premium corporate merchandise in Egypt.',
+    title,
+    description,
     icons: {
-      icon: [
-        { url: '/favicon.ico', sizes: 'any' },
-        { url: '/brand/icon-192.png', sizes: '192x192', type: 'image/png' },
-        { url: '/brand/icon-512.png', sizes: '512x512', type: 'image/png' },
-      ],
-      apple: [
-        { url: '/brand/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-      ],
+      icon: [{ url: iconUrl }],
+      ...(profile.faviconUrl ? { apple: [{ url: profile.faviconUrl }] } : {}),
     },
   };
 }
@@ -64,7 +58,17 @@ export default async function FrontendLayout({
   }
 
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
-  const orgSchema = generateOrganizationSchema(locale as 'ar' | 'en');
+  const profile = await getMerchantProfile();
+  const orgSchema = generateOrganizationSchema(locale as 'ar' | 'en', profile);
+
+  const brandTokenStyle: CSSProperties & Record<string, string> = {};
+  if (profile.brandPrimary) {
+    brandTokenStyle['--brand-primary'] = profile.brandPrimary;
+    brandTokenStyle['--focus-ring'] = profile.brandPrimary;
+  }
+  if (profile.brandPrimaryDark) brandTokenStyle['--brand-primary-dark'] = profile.brandPrimaryDark;
+  if (profile.brandPrimaryLight) brandTokenStyle['--brand-primary-light'] = profile.brandPrimaryLight;
+  if (profile.brandAccent) brandTokenStyle['--brand-accent'] = profile.brandAccent;
 
   return (
     <html lang={locale} dir={dir} className={cairo.variable}>
@@ -75,17 +79,8 @@ export default async function FrontendLayout({
           dangerouslySetInnerHTML={{ __html: safeJsonLdReplacer(orgSchema) }}
         />
       </head>
-      <body className="site-layout">
-        <CartProvider locale={locale}>
-          <SmoothScrollProvider>
-            <ScrollRevealProvider>
-              <Header locale={locale} />
-              <main className="site-main">{children}</main>
-              <Footer locale={locale} />
-              <CartDrawer locale={locale} />
-            </ScrollRevealProvider>
-          </SmoothScrollProvider>
-        </CartProvider>
+      <body className="site-layout" style={brandTokenStyle}>
+        <CartProvider locale={locale}>{children}</CartProvider>
       </body>
     </html>
   );

@@ -6,7 +6,7 @@ import config from '../src/payload.config';
 import { BlogPosts } from '../src/modules/content/collections/BlogPosts';
 import { calculateReadingTime } from '../src/modules/content/lib/readingTime';
 import { BlogListingView, type BlogPostItem } from '../src/modules/content/ui/BlogListingView';
-import BlogPostDetailPage from '../src/app/(frontend)/[locale]/blog/[slug]/page';
+import BlogPostDetailPage from '../src/app/(frontend)/[locale]/(storefront)/blog/[slug]/page';
 import { safeJsonLdReplacer } from '../src/shared/lib/safeJsonLd';
 import {
   generatePreviewToken,
