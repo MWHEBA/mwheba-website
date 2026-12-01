@@ -2,6 +2,12 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { edgeRedirectEngine } from './modules/redirects/edgeRedirectEngine';
 
+const BASE_CSP =
+  "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self';";
+
+const ADMIN_CSP =
+  "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net; frame-ancestors 'self'; object-src 'none'; base-uri 'self';";
+
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'SAMEORIGIN',
@@ -12,13 +18,14 @@ const SECURITY_HEADERS = {
   'Strict-Transport-Security': 'max-age=2592000',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   // Baseline transitional CSP accommodating Next.js App Router and Payload Admin
-  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self';",
+  'Content-Security-Policy': BASE_CSP,
 };
 
-function applySecurityHeaders(response: NextResponse): NextResponse {
+function applySecurityHeaders(response: NextResponse, pathname?: string): NextResponse {
+  const isAdminPath = pathname === '/admin' || pathname?.startsWith('/admin/');
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
     if (!response.headers.has(key)) {
-      response.headers.set(key, value);
+      response.headers.set(key, key === 'Content-Security-Policy' && isAdminPath ? ADMIN_CSP : value);
     }
   }
   return response;
@@ -106,7 +113,7 @@ export function proxy(request: NextRequest) {
   }
 
   const response = NextResponse.next();
-  return applySecurityHeaders(response);
+  return applySecurityHeaders(response, pathname);
 }
 
 // Backward-compatibility alias for test runners and legacy consumers

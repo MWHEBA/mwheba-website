@@ -62,7 +62,13 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     components: {
-      beforeDashboard: ['@/modules/inventory/admin/InventoryControls#InventoryControls'],
+      Nav: '@/modules/admin/components/AdminNav#AdminNav',
+      header: ['@/modules/admin/components/AdminHeader#AdminHeader'],
+      views: {
+        dashboard: {
+          Component: '@/modules/admin/views/DashboardView#DashboardView',
+        },
+      },
     },
   },
   endpoints: [
