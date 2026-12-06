@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload';
 import { hasRole } from '../../identity/access/roles';
+import { formatFulfillmentStatusAr } from '../../admin/lib/formatters';
 import {
   PHYSICAL_STATUSES,
   SERVICE_STATUSES,
@@ -21,11 +22,18 @@ const IMMUTABLE_FIELDS = ['order', 'lineIndex', 'track', 'customized', 'artworkA
  */
 export const FulfillmentJobs: CollectionConfig = {
   slug: 'fulfillment-jobs',
+  labels: {
+    singular: { ar: 'مهمة تنفيذ', en: 'Fulfillment Job' },
+    plural: { ar: 'مهام التنفيذ', en: 'Fulfillment Jobs' },
+  },
   admin: {
     useAsTitle: 'productTitle',
     defaultColumns: ['productTitle', 'track', 'status', 'order', 'customized'],
     group: 'Operations',
-    description: 'Per-line fulfillment tracking: factory production for physical goods, creative intake for services.',
+    description: {
+      ar: 'متابعة تنفيذ كل بند في الطلب: الإنتاج المادي للسلع أو الاستلام الإبداعي للخدمات.',
+      en: 'Per-line fulfillment tracking: factory production for physical goods, creative intake for services.',
+    },
   },
   access: {
     // Production (operations) sees physical jobs only; creative directors see service jobs only;
@@ -46,34 +54,76 @@ export const FulfillmentJobs: CollectionConfig = {
     delete: () => false,
   },
   fields: [
-    { name: 'order', type: 'relationship', relationTo: 'orders', required: true, index: true },
-    { name: 'lineIndex', type: 'number', required: true },
+    { name: 'order', type: 'relationship', relationTo: 'orders', label: { ar: 'الطلب', en: 'Order' }, required: true, index: true },
+    { name: 'lineIndex', type: 'number', label: { ar: 'رقم البند', en: 'Line Index' }, required: true },
     {
       name: 'track',
       type: 'select',
+      label: { ar: 'مسار التنفيذ', en: 'Track' },
       required: true,
       options: [
-        { label: 'Physical Production', value: 'physical' },
-        { label: 'Service Intake', value: 'service' },
+        { label: { ar: 'إنتاج مادي', en: 'Physical Production' }, value: 'physical' },
+        { label: { ar: 'خدمة إبداعية', en: 'Service Intake' }, value: 'service' },
       ],
+      admin: {
+        components: {
+          Cell: '@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell',
+        },
+      },
     },
     {
       name: 'status',
       type: 'select',
+      label: { ar: 'الحالة', en: 'Status' },
       required: true,
       index: true,
-      options: ALL_STATUSES.map((value) => ({ label: value, value })),
+      options: ALL_STATUSES.map((value) => ({
+        label: { ar: formatFulfillmentStatusAr(value).label, en: value },
+        value,
+      })),
+      admin: {
+        components: {
+          Cell: '@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell',
+        },
+      },
     },
-    { name: 'customized', type: 'checkbox', defaultValue: false },
-    { name: 'artworkAssetId', type: 'text', admin: { description: 'Artwork asset reference (private file; use the signed link endpoint).' } },
-    { name: 'productTitle', type: 'text' },
-    { name: 'quantity', type: 'number' },
-    { name: 'printingNotes', type: 'textarea' },
+    {
+      name: 'customized',
+      type: 'checkbox',
+      label: { ar: 'مخصّص بتصميم', en: 'Customized' },
+      defaultValue: false,
+      admin: {
+        components: {
+          Cell: '@/modules/admin/components/cells/BooleanBadgeCell#BooleanBadgeCell',
+        },
+      },
+    },
+    {
+      name: 'artworkAssetId',
+      type: 'text',
+      label: { ar: 'مرجع ملف التصميم', en: 'Artwork Asset ID' },
+      admin: {
+        description: {
+          ar: 'مرجع ملف التصميم (ملف خاص؛ استخدم رابط التحميل الموقّع).',
+          en: 'Artwork asset reference (private file; use the signed link endpoint).',
+        },
+      },
+    },
+    { name: 'productTitle', type: 'text', label: { ar: 'اسم المنتج / الخدمة', en: 'Product Title' } },
+    { name: 'quantity', type: 'number', label: { ar: 'الكمية', en: 'Quantity' } },
+    { name: 'printingNotes', type: 'textarea', label: { ar: 'ملاحظات الطباعة والتنفيذ', en: 'Printing Notes' } },
     {
       name: 'statusHistory',
       type: 'json',
+      label: { ar: 'سجل تغيّر الحالات', en: 'Status History' },
       defaultValue: [],
-      admin: { readOnly: true, description: 'Append-only transition log (server-recorded).' },
+      admin: {
+        readOnly: true,
+        description: {
+          ar: 'سجل انتقالات الحالة (يُسجّل تلقائياً من الخادم).',
+          en: 'Append-only transition log (server-recorded).',
+        },
+      },
     },
   ],
   hooks: {

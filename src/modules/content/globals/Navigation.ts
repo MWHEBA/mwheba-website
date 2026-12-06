@@ -3,7 +3,13 @@ import { hasRole } from '../../identity/access/roles';
 
 export const Navigation: GlobalConfig = {
   slug: 'navigation',
-  label: 'Navigation & Menus',
+  label: { ar: 'قوائم التنقل والروابط', en: 'Navigation & Menus' },
+  admin: {
+    description: {
+      ar: 'تعديل روابط القائمة العلوية وأعمدة الفوتر في الموقع',
+      en: 'Configure storefront header navigation links and footer columns.',
+    },
+  },
   access: {
     read: () => true,
     update: ({ req }) => hasRole(req.user, ['super_admin', 'marketer']),
@@ -12,58 +18,58 @@ export const Navigation: GlobalConfig = {
     {
       name: 'headerMenu',
       type: 'array',
-      label: 'Main Header Navigation',
+      label: { ar: 'القائمة الرئيسية العلوية', en: 'Main Header Navigation' },
       fields: [
         {
           name: 'label',
           type: 'text',
           required: true,
           localized: true,
-          label: 'Menu Label',
+          label: { ar: 'عنوان الرابط', en: 'Menu Label' },
         },
         {
           name: 'url',
           type: 'text',
           required: true,
-          label: 'Destination URL (e.g. /store, /services)',
+          label: { ar: 'المسار (URL)', en: 'Destination URL (e.g. /store, /services)' },
         },
         {
           name: 'openInNewTab',
           type: 'checkbox',
           defaultValue: false,
-          label: 'Open in new tab',
+          label: { ar: 'فتح في تبويب جديد', en: 'Open in new tab' },
         },
       ],
     },
     {
       name: 'footerColumns',
       type: 'array',
-      label: 'Footer Columns',
+      label: { ar: 'أعمدة التذييل (Footer)', en: 'Footer Columns' },
       fields: [
         {
           name: 'title',
           type: 'text',
           required: true,
           localized: true,
-          label: 'Column Title',
+          label: { ar: 'عنوان العمود', en: 'Column Title' },
         },
         {
           name: 'links',
           type: 'array',
-          label: 'Column Links',
+          label: { ar: 'روابط العمود', en: 'Column Links' },
           fields: [
             {
               name: 'label',
               type: 'text',
               required: true,
               localized: true,
-              label: 'Link Label',
+              label: { ar: 'عنوان الرابط', en: 'Link Label' },
             },
             {
               name: 'url',
               type: 'text',
               required: true,
-              label: 'Destination URL',
+              label: { ar: 'المسار (URL)', en: 'Destination URL' },
             },
           ],
         },

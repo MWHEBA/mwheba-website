@@ -11,6 +11,10 @@ export const BlogPosts: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'author', 'category', '_status', 'updatedAt'],
+    description: {
+      ar: 'كتابة وإدارة مقالات المدونة والمحتوى التحريري الثنائي اللغة',
+      en: 'Manage bilingual editorial blog articles and SEO metadata.',
+    },
     preview: (doc, { locale }) => {
       const slug = (doc?.slug as string) || '';
       const token = generatePreviewToken({ slug: `blog/${slug}`, locale });
@@ -41,7 +45,7 @@ export const BlogPosts: CollectionConfig = {
       type: 'text',
       required: true,
       localized: true,
-      label: 'Article Title',
+      label: { ar: 'عنوان المقال', en: 'Article Title' },
     },
     {
       name: 'slug',
@@ -49,19 +53,19 @@ export const BlogPosts: CollectionConfig = {
       required: true,
       unique: true,
       index: true,
-      label: 'URL Identifier (e.g. "b2b-corporate-branding-trends-2026")',
+      label: { ar: 'معرّف الرابط (Slug)', en: 'URL Identifier (e.g. "b2b-corporate-branding-trends-2026")' },
     },
     {
       name: 'author',
       type: 'text',
       required: true,
       defaultValue: 'فريق موهبة التحريري',
-      label: 'Author Name',
+      label: { ar: 'اسم الكاتب', en: 'Author Name' },
     },
     {
       name: 'publishedAt',
       type: 'text',
-      label: 'Publication Date Display (e.g. "نوفمبر 2026", "Nov 2026")',
+      label: { ar: 'تاريخ النشر المعروض', en: 'Publication Date Display (e.g. "نوفمبر 2026", "Nov 2026")' },
     },
     {
       name: 'category',
@@ -69,113 +73,125 @@ export const BlogPosts: CollectionConfig = {
       required: true,
       defaultValue: 'branding',
       options: [
-        { label: 'الهوية البصرية والعلامة التجارية (Branding & Identity)', value: 'branding' },
-        { label: 'التسويق الرقمي واستراتيجيات النمو (Digital Marketing)', value: 'marketing' },
-        { label: 'الهدايا المؤسسية والطباعة (Corporate Gifts & Print)', value: 'merchandise' },
-        { label: 'الإنتاج الإعلامي والمرئي (Media & Creative Production)', value: 'media' },
+        { label: { ar: 'الهوية البصرية والعلامة التجارية', en: 'Branding & Identity' }, value: 'branding' },
+        { label: { ar: 'التسويق الرقمي واستراتيجيات النمو', en: 'Digital Marketing' }, value: 'marketing' },
+        { label: { ar: 'الهدايا المؤسسية والطباعة', en: 'Corporate Gifts & Print' }, value: 'merchandise' },
+        { label: { ar: 'الإنتاج الإعلامي والمرئي', en: 'Media & Creative Production' }, value: 'media' },
       ],
-      label: 'Topic Category',
+      label: { ar: 'تصنيف المقال', en: 'Topic Category' },
     },
     {
       name: 'readingTimeMinutes',
       type: 'number',
       min: 1,
       defaultValue: 4,
-      label: 'Estimated Reading Time in Minutes',
+      label: { ar: 'مدة القراءة المقدّرة (دقائق)', en: 'Estimated Reading Time in Minutes' },
     },
     {
       name: 'excerpt',
       type: 'textarea',
       required: true,
       localized: true,
-      label: 'Executive Summary / Excerpt',
+      label: { ar: 'الملخص التنفيذي / المقتطف', en: 'Executive Summary / Excerpt' },
     },
     {
       name: 'coverImage',
       type: 'upload',
       relationTo: 'media',
-      label: 'Cover Image Asset',
+      label: { ar: 'صورة الغلاف', en: 'Cover Image Asset' },
     },
     {
       name: 'coverImageUrl',
       type: 'text',
-      label: 'Cover Image URL (Direct / Fallback)',
+      label: { ar: 'رابط صورة الغلاف (احتياطي)', en: 'Cover Image URL (Direct / Fallback)' },
     },
     {
       name: 'coverImageAlt',
       type: 'text',
       required: true,
       localized: true,
-      label: 'Cover Image Alt Text (SEO & Accessibility)',
+      label: { ar: 'النص البديل لصورة الغلاف', en: 'Cover Image Alt Text (SEO & Accessibility)' },
     },
     {
       name: 'content',
       type: 'textarea',
       required: true,
       localized: true,
-      label: 'Full Article Content Body',
+      label: { ar: 'نص المقال الكامل', en: 'Full Article Content Body' },
     },
     {
       name: 'tags',
       type: 'array',
       localized: true,
-      label: 'Topic Tags & Keywords',
+      label: { ar: 'الوسوم والكلمات المفتاحية', en: 'Topic Tags & Keywords' },
       fields: [
         {
           name: 'tag',
           type: 'text',
           required: true,
-          label: 'Tag Name',
+          label: { ar: 'الوسم', en: 'Tag Name' },
         },
       ],
     },
     {
       name: 'sourceOrigin',
       type: 'select',
+      label: { ar: 'مصدر المادة', en: 'Source Origin' },
       defaultValue: 'editorial_review_draft',
       options: [
-        { label: 'مسودة تحريرية مقترحة للمراجعة (Editorial Proposal Draft)', value: 'editorial_review_draft' },
-        { label: 'محتوى مُرحّل موثق من الموقع السابق (Legacy Migrated Content)', value: 'legacy_migrated' },
+        { label: { ar: 'مسودة تحريرية مقترحة للمراجعة', en: 'Editorial Proposal Draft' }, value: 'editorial_review_draft' },
+        { label: { ar: 'محتوى مُرحّل موثق من الموقع السابق', en: 'Legacy Migrated Content' }, value: 'legacy_migrated' },
       ],
       admin: {
-        description: 'مصدر المادة التحريرية وسند توثيقها.',
+        description: {
+          ar: 'مصدر المادة التحريرية وسند توثيقها.',
+          en: 'Editorial content origin and verification reference.',
+        },
       },
     },
     {
       name: 'sourceReference',
       type: 'text',
+      label: { ar: 'مرجع التوثيق', en: 'Source Reference' },
       admin: {
-        description: 'رقم وثيقة التدقيق أو مستند المصدر المعتمد.',
+        description: {
+          ar: 'رقم وثيقة التدقيق أو مستند المصدر المعتمد.',
+          en: 'Audit reference document.',
+        },
       },
     },
     {
       name: 'approvalStatus',
       type: 'select',
+      label: { ar: 'حالة الاعتماد', en: 'Approval Status' },
       defaultValue: 'pending_editorial_review',
       options: [
-        { label: 'قيد مراجعة المالك وهيئة التحرير (Pending Editorial Review)', value: 'pending_editorial_review' },
-        { label: 'معتمد للنشر (Approved for Publishing)', value: 'approved_for_publishing' },
+        { label: { ar: 'قيد مراجعة المالك وهيئة التحرير', en: 'Pending Editorial Review' }, value: 'pending_editorial_review' },
+        { label: { ar: 'معتمد للنشر', en: 'Approved for Publishing' }, value: 'approved_for_publishing' },
       ],
       admin: {
-        description: 'حالة الاعتماد التحريري قبل النشر النهائي.',
+        description: {
+          ar: 'حالة الاعتماد التحريري قبل النشر النهائي.',
+          en: 'Pre-publishing editorial approval status.',
+        },
       },
     },
     {
       name: 'meta',
       type: 'group',
-      label: 'SEO Overrides',
+      label: { ar: 'تحسين محركات البحث (SEO)', en: 'SEO Overrides' },
       fields: [
         {
           name: 'title',
           type: 'text',
           localized: true,
-          label: 'Meta Title',
+          label: { ar: 'عنوان الميتا', en: 'Meta Title' },
         },
         {
           name: 'description',
           type: 'textarea',
           localized: true,
-          label: 'Meta Description',
+          label: { ar: 'وصف الميتا', en: 'Meta Description' },
         },
       ],
     },

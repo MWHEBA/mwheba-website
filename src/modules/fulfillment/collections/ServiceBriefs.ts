@@ -7,11 +7,18 @@ import { hasRole } from '../../identity/access/roles';
  */
 export const ServiceBriefs: CollectionConfig = {
   slug: 'service-briefs',
+  labels: {
+    singular: { ar: 'ملخص خدمة (Brief)', en: 'Service Brief' },
+    plural: { ar: 'ملخصات الخدمات (Briefs)', en: 'Service Briefs' },
+  },
   admin: {
     useAsTitle: 'id',
     defaultColumns: ['order', 'job', 'customer', 'submittedAt', 'notificationStatus'],
     group: 'Operations',
-    description: 'Creative brief intake for fixed-price service packages (D-003).',
+    description: {
+      ar: 'ملخصات واستمارات الخدمات الإبداعية المقدّمة من العملاء لكل طلب خدمة.',
+      en: 'Creative brief intake for fixed-price service packages (D-003).',
+    },
   },
   access: {
     read: ({ req }) => {
@@ -26,34 +33,53 @@ export const ServiceBriefs: CollectionConfig = {
     delete: () => false,
   },
   fields: [
-    { name: 'order', type: 'relationship', relationTo: 'orders', required: true, index: true },
-    { name: 'job', type: 'relationship', relationTo: 'fulfillment-jobs', required: true, unique: true, index: true },
-    { name: 'customer', type: 'relationship', relationTo: 'users', required: true, index: true },
+    { name: 'order', type: 'relationship', relationTo: 'orders', label: { ar: 'الطلب', en: 'Order' }, required: true, index: true },
+    { name: 'job', type: 'relationship', relationTo: 'fulfillment-jobs', label: { ar: 'مهمة التنفيذ', en: 'Fulfillment Job' }, required: true, unique: true, index: true },
+    { name: 'customer', type: 'relationship', relationTo: 'users', label: { ar: 'العميل', en: 'Customer' }, required: true, index: true },
     {
       name: 'answers',
       type: 'json',
+      label: { ar: 'إجابات الاستبيان', en: 'Answers' },
       required: true,
-      admin: { description: 'Agency questions: targetAudience, brandValues, existingGuidelines, notes.' },
+      admin: {
+        description: {
+          ar: 'بيانات العميل الإبداعية: الجمهور المستهدف، قيم العلامة، الإرشادات، والملاحظات.',
+          en: 'Agency questions: targetAudience, brandValues, existingGuidelines, notes.',
+        },
+      },
     },
     {
       name: 'attachmentAssetIds',
       type: 'json',
+      label: { ar: 'المرفقات المرجعية', en: 'Attachment Asset IDs' },
       defaultValue: [],
-      admin: { description: 'Reference material stored as private artwork-assets (never public).' },
+      admin: {
+        description: {
+          ar: 'مرفقات مرجعية محفوظة في ملفات التصاميم الخاصة.',
+          en: 'Reference material stored as private artwork-assets (never public).',
+        },
+      },
     },
-    { name: 'submittedAt', type: 'date', required: true },
+    { name: 'submittedAt', type: 'date', label: { ar: 'تاريخ الإرسال', en: 'Submitted At' }, required: true },
     {
       name: 'notificationStatus',
       type: 'select',
+      label: { ar: 'حالة الإشعار', en: 'Notification Status' },
       defaultValue: 'pending',
       options: [
-        { label: 'Pending - NOT delivered (outbox work item)', value: 'pending' },
-        { label: 'Delivered', value: 'sent' },
-        { label: 'Delivery failed', value: 'failed' },
+        { label: { ar: 'معلّق (بانتظار الإرسال)', en: 'Pending - NOT delivered (outbox work item)' }, value: 'pending' },
+        { label: { ar: 'تم الإرسال', en: 'Delivered' }, value: 'sent' },
+        { label: { ar: 'فشل الإرسال', en: 'Delivery failed' }, value: 'failed' },
       ],
       admin: {
-        description:
-          'Creative-director notification outbox. "pending" is an outstanding work item, NOT evidence of delivery. No transport is wired yet (real email deferred by owner decision), so nothing sets "sent".',
+        components: {
+          Cell: '@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell',
+          // Wait: let's add domain: email_delivery? We'll map service-briefs + notificationStatus in formatters.ts too!
+        },
+        description: {
+          ar: 'حالة إشعار المدير الإبداعي بوصول الـ Brief.',
+          en: 'Creative-director notification outbox.',
+        },
       },
     },
   ],

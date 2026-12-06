@@ -64,6 +64,7 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     theme: 'light',
+    dateFormat: 'd MMM yyyy, HH:mm',
     avatar: {
       Component: '@/modules/admin/components/AdminAccountAvatar#AdminAccountAvatar',
     },

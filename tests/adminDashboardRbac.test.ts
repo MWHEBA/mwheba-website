@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import configPromise from '@/payload.config';
 import { filterNavGroupsForUser } from '@/modules/admin/config/navigation';
 import {
+  formatAdminCellStatus,
   formatEgpCurrency,
   formatFulfillmentStatusAr,
   formatOrderStatusAr,
@@ -115,10 +116,19 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
     expect(formatEgpCurrency(1500)).toContain('ج.م');
   });
 
-  it('contains zero hardcoded hex or rgb/rgba color literals in admin TSX/TS components and views', () => {
+  it('contains zero hardcoded hex or rgb/rgba color literals in admin TSX/TS components, views, and external controls', () => {
     const componentsDir = path.join(process.cwd(), 'src', 'modules', 'admin', 'components');
     const viewsDir = path.join(process.cwd(), 'src', 'modules', 'admin', 'views');
-    const files = [...walkTsxFiles(componentsDir), ...walkTsxFiles(viewsDir)];
+    const ordersAdminDir = path.join(process.cwd(), 'src', 'modules', 'orders', 'admin');
+    const paymentsAdminDir = path.join(process.cwd(), 'src', 'modules', 'payments', 'admin');
+    const inventoryAdminDir = path.join(process.cwd(), 'src', 'modules', 'inventory', 'admin');
+    const files = [
+      ...walkTsxFiles(componentsDir),
+      ...walkTsxFiles(viewsDir),
+      ...walkTsxFiles(ordersAdminDir),
+      ...walkTsxFiles(paymentsAdminDir),
+      ...walkTsxFiles(inventoryAdminDir),
+    ];
     expect(files.length).toBeGreaterThan(0);
 
     for (const file of files) {
@@ -878,6 +888,7 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
   it('enforces unified Payload admin theme, single header, branded login, flat CSS tokens, and distinct finance nav links', async () => {
     const resolvedConfig = await configPromise;
     expect(resolvedConfig.admin.theme).toBe('light');
+    expect(resolvedConfig.admin.dateFormat).toBe('d MMM yyyy, HH:mm');
     expect(JSON.stringify(resolvedConfig.admin.components?.graphics?.Logo)).toContain('AdminBrandLogo');
     expect(JSON.stringify(resolvedConfig.admin.components?.graphics?.Icon)).toContain('AdminBrandIcon');
     expect(JSON.stringify(resolvedConfig.admin.components?.beforeLogin)).toContain('AdminLoginHeader');
@@ -886,17 +897,32 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
     expect(JSON.stringify(resolvedConfig.admin.components?.actions)).toContain('AdminHeaderActions');
     expect(JSON.stringify(resolvedConfig.admin.avatar)).toContain('AdminAccountAvatar');
 
-    const adminCss = fs.readFileSync(
-      path.join(process.cwd(), 'src', 'modules', 'admin', 'styles', 'admin.css'),
-      'utf8'
+    const stylesDir = path.join(process.cwd(), 'src', 'modules', 'admin', 'styles');
+    expect(fs.existsSync(path.join(stylesDir, 'admin.css'))).toBe(false);
+
+    const adminTokensCss = fs.readFileSync(path.join(stylesDir, 'admin-tokens.css'), 'utf8');
+    const payloadThemeCss = fs.readFileSync(path.join(stylesDir, 'payload-theme.css'), 'utf8');
+    const adminPrimitivesCss = fs.readFileSync(path.join(stylesDir, 'admin-primitives.css'), 'utf8');
+    const payloadShellCss = fs.readFileSync(path.join(stylesDir, 'payload-shell.css'), 'utf8');
+    const allAdminCss = [adminTokensCss, payloadThemeCss, adminPrimitivesCss, payloadShellCss].join('\n');
+
+    expect(allAdminCss).not.toMatch(/(linear|radial)-gradient\s*\(/i);
+    expect(payloadThemeCss).toContain('--theme-bg: var(--bg-primary);');
+    expect(payloadThemeCss).toContain('--theme-elevation-0: var(--bg-surface);');
+    expect(payloadThemeCss).toContain('--theme-text: var(--text-primary);');
+    expect(payloadThemeCss).toContain('--font-body: var(--font-primary);');
+    expect(payloadThemeCss).toContain('--gutter-h: 24px;');
+    expect(payloadShellCss).toContain('.template-minimal__wrap');
+
+    const declaredAdmTokens = new Set(
+      Array.from(adminTokensCss.matchAll(/(--adm-[a-z0-9-]+)\s*:/g), (match) => match[1])
     );
-    expect(adminCss).not.toMatch(/(linear|radial)-gradient\s*\(/i);
-    expect(adminCss).toContain('--theme-bg: var(--bg-primary);');
-    expect(adminCss).toContain('--theme-elevation-0: var(--bg-surface);');
-    expect(adminCss).toContain('--theme-text: var(--text-primary);');
-    expect(adminCss).toContain('--font-body: var(--font-primary);');
-    expect(adminCss).toContain('--gutter-h: 24px;');
-    expect(adminCss).toContain('.template-minimal__wrap');
+    const referencedAdmTokens = new Set(
+      Array.from(allAdminCss.matchAll(/var\((--adm-[a-z0-9-]+)/g), (match) => match[1])
+    );
+    for (const token of referencedAdmTokens) {
+      expect(declaredAdmTokens.has(token), `Undefined admin CSS token: ${token}`).toBe(true);
+    }
 
     const superAdminItems = filterNavGroupsForUser({ roles: ['super_admin'] }).flatMap((g) => g.items);
     const bankItem = superAdminItems.find((i) => i.id === 'bank-transfers');
@@ -918,6 +944,75 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
       expect(content, `Literal Arabic-Indic digit found in ${file}`).not.toMatch(/[\u0660-\u0669\u06F0-\u06F9]/);
       expect(content, `Un-localized ar-EG formatter found in ${file}`).not.toMatch(/['"]ar-EG['"]\s*(?!:)/);
       expect(content, `Bare toLocale*String() without explicit locale found in ${file}`).not.toMatch(/\.toLocale(?:Date|Time)?String\(\s*\)/);
+    }
+  });
+
+  it('resolves domain-scoped Cell statuses, Arabic labels across all 25 collections and 4 globals, and reports sidebar rules', async () => {
+    // 1. Domain-scoped status resolution prevents collisions on shared enum strings like "pending"
+    expect(formatAdminCellStatus('pending', { collectionSlug: 'inquiries', fieldName: 'emailDeliveryStatus' }).label).toBe('بانتظار الإرسال');
+    expect(formatAdminCellStatus('pending', { collectionSlug: 'orders', fieldName: 'orderStatus' }).label).toBe('معلّق');
+    expect(formatAdminCellStatus('pending', { collectionSlug: 'orders', fieldName: 'paymentStatus' }).label).toBe('بانتظار الدفع');
+    expect(formatAdminCellStatus('pending', { collectionSlug: 'payment-attempts', fieldName: 'status' }).label).toBe('قيد الانتظار');
+    expect(formatAdminCellStatus('pending', { collectionSlug: 'artwork-assets', fieldName: 'verificationStatus' }).label).toBe('قيد التحقق');
+
+    expect(formatAdminCellStatus('approved', { collectionSlug: 'bank-transfers', fieldName: 'status' }).tone).toBe('success');
+    expect(formatAdminCellStatus('reconciled', { collectionSlug: 'courier-remittances', fieldName: 'status' }).tone).toBe('success');
+    expect(formatAdminCellStatus('discrepancy', { collectionSlug: 'courier-remittances', fieldName: 'status' }).tone).toBe('error');
+    expect(formatAdminCellStatus('completed', { collectionSlug: 'payment-events', fieldName: 'status' }).tone).toBe('success');
+    expect(formatAdminCellStatus('critical', { collectionSlug: 'security-audit-logs', fieldName: 'severity' }).tone).toBe('error');
+    expect(formatAdminCellStatus('physical', { collectionSlug: 'fulfillment-jobs', fieldName: 'track' }).tone).toBe('info');
+    expect(formatAdminCellStatus('public', { collectionSlug: 'media', fieldName: 'mediaType' }).tone).toBe('success');
+    expect(formatAdminCellStatus('percentage', { collectionSlug: 'coupons', fieldName: 'discountType' }).tone).toBe('success');
+    expect(formatAdminCellStatus('published', { collectionSlug: 'pages', fieldName: '_status' }).tone).toBe('success');
+    expect(formatAdminCellStatus('draft', { collectionSlug: 'pages', fieldName: '_status' }).tone).toBe('neutral');
+
+    // 2. All 25 collections and 4 globals have Arabic ("ar") labels defined
+    const resolvedConfig = await configPromise;
+    const expectedCollectionSlugs = [
+      'users', 'security-audit-logs', 'pages', 'portfolio-projects', 'blog-posts',
+      'inquiries', 'rate-limit-events', 'categories', 'product-tags', 'media',
+      'artwork-assets', 'bank-transfers', 'payment-events', 'payment-attempts',
+      'payment-collections', 'courier-remittances', 'fulfillment-jobs', 'service-briefs',
+      'shipping-zones', 'coupons', 'orders', 'products', 'variants', 'carts', 'addresses',
+    ];
+    for (const slug of expectedCollectionSlugs) {
+      const col = resolvedConfig.collections.find((c) => c.slug === slug);
+      expect(col, `Collection ${slug} missing`).toBeDefined();
+      const plural = col?.labels?.plural;
+      expect(
+        typeof plural === 'object' && plural !== null && 'ar' in plural && typeof plural.ar === 'string' && plural.ar.trim().length > 0,
+        `Collection ${slug} missing Arabic plural label`
+      ).toBe(true);
+    }
+
+    const expectedGlobalSlugs = ['merchant-profile', 'commerce-settings', 'navigation', 'inquiry-settings'];
+    for (const slug of expectedGlobalSlugs) {
+      const glob = resolvedConfig.globals.find((g) => g.slug === slug);
+      expect(glob, `Global ${slug} missing`).toBeDefined();
+      const label = glob?.label;
+      expect(
+        typeof label === 'object' && label !== null && 'ar' in label && typeof label.ar === 'string' && label.ar.trim().length > 0,
+        `Global ${slug} missing Arabic label`
+      ).toBe(true);
+    }
+
+    // 3. Locked sidebar rules: super_admin sees "reports" group; blog-posts routes directly to collection list
+    const superAdminGroups = filterNavGroupsForUser({ roles: ['super_admin'] });
+    const reportsGroup = superAdminGroups.find((g) => g.id === 'reports');
+    expect(reportsGroup?.title).toBe('التقارير والسجلات');
+    expect(reportsGroup?.items.map((i) => i.id)).toEqual([
+      'security-audit-logs',
+      'payment-events',
+      'payment-attempts',
+      'payment-collections',
+      'artwork-assets',
+    ]);
+    const blogItem = superAdminGroups.flatMap((g) => g.items).find((i) => i.id === 'blog-posts');
+    expect(blogItem?.href).toBe('/admin/collections/blog-posts');
+
+    for (const role of ['operations', 'finance'] as const) {
+      const roleGroups = filterNavGroupsForUser({ roles: [role] });
+      expect(roleGroups.some((g) => g.id === 'reports')).toBe(false);
     }
   });
 });

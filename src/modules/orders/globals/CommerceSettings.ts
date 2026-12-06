@@ -45,7 +45,7 @@ export interface CommerceSettingsData {
 
 export const CommerceSettings: GlobalConfig = {
   slug: 'commerce-settings',
-  label: 'Commerce & Operations Settings',
+  label: { ar: 'إعدادات التجارة والتشغيل', en: 'Commerce & Operations Settings' },
   access: {
     // Only super_admin, finance, and operations can inspect settings; only super_admin can modify them
     read: ({ req }) => hasRole(req.user, ['super_admin', 'finance', 'operations']),
@@ -53,18 +53,20 @@ export const CommerceSettings: GlobalConfig = {
   },
   admin: {
     group: 'Settings',
-    description:
-      'Runtime operational controls for delivery tariffs (D-015), pre-production payment policy, and notification dispatch.',
+    description: {
+      ar: 'ضبط تعريفات التوصيل وسياسات الإنتاج والتحويلات البنكية وإشعارات البريد',
+      en: 'Runtime operational controls for delivery tariffs (D-015), pre-production payment policy, and notification dispatch.',
+    },
   },
   fields: [
     {
       type: 'collapsible',
-      label: 'Pilot Delivery and Pickup',
+      label: { ar: 'التوصيل والاستلام التجريبي (Pilot)', en: 'Pilot Delivery and Pickup' },
       fields: [
         {
           name: 'pilotFulfillment',
           type: 'json',
-          label: 'Pilot coverage and rates',
+          label: { ar: 'نطاق التغطية وأسعار التوصيل', en: 'Pilot coverage and rates' },
           validate: validatePilotFulfillment,
           admin: {
             description: 'Edit the pilot JSON using status, public approval reference, and delivery and/or pickup. Courier rows use regionCode (for example EG-C), amount in EGP, and codAllowed. Pickup uses id, amount, codAllowed, and label, address and instructions with ar and en text. Set courierRemittanceEnabled to true only with merchant approval for finance to reconcile courier deposits. Save as owner_approved only after the merchant approves every enabled option. Clear this field to disable all physical fulfillment.',
@@ -74,20 +76,29 @@ export const CommerceSettings: GlobalConfig = {
     },
     {
       type: 'collapsible',
-      label: 'Legacy Tariff Schedule (D-015)',
-      admin: { description: 'Historical settings retained for existing operational records. Configure live checkout in Pilot Delivery and Pickup.' },
+      label: { ar: 'جدول التعريفات السابق (D-015)', en: 'Legacy Tariff Schedule (D-015)' },
+      admin: {
+        description: {
+          ar: 'إعدادات تاريخية محفوظة للسجلات القديمة. يتم ضبط الشحن الفعلي في قسم التوصيل والاستلام.',
+          en: 'Historical settings retained for existing operational records. Configure live checkout in Pilot Delivery and Pickup.',
+        },
+      },
       fields: [
         {
           name: 'tariffStatus',
           type: 'select',
+          label: { ar: 'حالة جدول التعريفات', en: 'Tariff Status' },
           defaultValue: 'provisional',
           required: true,
           options: [
-            { label: 'Provisional (Testing Fixture - Pending Owner Approval)', value: 'provisional' },
-            { label: 'Owner Approved (Final Tariff Schedule)', value: 'owner_approved' },
+            { label: { ar: 'مؤقت (بانتظار اعتماد المالك)', en: 'Provisional (Testing Fixture - Pending Owner Approval)' }, value: 'provisional' },
+            { label: { ar: 'معتمد من المالك', en: 'Owner Approved (Final Tariff Schedule)' }, value: 'owner_approved' },
           ],
           admin: {
-            description: 'Status of the delivery tariff schedule per DECISIONS.md D-015.',
+            description: {
+              ar: 'حالة اعتماد جدول أسعار التوصيل.',
+              en: 'Status of the delivery tariff schedule per DECISIONS.md D-015.',
+            },
           },
         },
         {
@@ -95,134 +106,165 @@ export const CommerceSettings: GlobalConfig = {
           type: 'number',
           defaultValue: 80,
           required: true,
-          label: 'Cairo & Giza Delivery Fee (EGP)',
+          label: { ar: 'رسوم التوصيل — القاهرة والجيزة (ج.م)', en: 'Cairo & Giza Delivery Fee (EGP)' },
         },
         {
           name: 'alexandriaFee',
           type: 'number',
           defaultValue: 90,
           required: true,
-          label: 'Alexandria Delivery Fee (EGP)',
+          label: { ar: 'رسوم التوصيل — الإسكندرية (ج.م)', en: 'Alexandria Delivery Fee (EGP)' },
         },
         {
           name: 'otherGovernoratesFee',
           type: 'number',
           defaultValue: 120,
           required: true,
-          label: 'Delta & Canal Governorates Delivery Fee (EGP)',
+          label: { ar: 'رسوم التوصيل — الدلتا والقناة (ج.م)', en: 'Delta & Canal Governorates Delivery Fee (EGP)' },
         },
         {
           name: 'officePickupFee',
           type: 'number',
           defaultValue: 0,
           required: true,
-          label: 'Agency Office Pickup Fee (EGP) (0 = Free)',
+          label: { ar: 'رسوم الاستلام من المقر (ج.م — 0 مجاني)', en: 'Agency Office Pickup Fee (EGP) (0 = Free)' },
         },
         {
           name: 'standardFallbackFee',
           type: 'number',
           defaultValue: 150,
           required: true,
-          label: 'Standard Fallback / Upper Egypt Delivery Fee (EGP)',
+          label: { ar: 'رسوم التوصيل الاحتياطية / الصعيد (ج.م)', en: 'Standard Fallback / Upper Egypt Delivery Fee (EGP)' },
         },
       ],
     },
     {
       type: 'collapsible',
-      label: 'Production & Bank Transfer Policy',
+      label: { ar: 'سياسة الإنتاج والتحويل البنكي', en: 'Production & Bank Transfer Policy' },
       fields: [
         {
           name: 'productionPolicy',
           type: 'select',
+          label: { ar: 'سياسة بدء الإنتاج', en: 'Production Policy' },
           defaultValue: 'allow_immediate_production',
           required: true,
           options: [
             {
-              label: 'Permissive (Review/Dev Mode): Allow Immediate Physical Production Before Bank Clearance',
+              label: {
+                ar: 'مرن: السماح بالإنتاج الفوري قبل تأكيد التحويل البنكي',
+                en: 'Permissive (Review/Dev Mode): Allow Immediate Physical Production Before Bank Clearance',
+              },
               value: 'allow_immediate_production',
             },
             {
-              label: 'Strict (Production Mode): Require Bank Transfer Payment Clearance Before Production',
+              label: {
+                ar: 'صارم: اشتراط اعتماد التحويل البنكي قبل بدء الإنتاج',
+                en: 'Strict (Production Mode): Require Bank Transfer Payment Clearance Before Production',
+              },
               value: 'require_payment_clearance',
             },
           ],
           admin: {
-            description:
-              'Determines whether factory physical production jobs can advance to in_printing before finance verifies the corporate bank transfer.',
+            description: {
+              ar: 'يحدد إمكانية بدء الإنتاج المادي قبل مطابقة التحويل البنكي مالياً.',
+              en: 'Determines whether factory physical production jobs can advance to in_printing before finance verifies the corporate bank transfer.',
+            },
           },
         },
       ],
     },
     {
       type: 'collapsible',
-      label: 'Notifications & Email Dispatch',
+      label: { ar: 'الإشعارات وإرسال البريد (SMTP)', en: 'Notifications & Email Dispatch' },
       fields: [
         {
           name: 'emailDispatchMode',
           type: 'select',
+          label: { ar: 'وضع إرسال البريد', en: 'Email Dispatch Mode' },
           defaultValue: 'deferred_review',
           required: true,
           options: [
             {
-              label: 'Deferred Review (Outbox only - Active)',
+              label: {
+                ar: 'مؤجل للمراجعة (Outbox فقط)',
+                en: 'Deferred Review (Outbox only - Active)',
+              },
               value: 'deferred_review',
             },
             {
-              label: 'Live SMTP (Disabled - Planned for pre-launch, not yet connected)',
+              label: {
+                ar: 'إرسال فعلي عبر SMTP (معطل حالياً)',
+                en: 'Live SMTP (Disabled - Planned for pre-launch, not yet connected)',
+              },
               value: 'live_smtp',
             },
           ],
           admin: {
-            description:
-              'Outbound emails are safely recorded as pending outbox items under deferred review. Live SMTP dispatch is currently disabled pending mail server configuration before launch.',
+            description: {
+              ar: 'يتم تسجيل الإشعارات بأمان في قائمة الانتظار تحت وضع المراجعة.',
+              en: 'Outbound emails are safely recorded as pending outbox items under deferred review.',
+            },
           },
         },
-        { name: 'smtpHost', type: 'text', label: 'SMTP Server Host' },
-        { name: 'smtpPort', type: 'number', label: 'SMTP Server Port' },
-        { name: 'smtpUser', type: 'text', label: 'SMTP Username' },
-        { name: 'fromEmail', type: 'text', label: 'From Address' },
+        { name: 'smtpHost', type: 'text', label: { ar: 'خادم SMTP', en: 'SMTP Server Host' } },
+        { name: 'smtpPort', type: 'number', label: { ar: 'منفذ SMTP', en: 'SMTP Server Port' } },
+        { name: 'smtpUser', type: 'text', label: { ar: 'اسم مستخدم SMTP', en: 'SMTP Username' } },
+        { name: 'fromEmail', type: 'text', label: { ar: 'عنوان المرسل (From)', en: 'From Address' } },
       ],
     },
     {
       type: 'collapsible',
-      label: 'Corporate Bank Account & Wire Details (PAY-03)',
+      label: { ar: 'بيانات الحساب البنكي والتحويل (PAY-03)', en: 'Corporate Bank Account & Wire Details (PAY-03)' },
       fields: [
         {
           name: 'bankDetailsStatus',
           type: 'select',
+          label: { ar: 'حالة بيانات الحساب البنكي', en: 'Bank Details Status' },
           defaultValue: 'pending_configuration',
           required: true,
           options: [
             {
-              label: 'Pending Configuration (Pre-launch - bank coordinates coordinated upon review)',
+              label: {
+                ar: 'قيد الإعداد (قبل الإطلاق)',
+                en: 'Pending Configuration (Pre-launch - bank coordinates coordinated upon review)',
+              },
               value: 'pending_configuration',
             },
             {
-              label: 'Active (Owner Approved bank coordinates published to clients)',
+              label: {
+                ar: 'نشط ومعتمد للعرض للعملاء',
+                en: 'Active (Owner Approved bank coordinates published to clients)',
+              },
               value: 'active',
             },
           ],
           admin: {
-            description:
-              'Determines whether official MWHEBA bank wire coordinates are published to customers at checkout. Pre-launch mode coordinates bank details upon invoice review to prevent exposing test data.',
+            description: {
+              ar: 'يحدد نشر بيانات التحويل البنكي الرسمية للعملاء عند الدفع.',
+              en: 'Determines whether official MWHEBA bank wire coordinates are published to customers at checkout.',
+            },
           },
         },
-        { name: 'bankName', type: 'text', label: 'Bank Name (e.g. Commercial International Bank - CIB)' },
-        { name: 'accountName', type: 'text', label: 'Beneficiary Account Name' },
-        { name: 'accountNumber', type: 'text', label: 'Account Number' },
-        { name: 'iban', type: 'text', label: 'IBAN' },
-        { name: 'swiftCode', type: 'text', label: 'SWIFT / BIC Code' },
-        { name: 'instapayHandle', type: 'text', label: 'Instapay IPA / Handle' },
-        { name: 'bankInstructions', type: 'textarea', label: 'Payment Instructions' },
+        { name: 'bankName', type: 'text', label: { ar: 'اسم البنك', en: 'Bank Name (e.g. Commercial International Bank - CIB)' } },
+        { name: 'accountName', type: 'text', label: { ar: 'اسم المستفيد', en: 'Beneficiary Account Name' } },
+        { name: 'accountNumber', type: 'text', label: { ar: 'رقم الحساب', en: 'Account Number' } },
+        { name: 'iban', type: 'text', label: { ar: 'رقم الآيبان (IBAN)', en: 'IBAN' } },
+        { name: 'swiftCode', type: 'text', label: { ar: 'رمز سويفت (SWIFT / BIC)', en: 'SWIFT / BIC Code' } },
+        { name: 'instapayHandle', type: 'text', label: { ar: 'حساب إنستاباي (InstaPay)', en: 'Instapay IPA / Handle' } },
+        { name: 'bankInstructions', type: 'textarea', label: { ar: 'تعليمات التحويل', en: 'Payment Instructions' } },
       ],
     },
     {
       name: 'changeLog',
       type: 'json',
+      label: { ar: 'سجل التعديلات', en: 'Change Log' },
       defaultValue: [],
       admin: {
         readOnly: true,
-        description: 'Server-recorded append-only audit trail of operational setting adjustments.',
+        description: {
+          ar: 'سجل مراجعة تلقائي لتغييرات الإعدادات التشغيلية.',
+          en: 'Server-recorded append-only audit trail of operational setting adjustments.',
+        },
       },
     },
   ],

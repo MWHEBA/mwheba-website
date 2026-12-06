@@ -4,10 +4,18 @@ import { preventReferencedTermDeletion, readTaxonomy, taxonomyActiveField, taxon
 
 export const ProductTags: CollectionConfig = {
   slug: 'product-tags',
+  labels: {
+    singular: { ar: 'وسم منتج', en: 'Product Tag' },
+    plural: { ar: 'وسوم المنتجات', en: 'Product Tags' },
+  },
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug', 'isActive', 'updatedAt'],
     group: 'Ecommerce',
+    description: {
+      ar: 'وسوم تصنيف المنتجات لتسهيل البحث والفلترة في المتجر',
+      en: 'Product tags for storefront search and catalog filtering.',
+    },
   },
   access: {
     read: readTaxonomy,
@@ -22,6 +30,7 @@ export const ProductTags: CollectionConfig = {
     {
       name: 'title',
       type: 'text',
+      label: { ar: 'اسم الوسم', en: 'Title' },
       localized: true,
       required: true,
     },

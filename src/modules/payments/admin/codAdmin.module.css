@@ -1,8 +1,12 @@
 .panel {
-  border: 1px solid var(--theme-elevation-200);
-  border-radius: 4px;
-  margin-block-end: 1.25rem;
-  padding: 0.875rem;
+  background-color: var(--adm-bg-surface);
+  border: 1px solid var(--adm-border-default);
+  border-radius: var(--adm-radius-md);
+  margin-block-end: var(--adm-space-lg);
+  padding: var(--adm-space-md);
+  box-shadow: var(--adm-shadow-card);
+  font-family: var(--adm-font-sans);
+  color: var(--adm-text-primary);
   overflow-wrap: anywhere;
 }
 
@@ -38,7 +42,9 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   min-inline-size: 0;
   margin-block-start: 0.75rem;
-  border: 1px solid var(--theme-elevation-200);
+  padding: var(--adm-space-sm);
+  border: 1px solid var(--adm-border-default);
+  border-radius: var(--adm-radius-sm);
 }
 
 .fields > label {
@@ -51,12 +57,13 @@
 .fields textarea {
   width: 100%;
   min-inline-size: 0;
-  border: 1px solid var(--theme-elevation-200);
-  border-radius: 4px;
-  background: var(--theme-input-bg);
-  color: var(--theme-text);
-  font: inherit;
-  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--adm-border-default);
+  border-radius: var(--adm-radius-sm);
+  background: var(--adm-bg-surface);
+  color: var(--adm-text-primary);
+  font-family: var(--adm-font-sans);
+  font-size: 13px;
+  padding: 8px 12px;
 }
 
 .meta {
@@ -86,10 +93,12 @@
 
 .table :is(th, td) {
   padding: 0.5rem;
-  border-block-end: 1px solid var(--theme-elevation-200);
+  border-block-end: 1px solid var(--adm-border-subtle);
+  font-family: var(--adm-font-sans);
   text-align: start;
 }
 
 .error {
-  color: var(--theme-error-500);
+  color: var(--adm-status-error);
+  font-weight: 500;
 }

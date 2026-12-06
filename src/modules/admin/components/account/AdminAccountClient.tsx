@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import React, { useState, type FormEvent } from 'react';
 import { normalizeCustomerUsername, validCustomerUsername } from '@/modules/identity/logic/accountPaths';
 import { AdminIcon } from '../AdminIcon';
-import { AdminPageHeader, SectionCard, StatusBadge } from '../ui';
+import { AdminPageHeader, FormField, SectionCard, StatusBadge } from '../ui';
 
 const ROLE_LABELS_AR: Record<string, string> = {
   super_admin: 'مدير النظام',
@@ -153,10 +153,7 @@ export function AdminAccountClient({
               </div>
             ) : null}
 
-            <div className="mwheba-adm-field">
-              <label className="mwheba-adm-field__label" htmlFor="adm-account-email">
-                البريد الإلكتروني
-              </label>
+            <FormField id="adm-account-email" label="البريد الإلكتروني">
               <input
                 id="adm-account-email"
                 className="mwheba-adm-input"
@@ -165,12 +162,13 @@ export function AdminAccountClient({
                 dir="ltr"
                 readOnly
               />
-            </div>
+            </FormField>
 
-            <div className="mwheba-adm-field">
-              <label className="mwheba-adm-field__label" htmlFor="adm-account-username">
-                اسم المستخدم (Username)
-              </label>
+            <FormField
+              id="adm-account-username"
+              label="اسم المستخدم (Username)"
+              hint="3 إلى 50 حرفًا: حروف إنجليزية، أرقام، نقطة (.)، شرطة سفلية (_)، أو شرطة (-)"
+            >
               <input
                 id="adm-account-username"
                 className="mwheba-adm-input"
@@ -181,15 +179,9 @@ export function AdminAccountClient({
                 dir="ltr"
                 placeholder="admin"
               />
-              <span className="mwheba-adm-field__hint">
-                3 إلى 50 حرفًا: حروف إنجليزية، أرقام، نقطة (.)، شرطة سفلية (_)، أو شرطة (-)
-              </span>
-            </div>
+            </FormField>
 
-            <div className="mwheba-adm-field">
-              <label className="mwheba-adm-field__label" htmlFor="adm-account-name">
-                الاسم
-              </label>
+            <FormField id="adm-account-name" label="الاسم">
               <input
                 id="adm-account-name"
                 className="mwheba-adm-input"
@@ -198,16 +190,15 @@ export function AdminAccountClient({
                 onChange={(e) => setName(e.target.value)}
                 maxLength={100}
               />
-            </div>
+            </FormField>
 
-            <div className="mwheba-adm-field">
-              <span className="mwheba-adm-field__label">الصلاحيات</span>
+            <FormField label="الصلاحيات">
               <div className="mwheba-adm-badge-row">
                 {initialUser.roles.map((role) => (
                   <StatusBadge key={role} label={ROLE_LABELS_AR[role] ?? role} tone="neutral" />
                 ))}
               </div>
-            </div>
+            </FormField>
 
             <div>
               <button
@@ -238,10 +229,7 @@ export function AdminAccountClient({
               </div>
             ) : null}
 
-            <div className="mwheba-adm-field">
-              <label className="mwheba-adm-field__label" htmlFor="adm-new-password">
-                كلمة المرور الجديدة
-              </label>
+            <FormField id="adm-new-password" label="كلمة المرور الجديدة">
               <input
                 id="adm-new-password"
                 className="mwheba-adm-input"
@@ -254,12 +242,9 @@ export function AdminAccountClient({
                 autoComplete="new-password"
                 required
               />
-            </div>
+            </FormField>
 
-            <div className="mwheba-adm-field">
-              <label className="mwheba-adm-field__label" htmlFor="adm-confirm-password">
-                تأكيد كلمة المرور
-              </label>
+            <FormField id="adm-confirm-password" label="تأكيد كلمة المرور">
               <input
                 id="adm-confirm-password"
                 className="mwheba-adm-input"
@@ -272,7 +257,7 @@ export function AdminAccountClient({
                 autoComplete="new-password"
                 required
               />
-            </div>
+            </FormField>
 
             <div>
               <button

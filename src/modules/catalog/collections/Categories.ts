@@ -4,9 +4,17 @@ import { preventReferencedTermDeletion, readTaxonomy, taxonomyActiveField, taxon
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
+  labels: {
+    singular: { ar: 'تصنيف', en: 'Category' },
+    plural: { ar: 'التصنيفات', en: 'Categories' },
+  },
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug', 'isActive', 'updatedAt'],
+    description: {
+      ar: 'تصنيفات منتجات المتجر وروابطها وفلاتر العرض',
+      en: 'Storefront product categories, slugs, and visibility status.',
+    },
   },
   access: {
     read: readTaxonomy,
@@ -21,12 +29,14 @@ export const Categories: CollectionConfig = {
     {
       name: 'title',
       type: 'text',
+      label: { ar: 'اسم التصنيف', en: 'Title' },
       required: true,
     },
     taxonomySlugField,
     {
       name: 'description',
       type: 'textarea',
+      label: { ar: 'الوصف', en: 'Description' },
     },
     taxonomyActiveField,
   ],

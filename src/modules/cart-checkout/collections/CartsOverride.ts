@@ -19,8 +19,16 @@ export const cartsCollectionOverride = ({
   // Storefront writes go through the signed session and locked cart service.
   // Keep native reads and staff administration available.
   const staffCartAccess: Access = ({ req }) => hasRole(req.user, ['super_admin']);
+  defaultCollection.labels = {
+    singular: { ar: 'سلة تسوق', en: 'Cart' },
+    plural: { ar: 'سلال التسوق', en: 'Carts' },
+  };
   defaultCollection.admin = {
     ...defaultCollection.admin,
+    description: {
+      ar: 'سلال التسوق النشطة والمرتبطة بجلسات الشراء (للمشرف العام فقط)',
+      en: 'Active and historical checkout cart sessions (Super Admin only).',
+    },
     hidden: ({ user }) => !hasRole(user, ['super_admin']),
   };
   defaultCollection.access = {

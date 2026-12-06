@@ -135,9 +135,29 @@ describe('DES-02: Bilingual Layout, Token Linkage & Admin CSS Isolation', () => 
       const frontendCssPaths = extractCssPathsFromHtml(arHtml);
       expect(frontendCssPaths.length).toBeGreaterThan(0);
 
+      const isPureNextFontCairoChunk = (cssPath: string): boolean => {
+        const relPath = cssPath.replace(/^\/_next\//, '');
+        const fullPath = path.join(rootDir, '.next', relPath);
+        if (!fs.existsSync(fullPath)) return false;
+        const css = fs.readFileSync(fullPath, 'utf8');
+        const stripped = css
+          .replace(/@font-face\{[^}]*\}/g, '')
+          .replace(
+            /\.[A-Za-z0-9_-]+\{(?:font-family:[^;}]+;?|font-style:[^;}]+;?|--font-cairo:[^;}]+;?)+\}/g,
+            '',
+          )
+          .trim();
+        return stripped === '';
+      };
+
+      const storefrontCssPaths = frontendCssPaths.filter(
+        (cssPath) => !isPureNextFontCairoChunk(cssPath),
+      );
+      expect(storefrontCssPaths.length).toBeGreaterThan(0);
+
       const adminRes = await fetch(`${baseUrl}/admin`);
       const adminHtml = await adminRes.text();
-      for (const cssPath of frontendCssPaths) {
+      for (const cssPath of storefrontCssPaths) {
         expect(adminHtml).not.toContain(cssPath);
       }
     });

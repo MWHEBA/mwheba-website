@@ -1,0 +1,81 @@
+/* ==========================================================================
+   MWHEBA 2.0 Admin Design Tokens (Standalone Admin :root System)
+   - Strictly isolated inside (payload)/layout.tsx (zero shared chunks with frontend)
+   - Flat colors only, no gradients
+   - Preserves Cairo typography and Arabic RTL rhythm
+   ========================================================================== */
+
+:root {
+  /* Storefront-compatible shared :root tokens */
+  --bg-primary: #f5f5f2;
+  --bg-secondary: #eeefed;
+  --bg-surface: #ffffff;
+  --bg-muted: #f1f5f9;
+  --bg-dark: #013b5e;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-inverted: #ffffff;
+  --brand-primary: #01578a;
+  --brand-primary-dark: #013b5e;
+  --brand-primary-light: #0273b5;
+  --brand-primary-hover: #01436b;
+  --brand-accent: #b91c1c;
+  --brand-ice: #b9dbe9;
+  --border-subtle: #f1f5f9;
+  --border-default: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --status-success: #15803d;
+  --status-success-bg: #f0fdf4;
+  --status-warning: #b45309;
+  --status-warning-bg: #fffbeb;
+  --status-error: #b91c1c;
+  --status-error-bg: #fef2f2;
+  --status-info: #01578a;
+  --status-info-bg: #eff6ff;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+  --font-primary: var(--font-cairo), 'Cairo', system-ui, -apple-system, sans-serif;
+
+  /* Admin dashboard semantic aliases */
+  --adm-bg-canvas: var(--bg-primary);
+  --adm-bg-surface: var(--bg-surface);
+  --adm-bg-muted: var(--bg-muted);
+  --adm-bg-subtle: var(--bg-secondary);
+  --adm-sidebar-bg: var(--brand-primary-dark);
+  --adm-sidebar-hover: var(--brand-primary-hover);
+  --adm-sidebar-active: var(--brand-primary);
+  --adm-sidebar-border: #0a4d75;
+  --adm-brand-primary: var(--brand-primary);
+  --adm-brand-primary-hover: var(--brand-primary-hover);
+  --adm-brand-accent: var(--brand-accent);
+  --adm-brand-ice: var(--brand-ice);
+  --adm-text-primary: var(--text-primary);
+  --adm-text-secondary: var(--text-secondary);
+  --adm-text-muted: var(--text-muted);
+  --adm-text-inverse: var(--text-inverted);
+  --adm-text-inverse-muted: #cbd5e1;
+  --adm-border-default: var(--border-default);
+  --adm-border-subtle: var(--border-subtle);
+  --adm-status-success: var(--status-success);
+  --adm-status-success-bg: var(--status-success-bg);
+  --adm-status-warning: var(--status-warning);
+  --adm-status-warning-bg: var(--status-warning-bg);
+  --adm-status-error: var(--status-error);
+  --adm-status-error-bg: var(--status-error-bg);
+  --adm-status-info: var(--status-info);
+  --adm-status-info-bg: var(--status-info-bg);
+  --adm-radius-sm: var(--radius-sm);
+  --adm-radius-md: var(--radius-md);
+  --adm-radius-lg: var(--radius-lg);
+  --adm-radius-full: var(--radius-full);
+  --adm-shadow-card: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+  --adm-font-sans: var(--font-primary);
+  --adm-space-xs: 6px;
+  --adm-space-sm: 10px;
+  --adm-space-md: 16px;
+  --adm-space-lg: 20px;
+  --adm-space-xl: 28px;
+}

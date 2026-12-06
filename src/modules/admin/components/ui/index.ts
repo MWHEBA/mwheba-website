@@ -2,6 +2,7 @@ export { ActionDrawer, type ActionDrawerProps } from './ActionDrawer';
 export { AdminPageHeader, type AdminPageHeaderProps } from './AdminPageHeader';
 export { DataTable, type DataTableColumn, type DataTableProps } from './DataTable';
 export { FilterBar, type FilterBarProps, type FilterField, type FilterSelectOption } from './FilterBar';
+export { FormField, type FormFieldProps } from './FormField';
 export { KpiCard, type KpiCardProps } from './KpiCard';
 export { PaginationBar, type PaginationBarProps } from './PaginationBar';
 export { QuickActionTile, type QuickActionTileProps } from './QuickActionTile';

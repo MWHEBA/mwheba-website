@@ -220,6 +220,8 @@ export interface UserAuthOperations {
       };
 }
 /**
+ * Manage staff and customer accounts and role permissions.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -231,7 +233,7 @@ export interface User {
    */
   companyName?: string | null;
   /**
-   * Egyptian Tax Registration Number (الرقم الضريبي)
+   * Egyptian Tax Registration Number
    */
   taxId?: string | null;
   defaultAddress?: (number | null) | Address;
@@ -260,6 +262,8 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Saved customer shipping addresses.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "addresses".
  */
@@ -322,6 +326,8 @@ export interface Address {
   createdAt: string;
 }
 /**
+ * Append-only security audit log for authentication, role changes, and rate limits.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "security-audit-logs".
  */
@@ -361,6 +367,8 @@ export interface SecurityAuditLog {
   createdAt: string;
 }
 /**
+ * Manage bilingual storefront pages and blocks.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
@@ -372,15 +380,15 @@ export interface Page {
    */
   slug: string;
   /**
-   * مصدر محتوى الصفحة ومرجعية التدقيق.
+   * Page content origin and audit reference.
    */
   sourceOrigin?: ('legacy_site_audit_verified' | 'new_draft_page') | null;
   /**
-   * مرجع التوثيق من تقرير تدقيق المحتوى.
+   * Documentation reference from the content audit report.
    */
   sourceReference?: string | null;
   /**
-   * حالة الاعتماد التحريري للمحتوى.
+   * Editorial approval status.
    */
   approvalStatus?: ('verified_from_v1' | 'pending_owner_review') | null;
   layout?:
@@ -525,6 +533,8 @@ export interface Page {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Manage public images, customer artwork, and receipts.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
@@ -546,6 +556,8 @@ export interface Media {
   focalY?: number | null;
 }
 /**
+ * Manage agency showcase case studies, client outcomes, and visual galleries.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "portfolio-projects".
  */
@@ -577,15 +589,15 @@ export interface PortfolioProject {
     | null;
   narrative?: string | null;
   /**
-   * مصدر دراسة الحالة والتحقق من واقعية الأرقام والمخرجات.
+   * Case study origin and metrics verification.
    */
   sourceOrigin?: ('case_study_draft_pending_owner_data' | 'verified_case_study') | null;
   /**
-   * مرجع التدقيق (مثال: docs/audit/03-content-and-media-audit.md: Section 3.C).
+   * Audit reference path.
    */
   sourceReference?: string | null;
   /**
-   * حالة الاعتماد قبل النشر.
+   * Pre-publishing approval state.
    */
   approvalStatus?: ('pending_case_study_data' | 'approved_for_publishing') | null;
   gallery?:
@@ -602,6 +614,8 @@ export interface PortfolioProject {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Manage bilingual editorial blog articles and SEO metadata.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "blog-posts".
  */
@@ -625,15 +639,15 @@ export interface BlogPost {
       }[]
     | null;
   /**
-   * مصدر المادة التحريرية وسند توثيقها.
+   * Editorial content origin and verification reference.
    */
   sourceOrigin?: ('editorial_review_draft' | 'legacy_migrated') | null;
   /**
-   * رقم وثيقة التدقيق أو مستند المصدر المعتمد.
+   * Audit reference document.
    */
   sourceReference?: string | null;
   /**
-   * حالة الاعتماد التحريري قبل النشر النهائي.
+   * Pre-publishing editorial approval status.
    */
   approvalStatus?: ('pending_editorial_review' | 'approved_for_publishing') | null;
   meta?: {
@@ -645,6 +659,8 @@ export interface BlogPost {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Track incoming customer inquiries, quote leads, and email notification delivery.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "inquiries".
  */
@@ -669,6 +685,8 @@ export interface Inquiry {
   createdAt: string;
 }
 /**
+ * Internal rate-limiting counter table.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rate-limit-events".
  */
@@ -679,6 +697,8 @@ export interface RateLimitEvent {
   createdAt: string;
 }
 /**
+ * Storefront product categories, slugs, and visibility status.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".
  */
@@ -698,6 +718,8 @@ export interface Category {
   createdAt: string;
 }
 /**
+ * Product tags for storefront search and catalog filtering.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "product-tags".
  */
@@ -716,6 +738,8 @@ export interface ProductTag {
   createdAt: string;
 }
 /**
+ * Private customer artwork uploads, virus scan status, and order linkage.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "artwork-assets".
  */
@@ -764,6 +788,8 @@ export interface ArtworkAsset {
   createdAt: string;
 }
 /**
+ * Active and historical checkout cart sessions (Super Admin only).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "carts".
  */
@@ -811,6 +837,8 @@ export interface Cart {
   createdAt: string;
 }
 /**
+ * Manage physical merchandise, fixed service packages, pricing, and MOQ rules.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "products".
  */
@@ -933,6 +961,8 @@ export interface VariantOption {
   deletedAt?: string | null;
 }
 /**
+ * Manage product variant options, SKUs, and pricing.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "variants".
  */
@@ -959,6 +989,8 @@ export interface Variant {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Review and reconcile bank deposit transfer receipts submitted for orders.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bank-transfers".
  */
@@ -989,6 +1021,8 @@ export interface BankTransfer {
   createdAt: string;
 }
 /**
+ * Manage customer orders, fulfillment progress, payments, and COD collection.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "orders".
  */
@@ -1203,6 +1237,8 @@ export interface Transaction {
   createdAt: string;
 }
 /**
+ * Payment gateway webhook events and idempotency deduplication log.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-events".
  */
@@ -1234,6 +1270,8 @@ export interface PaymentEvent {
   createdAt: string;
 }
 /**
+ * Gateway payment session attempts and reconciliation outcomes per order.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-attempts".
  */
@@ -1451,13 +1489,15 @@ export interface ServiceBrief {
     | null;
   submittedAt: string;
   /**
-   * Creative-director notification outbox. "pending" is an outstanding work item, NOT evidence of delivery. No transport is wired yet (real email deferred by owner decision), so nothing sets "sent".
+   * Creative-director notification outbox.
    */
   notificationStatus?: ('pending' | 'sent' | 'failed') | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Configure regional delivery coverage, shipping methods, and tariffs.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "shipping-zones".
  */
@@ -1490,6 +1530,8 @@ export interface ShippingZone {
   createdAt: string;
 }
 /**
+ * Create and manage discount codes, usage limits, and eligibility rules.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "coupons".
  */
@@ -2580,6 +2622,8 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Store identity, logo, brand palette, support channels, and B2B feature flags.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "merchant-profile".
  */
@@ -2611,6 +2655,8 @@ export interface MerchantProfile {
   createdAt?: string | null;
 }
 /**
+ * Configure storefront header navigation links and footer columns.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "navigation".
  */
@@ -2641,6 +2687,8 @@ export interface Navigation {
   createdAt?: string | null;
 }
 /**
+ * Configure sales notification recipient and lead email templates.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "inquiry-settings".
  */
@@ -2687,7 +2735,7 @@ export interface CommerceSetting {
    */
   productionPolicy: 'allow_immediate_production' | 'require_payment_clearance';
   /**
-   * Outbound emails are safely recorded as pending outbox items under deferred review. Live SMTP dispatch is currently disabled pending mail server configuration before launch.
+   * Outbound emails are safely recorded as pending outbox items under deferred review.
    */
   emailDispatchMode: 'deferred_review' | 'live_smtp';
   smtpHost?: string | null;
@@ -2695,7 +2743,7 @@ export interface CommerceSetting {
   smtpUser?: string | null;
   fromEmail?: string | null;
   /**
-   * Determines whether official MWHEBA bank wire coordinates are published to customers at checkout. Pre-launch mode coordinates bank details upon invoice review to prevent exposing test data.
+   * Determines whether official MWHEBA bank wire coordinates are published to customers at checkout.
    */
   bankDetailsStatus: 'pending_configuration' | 'active';
   bankName?: string | null;

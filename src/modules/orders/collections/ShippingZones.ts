@@ -7,13 +7,17 @@ const VALID_REGION_CODES = new Set<string>(fulfillmentRegions.map((r) => r.code)
 export const ShippingZones: CollectionConfig = {
   slug: 'shipping-zones',
   labels: {
-    singular: 'Shipping Zone',
-    plural: 'Shipping Zones',
+    singular: { ar: 'منطقة شحن', en: 'Shipping Zone' },
+    plural: { ar: 'مناطق الشحن', en: 'Shipping Zones' },
   },
   admin: {
     group: 'Orders',
     useAsTitle: 'code',
     defaultColumns: ['code', 'nameAr', 'isActive', 'priority', 'updatedAt'],
+    description: {
+      ar: 'إعداد مناطق التوصيل والمحافظات وتعريفات الشحن',
+      en: 'Configure regional delivery coverage, shipping methods, and tariffs.',
+    },
   },
   access: {
     read: ({ req }) => hasRole(req.user, ['super_admin', 'operations', 'finance']),
@@ -35,6 +39,7 @@ export const ShippingZones: CollectionConfig = {
     {
       name: 'code',
       type: 'text',
+      label: { ar: 'كود المنطقة', en: 'Zone Code' },
       required: true,
       unique: true,
       index: true,
@@ -48,28 +53,38 @@ export const ShippingZones: CollectionConfig = {
     {
       name: 'nameAr',
       type: 'text',
+      label: { ar: 'الاسم بالعربية', en: 'Arabic Name' },
       required: true,
     },
     {
       name: 'nameEn',
       type: 'text',
+      label: { ar: 'الاسم بالإنجليزية', en: 'English Name' },
       required: true,
     },
     {
       name: 'isActive',
       type: 'checkbox',
+      label: { ar: 'نشط', en: 'Active' },
       defaultValue: true,
       required: true,
+      admin: {
+        components: {
+          Cell: '@/modules/admin/components/cells/BooleanBadgeCell#BooleanBadgeCell',
+        },
+      },
     },
     {
       name: 'priority',
       type: 'number',
+      label: { ar: 'الأولوية', en: 'Priority' },
       defaultValue: 100,
       required: true,
     },
     {
       name: 'regionCodes',
       type: 'json',
+      label: { ar: 'أكواد المحافظات', en: 'Region Codes' },
       required: true,
       validate: (value: unknown) => {
         if (!Array.isArray(value) || value.length === 0) {
@@ -86,6 +101,7 @@ export const ShippingZones: CollectionConfig = {
     {
       name: 'methods',
       type: 'json',
+      label: { ar: 'طرق وأسعار التوصيل', en: 'Delivery Methods' },
       required: true,
       validate: (value: unknown) => {
         if (!Array.isArray(value) || value.length === 0) {

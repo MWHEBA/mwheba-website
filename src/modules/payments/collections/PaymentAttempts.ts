@@ -3,10 +3,18 @@ import { hasRole } from '../../identity/access/roles';
 
 export const PaymentAttempts: CollectionConfig = {
   slug: 'payment-attempts',
+  labels: {
+    singular: { ar: 'محاولة دفع', en: 'Payment Attempt' },
+    plural: { ar: 'محاولات الدفع', en: 'Payment Attempts' },
+  },
   admin: {
     useAsTitle: 'providerTransactionId',
     defaultColumns: ['order', 'attemptNumber', 'amountCents', 'status', 'isActiveAttempt', 'createdAt'],
     group: 'Finance',
+    description: {
+      ar: 'سجل محاولات الدفع الإلكتروني عبر البوابة لكل طلب',
+      en: 'Gateway payment session attempts and reconciliation outcomes per order.',
+    },
     hidden: ({ user }) => !hasRole(user, ['super_admin']),
   },
   access: {
@@ -23,19 +31,27 @@ export const PaymentAttempts: CollectionConfig = {
     {
       name: 'order',
       type: 'relationship',
+      label: { ar: 'الطلب', en: 'Order' },
       relationTo: 'orders',
       required: true,
     },
     {
       name: 'attemptNumber',
       type: 'number',
+      label: { ar: 'رقم المحاولة', en: 'Attempt #' },
       defaultValue: 1,
       required: true,
     },
     {
       name: 'amountCents',
       type: 'number',
+      label: { ar: 'المبلغ', en: 'Amount' },
       required: true,
+      admin: {
+        components: {
+          Cell: '@/modules/admin/components/cells/EgpCurrencyCell#EgpCurrencyCell',
+        },
+      },
     },
     {
       name: 'currency',
@@ -73,24 +89,37 @@ export const PaymentAttempts: CollectionConfig = {
     {
       name: 'status',
       type: 'select',
+      label: { ar: 'الحالة', en: 'Status' },
       defaultValue: 'pending',
       options: [
-        { label: 'Initiated', value: 'initiated' },
-        { label: 'Pending', value: 'pending' },
-        { label: 'Succeeded', value: 'succeeded' },
-        { label: 'Succeeded (Duplicate / Overpayment)', value: 'succeeded_duplicate' },
-        { label: 'Failed', value: 'failed' },
-        { label: 'Amount Mismatch (Fraud Frozen)', value: 'amount_mismatch' },
-        { label: 'Currency Mismatch', value: 'currency_mismatch' },
+        { label: { ar: 'تم البدء', en: 'Initiated' }, value: 'initiated' },
+        { label: { ar: 'قيد الانتظار', en: 'Pending' }, value: 'pending' },
+        { label: { ar: 'ناجح', en: 'Succeeded' }, value: 'succeeded' },
+        { label: { ar: 'ناجح (مكرر)', en: 'Succeeded (Duplicate / Overpayment)' }, value: 'succeeded_duplicate' },
+        { label: { ar: 'فشل', en: 'Failed' }, value: 'failed' },
+        { label: { ar: 'عدم تطابق المبلغ', en: 'Amount Mismatch (Fraud Frozen)' }, value: 'amount_mismatch' },
+        { label: { ar: 'عدم تطابق العملة', en: 'Currency Mismatch' }, value: 'currency_mismatch' },
       ],
       required: true,
+      admin: {
+        components: {
+          Cell: '@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell',
+        },
+      },
     },
     {
       name: 'isActiveAttempt',
       type: 'checkbox',
+      label: { ar: 'المحاولة النشطة', en: 'Active Attempt' },
       defaultValue: true,
       admin: {
-        description: 'Whether this attempt is the currently active payment session for the order.',
+        description: {
+          ar: 'هل هذه المحاولة هي الجلسة النشطة حالياً للطلب.',
+          en: 'Whether this attempt is the currently active payment session for the order.',
+        },
+        components: {
+          Cell: '@/modules/admin/components/cells/BooleanBadgeCell#BooleanBadgeCell',
+        },
       },
     },
     {

@@ -3,9 +3,17 @@ import { hasRole } from '../../identity/access/roles';
 
 export const ArtworkAssets: CollectionConfig = {
   slug: 'artwork-assets',
+  labels: {
+    singular: { ar: 'ملف تصميم', en: 'Artwork Asset' },
+    plural: { ar: 'ملفات تصاميم العملاء', en: 'Artwork Assets' },
+  },
   admin: {
     useAsTitle: 'originalFilename',
-    defaultColumns: ['originalFilename', 'file', 'uploader', 'createdAt'],
+    defaultColumns: ['originalFilename', 'status', 'scanStatus', 'file', 'uploader', 'createdAt'],
+    description: {
+      ar: 'إدارة ملفات التصميم المرفوعة من العملاء وفحصها وربطها بالطلبات',
+      en: 'Private customer artwork uploads, virus scan status, and order linkage.',
+    },
   },
   access: {
     read: ({ req }) => {
@@ -51,11 +59,13 @@ export const ArtworkAssets: CollectionConfig = {
     {
       name: 'originalFilename',
       type: 'text',
+      label: { ar: 'اسم الملف الأصلي', en: 'Original Filename' },
       required: true,
     },
     {
       name: 'file',
       type: 'relationship',
+      label: { ar: 'ملف الوسائط', en: 'Media File' },
       relationTo: 'media',
       required: false,
     },
@@ -78,12 +88,18 @@ export const ArtworkAssets: CollectionConfig = {
     {
       name: 'verificationStatus',
       type: 'select',
+      label: { ar: 'حالة التحقق', en: 'Verification Status' },
       defaultValue: 'pending',
       options: [
-        { label: 'Pending', value: 'pending' },
-        { label: 'Valid', value: 'valid' },
-        { label: 'Corrupt / Invalid', value: 'invalid' },
+        { label: { ar: 'قيد التحقق', en: 'Pending' }, value: 'pending' },
+        { label: { ar: 'صالح', en: 'Valid' }, value: 'valid' },
+        { label: { ar: 'تالف / غير صالح', en: 'Corrupt / Invalid' }, value: 'invalid' },
       ],
+      admin: {
+        components: {
+          Cell: '@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell',
+        },
+      },
       access: {
         create: ({ req }) => Boolean(req.context?.isTrustedUpload || req.context?.isTrustedOrderWorkflow || hasRole(req.user, ['super_admin'])),
         update: ({ req }) => Boolean(req.context?.isTrustedUpload || req.context?.isTrustedOrderWorkflow || hasRole(req.user, ['super_admin', 'operations'])),
@@ -100,27 +116,36 @@ export const ArtworkAssets: CollectionConfig = {
     {
       name: 'uploader',
       type: 'relationship',
+      label: { ar: 'صاحب الرفع', en: 'Uploader' },
       relationTo: 'users',
     },
     {
       name: 'notes',
       type: 'textarea',
+      label: { ar: 'ملاحظات', en: 'Notes' },
     },
     {
       name: 'status',
       type: 'select',
+      label: { ar: 'حالة الملف', en: 'Status' },
       defaultValue: 'pending_order',
       options: [
-        { label: 'Pending Order', value: 'pending_order' },
-        { label: 'Committed Order', value: 'committed_order' },
-        { label: 'Archived', value: 'archived' },
+        { label: { ar: 'بانتظار الطلب', en: 'Pending Order' }, value: 'pending_order' },
+        { label: { ar: 'مرتبط بطلب', en: 'Committed Order' }, value: 'committed_order' },
+        { label: { ar: 'مؤرشف', en: 'Archived' }, value: 'archived' },
       ],
       access: {
         create: ({ req }) => Boolean(req.context?.isTrustedUpload || req.context?.isTrustedOrderWorkflow || hasRole(req.user, ['super_admin'])),
         update: ({ req }) => Boolean(req.context?.isTrustedUpload || req.context?.isTrustedOrderWorkflow || hasRole(req.user, ['super_admin', 'operations'])),
       },
       admin: {
-        description: 'Lifecycle status of the artwork asset (pending_order until checkout freezes it).',
+        description: {
+          ar: 'حالة دورة حياة ملف التصميم (بانتظار الطلب حتى إتمام الشراء).',
+          en: 'Lifecycle status of the artwork asset (pending_order until checkout freezes it).',
+        },
+        components: {
+          Cell: '@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell',
+        },
       },
     },
     {
@@ -173,18 +198,25 @@ export const ArtworkAssets: CollectionConfig = {
     {
       name: 'scanStatus',
       type: 'select',
+      label: { ar: 'حالة الفحص الأمني', en: 'Scan Status' },
       defaultValue: 'unscanned',
       options: [
-        { label: 'Unscanned', value: 'unscanned' },
-        { label: 'Clean', value: 'clean' },
-        { label: 'Flagged', value: 'flagged' },
+        { label: { ar: 'لم يُفحص', en: 'Unscanned' }, value: 'unscanned' },
+        { label: { ar: 'سليم', en: 'Clean' }, value: 'clean' },
+        { label: { ar: 'مشبوه / محظور', en: 'Flagged' }, value: 'flagged' },
       ],
       access: {
         create: ({ req }) => Boolean(req.context?.isTrustedUpload || req.context?.isTrustedOrderWorkflow || hasRole(req.user, ['super_admin'])),
         update: ({ req }) => Boolean(req.context?.isTrustedUpload || req.context?.isTrustedOrderWorkflow || hasRole(req.user, ['super_admin', 'operations'])),
       },
       admin: {
-        description: 'Antivirus and malware content inspection scan status.',
+        description: {
+          ar: 'حالة فحص الفيروسات والمحتوى الضار.',
+          en: 'Antivirus and malware content inspection scan status.',
+        },
+        components: {
+          Cell: '@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell',
+        },
       },
     },
   ],

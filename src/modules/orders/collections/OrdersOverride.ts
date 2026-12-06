@@ -87,10 +87,18 @@ export const ordersCollectionOverride = ({
 
   return {
     ...defaultCollection,
+    labels: {
+      singular: { ar: 'طلب', en: 'Order' },
+      plural: { ar: 'الطلبات', en: 'Orders' },
+    },
     admin: {
       ...defaultCollection.admin,
       useAsTitle: 'orderNumber',
       defaultColumns: ['orderNumber', 'orderStatus', 'fulfillmentStatus', 'paymentStatus', 'remittanceStatus', 'createdAt'],
+      description: {
+        ar: 'إدارة طلبات العملاء وحالات التنفيذ والدفع والتحصيل',
+        en: 'Manage customer orders, fulfillment progress, payments, and COD collection.',
+      },
       components: {
         ...defaultCollection.admin?.components,
         beforeListTable: [
@@ -134,6 +142,7 @@ export const ordersCollectionOverride = ({
       {
         name: 'orderNumber',
         type: 'text',
+        label: { ar: 'رقم الطلب', en: 'Order Number' },
         unique: true,
         index: true,
         admin: {
@@ -161,73 +170,93 @@ export const ordersCollectionOverride = ({
       {
         name: 'deliveryMethod',
         type: 'select',
+        label: { ar: 'طريقة الاستلام', en: 'Delivery Method' },
         defaultValue: 'shipping',
         options: [
-          { label: 'Standard Shipping', value: 'shipping' },
-          { label: 'Agency Office Pickup', value: 'pickup' },
+          { label: { ar: 'شحن قياسي', en: 'Standard Shipping' }, value: 'shipping' },
+          { label: { ar: 'استلام من مقر الوكالة', en: 'Agency Office Pickup' }, value: 'pickup' },
         ],
       },
       {
         name: 'fulfillmentNotes',
         type: 'textarea',
-        admin: { description: 'Fulfillment instructions or office pickup notes' },
+        label: { ar: 'ملاحظات التنفيذ والتسليم', en: 'Fulfillment Notes' },
+        admin: {
+          description: {
+            ar: 'تعليمات التجهيز أو ملاحظات الاستلام من المقر.',
+            en: 'Fulfillment instructions or office pickup notes',
+          },
+        },
       },
       {
         name: 'companyName',
         type: 'text',
+        label: { ar: 'اسم الشركة', en: 'Company Name' },
       },
       {
         name: 'contactPerson',
         type: 'text',
+        label: { ar: 'الشخص المسؤول', en: 'Contact Person' },
       },
       {
         name: 'phone',
         type: 'text',
+        label: { ar: 'رقم الهاتف', en: 'Phone' },
       },
       {
         name: 'taxId',
         type: 'text',
+        label: { ar: 'الرقم الضريبي', en: 'Tax ID' },
       },
       {
         name: 'orderStatus',
         type: 'select',
+        label: { ar: 'حالة الطلب', en: 'Order Status' },
         defaultValue: 'confirmed',
         options: [
-          { label: 'Draft', value: 'draft' },
-          { label: 'Pending', value: 'pending' },
-          { label: 'Confirmed', value: 'confirmed' },
-          { label: 'Processing', value: 'processing' },
-          { label: 'Completed', value: 'completed' },
-          { label: 'Cancelled', value: 'cancelled' },
+          { label: { ar: 'مسودة', en: 'Draft' }, value: 'draft' },
+          { label: { ar: 'معلّق', en: 'Pending' }, value: 'pending' },
+          { label: { ar: 'مؤكد', en: 'Confirmed' }, value: 'confirmed' },
+          { label: { ar: 'قيد التجهيز', en: 'Processing' }, value: 'processing' },
+          { label: { ar: 'مكتمل', en: 'Completed' }, value: 'completed' },
+          { label: { ar: 'ملغي', en: 'Cancelled' }, value: 'cancelled' },
         ],
         admin: {
           position: 'sidebar',
+          components: {
+            Cell: '@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell',
+          },
         },
       },
       {
         name: 'paymentStatus',
         type: 'select',
+        label: { ar: 'حالة الدفع', en: 'Payment Status' },
         defaultValue: 'pending',
         options: [
-          { label: 'Pending Payment', value: 'pending' },
-          { label: 'Unpaid (COD)', value: 'unpaid' },
-          { label: 'Pending Verification', value: 'pending_verification' },
-          { label: 'Paid in Full', value: 'paid' },
-          { label: 'Failed', value: 'failed' },
-          { label: 'Cancelled', value: 'cancelled' },
-          { label: 'Refunded', value: 'refunded' },
+          { label: { ar: 'بانتظار الدفع', en: 'Pending Payment' }, value: 'pending' },
+          { label: { ar: 'غير مدفوع (COD)', en: 'Unpaid (COD)' }, value: 'unpaid' },
+          { label: { ar: 'بانتظار المراجعة المالية', en: 'Pending Verification' }, value: 'pending_verification' },
+          { label: { ar: 'مدفوع', en: 'Paid in Full' }, value: 'paid' },
+          { label: { ar: 'فشل الدفع', en: 'Failed' }, value: 'failed' },
+          { label: { ar: 'ملغي', en: 'Cancelled' }, value: 'cancelled' },
+          { label: { ar: 'مسترد', en: 'Refunded' }, value: 'refunded' },
         ],
         admin: {
           position: 'sidebar',
+          components: {
+            Cell: '@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell',
+          },
         },
       },
       {
         name: 'paymentMethod',
         type: 'select',
+        label: { ar: 'طريقة الدفع', en: 'Payment Method' },
         options: [
-          { label: 'Cash on Delivery (COD)', value: 'cod' },
-          { label: 'Manual Bank Transfer', value: 'bank_transfer' },
-          { label: 'Paymob Online Gateway', value: 'paymob' },
+          { label: { ar: 'الدفع عند الاستلام (COD)', en: 'Cash on Delivery (COD)' }, value: 'cod' },
+          { label: { ar: 'تحويل بنكي', en: 'Manual Bank Transfer' }, value: 'bank_transfer' },
+          { label: { ar: 'دفع إلكتروني (Paymob)', en: 'Paymob Online Gateway' }, value: 'paymob' },
         ],
         admin: {
           position: 'sidebar',
@@ -236,45 +265,57 @@ export const ordersCollectionOverride = ({
       {
         name: 'fulfillmentStatus',
         type: 'select',
+        label: { ar: 'حالة التنفيذ', en: 'Fulfillment Status' },
         defaultValue: 'unfulfilled',
         options: [
-          { label: 'Unfulfilled', value: 'unfulfilled' },
-          { label: 'In Production', value: 'in_production' },
-          { label: 'Ready for Pickup', value: 'ready_for_pickup' },
-          { label: 'Shipped', value: 'shipped' },
-          { label: 'Delivered', value: 'delivered' },
-          { label: 'Returned to Origin / Refused', value: 'returned_to_origin' },
-          { label: 'Cancelled', value: 'cancelled' },
+          { label: { ar: 'غير منفّذ', en: 'Unfulfilled' }, value: 'unfulfilled' },
+          { label: { ar: 'قيد الإنتاج', en: 'In Production' }, value: 'in_production' },
+          { label: { ar: 'جاهز للاستلام', en: 'Ready for Pickup' }, value: 'ready_for_pickup' },
+          { label: { ar: 'تم الشحن', en: 'Shipped' }, value: 'shipped' },
+          { label: { ar: 'تم التسليم', en: 'Delivered' }, value: 'delivered' },
+          { label: { ar: 'مرتجع للمصدر', en: 'Returned to Origin / Refused' }, value: 'returned_to_origin' },
+          { label: { ar: 'ملغي', en: 'Cancelled' }, value: 'cancelled' },
         ],
         admin: {
           position: 'sidebar',
+          components: {
+            Cell: '@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell',
+          },
         },
       },
       {
         name: 'remittanceStatus',
         type: 'select',
+        label: { ar: 'حالة التوريد (COD)', en: 'Remittance Status' },
         defaultValue: 'not_applicable',
         options: [
-          { label: 'Not Applicable', value: 'not_applicable' },
-          { label: 'Pending Cash Collection', value: 'pending_collection' },
-          { label: 'Collected by Courier', value: 'collected_by_courier' },
-          { label: 'Cash in Company Custody', value: 'remitted_to_company' },
+          { label: { ar: 'غير منطبق', en: 'Not Applicable' }, value: 'not_applicable' },
+          { label: { ar: 'بانتظار التحصيل', en: 'Pending Cash Collection' }, value: 'pending_collection' },
+          { label: { ar: 'محصّل لدى المندوب', en: 'Collected by Courier' }, value: 'collected_by_courier' },
+          { label: { ar: 'مورّد للشركة', en: 'Cash in Company Custody' }, value: 'remitted_to_company' },
         ],
         admin: {
           position: 'sidebar',
+          components: {
+            Cell: '@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell',
+          },
         },
       },
       {
         name: 'proofStatus',
         type: 'select',
+        label: { ar: 'حالة اعتماد التصميم', en: 'Proof Status' },
         defaultValue: 'not_required',
         options: [
-          { label: 'Not Required', value: 'not_required' },
-          { label: 'Proof Pending Client Approval', value: 'proof_pending' },
-          { label: 'Proof Approved', value: 'proof_approved' },
+          { label: { ar: 'غير مطلوب', en: 'Not Required' }, value: 'not_required' },
+          { label: { ar: 'بانتظار اعتماد التصميم', en: 'Proof Pending Client Approval' }, value: 'proof_pending' },
+          { label: { ar: 'تم اعتماد التصميم', en: 'Proof Approved' }, value: 'proof_approved' },
         ],
         admin: {
           position: 'sidebar',
+          components: {
+            Cell: '@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell',
+          },
         },
       },
       {

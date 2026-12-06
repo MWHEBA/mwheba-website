@@ -8,6 +8,10 @@ export const variantsCollectionOverride = ({
   defaultCollection: CollectionConfig;
 }): CollectionConfig => ({
   ...defaultCollection,
+  labels: {
+    singular: { ar: 'متغير منتج', en: 'Variant' },
+    plural: { ar: 'متغيرات المنتجات', en: 'Variants' },
+  },
   access: {
     ...defaultCollection.access,
     create: isCatalogManager,
@@ -16,6 +20,10 @@ export const variantsCollectionOverride = ({
   admin: {
     ...defaultCollection.admin,
     defaultColumns: ['title', 'sku', 'product', 'options', 'priceInEGP', '_status'],
+    description: {
+      ar: 'إدارة خيارات وأسعار ورموز SKU للمنتجات',
+      en: 'Manage product variant options, SKUs, and pricing.',
+    },
   },
   fields: [catalogSkuField, ...defaultCollection.fields.map(useMajorEgpField)],
   hooks: {

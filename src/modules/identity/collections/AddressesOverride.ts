@@ -7,6 +7,17 @@ export const addressesCollectionOverride = ({
   defaultCollection: CollectionConfig;
 }): CollectionConfig => ({
   ...defaultCollection,
+  labels: {
+    singular: { ar: 'عنوان', en: 'Address' },
+    plural: { ar: 'عناوين العملاء', en: 'Addresses' },
+  },
+  admin: {
+    ...defaultCollection.admin,
+    description: {
+      ar: 'عناوين الشحن المسجلة لحسابات العملاء',
+      en: 'Saved customer shipping addresses.',
+    },
+  },
   fields: defaultCollection.fields.map((field) =>
     field.type === 'select' && field.name === 'country'
       ? { ...field, options: [...field.options, { label: 'Egypt', value: 'EG' }] }

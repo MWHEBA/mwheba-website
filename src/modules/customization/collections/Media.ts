@@ -17,6 +17,17 @@ export const privateUploadDir = path.resolve(/* turbopackIgnore: true */ configu
 
 export const Media: CollectionConfig = {
   slug: 'media',
+  labels: {
+    singular: { ar: 'ملف وسائط', en: 'Media File' },
+    plural: { ar: 'مكتبة الوسائط', en: 'Media Library' },
+  },
+  admin: {
+    defaultColumns: ['filename', 'alt', 'mediaType', 'updatedAt'],
+    description: {
+      ar: 'إدارة الصور والملفات العامة ومرفقات العملاء',
+      en: 'Manage public images, customer artwork, and receipts.',
+    },
+  },
   upload: {
     staticDir: privateUploadDir,
     mimeTypes: ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp', 'application/pdf'],
@@ -54,22 +65,30 @@ export const Media: CollectionConfig = {
     {
       name: 'alt',
       type: 'text',
+      label: { ar: 'النص البديل (Alt)', en: 'Alt Text' },
     },
     {
       name: 'mediaType',
       type: 'select',
+      label: { ar: 'تصنيف الملف', en: 'Media Type' },
       options: [
-        { label: 'Public Asset', value: 'public' },
-        { label: 'Customer Artwork', value: 'artwork' },
-        { label: 'Bank Receipt', value: 'receipt' },
+        { label: { ar: 'ملف عام', en: 'Public Asset' }, value: 'public' },
+        { label: { ar: 'تصميم عميل', en: 'Customer Artwork' }, value: 'artwork' },
+        { label: { ar: 'إيصال بنكي', en: 'Bank Receipt' }, value: 'receipt' },
       ],
       defaultValue: 'artwork',
       required: true,
+      admin: {
+        components: {
+          Cell: '@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell',
+        },
+      },
     },
     {
       name: 'uploader',
       type: 'relationship',
       relationTo: 'users',
+      label: { ar: 'تم الرفع بواسطة', en: 'Uploaded By' },
       admin: {
         readOnly: true,
       },

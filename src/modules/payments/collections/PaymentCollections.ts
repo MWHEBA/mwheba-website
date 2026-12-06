@@ -3,11 +3,18 @@ import { hasRole } from '../../identity/access/roles';
 
 export const PaymentCollections: CollectionConfig = {
   slug: 'payment-collections',
+  labels: {
+    singular: { ar: 'تحصيل دفع', en: 'Payment Collection' },
+    plural: { ar: 'تحصيلات المدفوعات', en: 'Payment Collections' },
+  },
   admin: {
     useAsTitle: 'receiptReference',
     defaultColumns: ['receiptReference', 'order', 'amount', 'collectorType', 'collectorName', 'remittanceStatus', 'collectedAt'],
     group: 'Finance',
-    description: 'Individual cash collection records from couriers or agency office counter.',
+    description: {
+      ar: 'سجلات التحصيل النقدي الفردية عبر المناديب أو مقر الوكالة.',
+      en: 'Individual cash collection records from couriers or agency office counter.',
+    },
   },
   access: {
     read: ({ req }) => hasRole(req.user, ['super_admin', 'finance', 'operations']),
@@ -88,64 +95,80 @@ export const PaymentCollections: CollectionConfig = {
     {
       name: 'receiptReference',
       type: 'text',
+      label: { ar: 'مرجع الإيصال', en: 'Receipt Reference' },
       required: true,
       unique: true,
       admin: {
-        description: 'Unique collection receipt / courier tracking reference (e.g. REC-987654 or BST-AWB-12345)',
+        description: {
+          ar: 'مرجع إيصال التحصيل أو رقم التتبع.',
+          en: 'Unique collection receipt / courier tracking reference (e.g. REC-987654 or BST-AWB-12345)',
+        },
       },
     },
     {
       name: 'order',
       type: 'relationship',
+      label: { ar: 'الطلب', en: 'Order' },
       relationTo: 'orders' as any,
       required: true,
       admin: {
-        description: 'Related customer order',
+        description: { ar: 'الطلب المرتبط بالتحصيل', en: 'Related customer order' },
       },
     },
     {
       name: 'amount',
       type: 'number',
+      label: { ar: 'المبلغ المحصّل (ج.م)', en: 'Collected Amount (EGP)' },
       required: true,
       admin: {
-        description: 'Collected cash amount in EGP (must match order total)',
+        description: { ar: 'المبلغ النقدي المحصّل بالجنيه المصري.', en: 'Collected cash amount in EGP (must match order total)' },
+        components: {
+          Cell: '@/modules/admin/components/cells/EgpCurrencyCell#EgpCurrencyCell',
+        },
       },
     },
     {
       name: 'collectorType',
       type: 'select',
+      label: { ar: 'جهة التحصيل', en: 'Collector Type' },
       required: true,
       options: [
-        { label: 'Courier Delivery Partner', value: 'courier' },
-        { label: 'Office Staff (Pickup)', value: 'office_staff' },
+        { label: { ar: 'شريك توصيل / مندوب', en: 'Courier Delivery Partner' }, value: 'courier' },
+        { label: { ar: 'موظف المقر', en: 'Office Staff (Pickup)' }, value: 'office_staff' },
       ],
     },
     {
       name: 'collectorName',
       type: 'text',
+      label: { ar: 'اسم المحصّل', en: 'Collector Name' },
       required: true,
       admin: {
-        description: 'Name of the courier driver, delivery company, or office cashier',
+        description: { ar: 'اسم المندوب أو شركة الشحن أو أمين الخزينة.', en: 'Name of the courier driver, delivery company, or office cashier' },
       },
     },
     {
       name: 'collectedAt',
       type: 'date',
+      label: { ar: 'تاريخ التحصيل', en: 'Collected At' },
       required: true,
       admin: {
-        description: 'Date and time the physical cash was handed over',
+        description: { ar: 'تاريخ ووقت استلام المبلغ النقدي.', en: 'Date and time the physical cash was handed over' },
       },
     },
     {
       name: 'remittanceStatus',
       type: 'select',
+      label: { ar: 'حالة التوريد', en: 'Remittance Status' },
       defaultValue: 'pending_remittance',
       options: [
-        { label: 'Pending Remittance to Bank', value: 'pending_remittance' },
-        { label: 'Cash in Company Custody', value: 'remitted_to_company' },
+        { label: { ar: 'بانتظار التوريد للبنك', en: 'Pending Remittance to Bank' }, value: 'pending_remittance' },
+        { label: { ar: 'مورّد للشركة', en: 'Cash in Company Custody' }, value: 'remitted_to_company' },
       ],
       admin: {
         position: 'sidebar',
+        components: {
+          Cell: '@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell',
+        },
       },
     },
     {

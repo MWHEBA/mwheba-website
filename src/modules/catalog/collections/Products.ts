@@ -14,6 +14,10 @@ export const productsCollectionOverride = ({
 }): CollectionConfig => {
   return {
     ...defaultCollection,
+    labels: {
+      singular: { ar: 'منتج', en: 'Product' },
+      plural: { ar: 'المنتجات', en: 'Products' },
+    },
     access: {
       ...defaultCollection.access,
       create: isCatalogManager,
@@ -22,6 +26,10 @@ export const productsCollectionOverride = ({
     admin: {
       ...defaultCollection.admin,
       useAsTitle: 'title',
+      description: {
+        ar: 'إدارة منتجات الهدايا المؤسسية وباقات الخدمات والأسعار والحد الأدنى للطلب',
+        en: 'Manage physical merchandise, fixed service packages, pricing, and MOQ rules.',
+      },
       defaultColumns: [
         'title',
         'slug',
@@ -81,11 +89,13 @@ export const productsCollectionOverride = ({
         {
           name: 'title',
           type: 'text',
+          label: { ar: 'اسم المنتج', en: 'Title' },
           required: true,
         },
         {
           name: 'slug',
           type: 'text',
+          label: { ar: 'المعرّف النصي (Slug)', en: 'Slug' },
           required: true,
           unique: true,
           index: true,
@@ -94,38 +104,61 @@ export const productsCollectionOverride = ({
         {
           name: 'storefrontTitle',
           type: 'text',
+          label: { ar: 'اسم العرض بالمتجر', en: 'Storefront Title' },
           localized: true,
-          admin: { description: 'Storefront name for the selected locale. Falls back to the product title.' },
+          admin: {
+            description: {
+              ar: 'الاسم الظاهر في المتجر للغة المحددة؛ يعتمد على اسم المنتج تلقائياً إذا تُرك فارغاً.',
+              en: 'Storefront name for the selected locale. Falls back to the product title.',
+            },
+          },
         },
         {
           name: 'storefrontDescription',
           type: 'textarea',
+          label: { ar: 'وصف العرض بالمتجر', en: 'Storefront Description' },
           localized: true,
-          admin: { description: 'Storefront description for the selected locale. Falls back to the product description.' },
+          admin: {
+            description: {
+              ar: 'الوصف الظاهر في المتجر للغة المحددة.',
+              en: 'Storefront description for the selected locale. Falls back to the product description.',
+            },
+          },
         },
         {
           name: 'gallery',
           type: 'relationship',
+          label: { ar: 'معرض الصور', en: 'Gallery' },
           relationTo: 'media',
           hasMany: true,
           filterOptions: () => ({ mediaType: { equals: 'public' } }),
-          admin: { description: 'Public catalog images shown on the storefront.' },
+          admin: {
+            description: {
+              ar: 'صور الكتالوج العامة المعروضة في المتجر.',
+              en: 'Public catalog images shown on the storefront.',
+            },
+          },
         },
         {
           name: 'basePrice',
           type: 'number',
+          label: { ar: 'السعر الأساسي (ج.م)', en: 'Base Price (EGP)' },
           defaultValue: 0,
           admin: {
-            description: 'Base price in EGP for products without complex variant pricing.',
+            description: {
+              ar: 'السعر الأساسي بالجنيه المصري للمنتجات بدون تسعير متغيرات معقّد.',
+              en: 'Base price in EGP for products without complex variant pricing.',
+            },
           },
         },
         {
           name: 'productType',
           type: 'select',
+          label: { ar: 'نوع المنتج', en: 'Product Type' },
           defaultValue: 'physical',
           options: [
-            { label: 'Physical Merchandise', value: 'physical' },
-            { label: 'Fixed Digital Service Package', value: 'fixed_service' },
+            { label: { ar: 'منتج مادي', en: 'Physical Merchandise' }, value: 'physical' },
+            { label: { ar: 'باقة خدمة رقمية ثابتة', en: 'Fixed Digital Service Package' }, value: 'fixed_service' },
           ],
           required: true,
           index: true,
@@ -133,28 +166,35 @@ export const productsCollectionOverride = ({
         {
           name: 'itemType',
           type: 'select',
+          label: { ar: 'تصنيف البند (محرك السلة)', en: 'Item Type' },
           defaultValue: 'physical',
           options: [
-            { label: 'Physical Merchandise', value: 'physical' },
-            { label: 'Digital Service Package', value: 'service' },
+            { label: { ar: 'منتج مادي', en: 'Physical Merchandise' }, value: 'physical' },
+            { label: { ar: 'باقة خدمة رقمية', en: 'Digital Service Package' }, value: 'service' },
           ],
           admin: {
-            description: 'Compatibility alias for cart & MOQ calculation engine.',
+            description: {
+              ar: 'حقل توافق لمحرك السلة وحساب الحد الأدنى للطلب.',
+              en: 'Compatibility alias for cart & MOQ calculation engine.',
+            },
           },
         },
         {
           name: 'description',
           type: 'textarea',
+          label: { ar: 'الوصف', en: 'Description' },
         },
         {
           name: 'category',
           type: 'relationship',
+          label: { ar: 'التصنيف', en: 'Category' },
           relationTo: 'categories',
           index: true,
         },
         {
           name: 'tags',
           type: 'relationship',
+          label: { ar: 'الوسوم', en: 'Tags' },
           relationTo: 'product-tags',
           hasMany: true,
           filterOptions: () => true,
@@ -162,6 +202,7 @@ export const productsCollectionOverride = ({
         {
           name: 'minOrderQuantity',
           type: 'number',
+          label: { ar: 'الحد الأدنى للطلب (MOQ)', en: 'Minimum Order Quantity' },
           defaultValue: 10,
           validate: (val: any, { siblingData, data }: any) => {
             const currentData = siblingData || data;
@@ -198,17 +239,28 @@ export const productsCollectionOverride = ({
         {
           name: 'allowArtworkUpload',
           type: 'checkbox',
+          label: { ar: 'السماح برفع التصميم', en: 'Allow Artwork Upload' },
           defaultValue: true,
           admin: {
-            description: 'Whether customers can upload corporate vector artwork for this product (D-010).',
+            description: {
+              ar: 'يسمح للعميل برفع ملف التصميم أو الشعار مع هذا المنتج.',
+              en: 'Whether customers can upload corporate vector artwork for this product (D-010).',
+            },
           },
         },
         {
           name: 'customizationFee',
           type: 'number',
+          label: { ar: 'رسوم التخصيص والطباعة (ج.م)', en: 'Customization Fee (EGP)' },
           defaultValue: 0,
           admin: {
-            description: 'Separate printing / branding charge itemized independently (D-017).',
+            description: {
+              ar: 'رسوم الطباعة أو التخصيص المستقلة للوحدة.',
+              en: 'Separate printing / branding charge itemized independently (D-017).',
+            },
+            components: {
+              Cell: '@/modules/admin/components/cells/EgpCurrencyCell#EgpCurrencyCell',
+            },
           },
         },
         // Service Package specific fields

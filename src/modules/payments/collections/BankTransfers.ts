@@ -9,9 +9,17 @@ const reconciliationCodeMutexes = new Map<string, Promise<void>>();
 
 export const BankTransfers: CollectionConfig = {
   slug: 'bank-transfers',
+  labels: {
+    singular: { ar: 'تحويل بنكي', en: 'Bank Transfer' },
+    plural: { ar: 'التحويلات البنكية', en: 'Bank Transfers' },
+  },
   admin: {
     useAsTitle: 'bankReferenceCode',
     defaultColumns: ['bankReferenceCode', 'order', 'claimedAmount', 'status', 'verifiedAt'],
+    description: {
+      ar: 'مراجعة واعتماد إيصالات التحويلات البنكية المرتبطة بالطلبات',
+      en: 'Review and reconcile bank deposit transfer receipts submitted for orders.',
+    },
   },
   access: {
     read: ({ req }) => {
@@ -37,12 +45,14 @@ export const BankTransfers: CollectionConfig = {
       name: 'order',
       type: 'relationship',
       relationTo: 'orders',
+      label: { ar: 'الطلب', en: 'Order' },
       required: true,
     },
     {
       name: 'submittedBy',
       type: 'relationship',
       relationTo: 'users',
+      label: { ar: 'مقدّم الإيصال', en: 'Submitted By' },
       admin: {
         readOnly: true,
         position: 'sidebar',
@@ -52,6 +62,7 @@ export const BankTransfers: CollectionConfig = {
       name: 'receiptFile',
       type: 'relationship',
       relationTo: 'media',
+      label: { ar: 'ملف الإيصال', en: 'Receipt File' },
       required: false,
     },
     {
@@ -64,44 +75,66 @@ export const BankTransfers: CollectionConfig = {
     {
       name: 'claimedAmount',
       type: 'number',
+      label: { ar: 'المبلغ المصرّح به (ج.م)', en: 'Claimed Amount (EGP)' },
       required: true,
+      admin: {
+        components: {
+          Cell: '@/modules/admin/components/cells/EgpCurrencyCell#EgpCurrencyCell',
+        },
+      },
     },
     {
       name: 'confirmedAmount',
       type: 'number',
+      label: { ar: 'المبلغ المؤكد (ج.م)', en: 'Confirmed Amount (EGP)' },
       admin: {
-        description: 'Actual confirmed deposit amount credited to the MWHEBA bank account as shown on the official bank statement.',
+        description: {
+          ar: 'المبلغ الفعلي المؤكد في كشف الحساب البنكي.',
+          en: 'Actual confirmed deposit amount credited to the MWHEBA bank account as shown on the official bank statement.',
+        },
       },
     },
     {
       name: 'bankReferenceCode',
       type: 'text',
+      label: { ar: 'مرجع التحويل البنكي', en: 'Bank Reference Code' },
       required: true,
     },
     {
       name: 'status',
       type: 'select',
+      label: { ar: 'حالة المراجعة', en: 'Status' },
       defaultValue: 'pending_verification',
       options: [
-        { label: 'Pending Verification', value: 'pending_verification' },
-        { label: 'Approved', value: 'approved' },
-        { label: 'Rejected', value: 'rejected' },
+        { label: { ar: 'بانتظار المراجعة', en: 'Pending Verification' }, value: 'pending_verification' },
+        { label: { ar: 'معتمد', en: 'Approved' }, value: 'approved' },
+        { label: { ar: 'مرفوض', en: 'Rejected' }, value: 'rejected' },
       ],
       required: true,
+      admin: {
+        components: {
+          Cell: '@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell',
+        },
+      },
     },
     {
       name: 'internalReconciliationCode',
       type: 'text',
+      label: { ar: 'كود المطابقة البنكية الداخلي', en: 'Internal Reconciliation Code' },
       unique: true,
       index: true,
       admin: {
-        description: 'Internal bank statement reconciliation code entered by finance officer upon verification. Each deposit can only be reconciled once.',
+        description: {
+          ar: 'كود المطابقة من كشف الحساب البنكي يُدخله المسؤول المالي عند الاعتماد.',
+          en: 'Internal bank statement reconciliation code entered by finance officer upon verification. Each deposit can only be reconciled once.',
+        },
       },
     },
     {
       name: 'verifiedBy',
       type: 'relationship',
       relationTo: 'users',
+      label: { ar: 'تم الاعتماد بواسطة', en: 'Verified By' },
       admin: {
         readOnly: true,
       },
@@ -109,6 +142,7 @@ export const BankTransfers: CollectionConfig = {
     {
       name: 'verifiedAt',
       type: 'date',
+      label: { ar: 'تاريخ الاعتماد', en: 'Verified At' },
       admin: {
         readOnly: true,
       },

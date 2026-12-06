@@ -106,55 +106,136 @@ export function InventoryControls() {
   }
 
   return (
-    <section style={{ marginBlockEnd: '2rem' }}>
-      <h2>{label('SKU stock', 'مخزون وحدات البيع')}</h2>
-      {notice && <p role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}
-      <form onSubmit={(event) => void lookup(event)}>
-        <label>
-          {label('SKU', 'رمز وحدة البيع')}{' '}
-          <input required type="search" value={sku} onChange={(event) => setSku(event.target.value)} />
-        </label>{' '}
-        <Button type="submit" size="small" disabled={busy}>{label('Find stock', 'عرض المخزون')}</Button>
-      </form>
-      {stock && <>
-        <h3>{stock.sku}</h3>
-        <p>{stock.available === null
-          ? label('Opening balance required', 'يلزم تسجيل الرصيد الافتتاحي')
-          : `${label('Available', 'المتاح')}: ${stock.available}`}</p>
-        {canWrite && <form onSubmit={(event) => void save(event)}>
-          <label>
-            {stock.available === null ? label('Opening units', 'وحدات الرصيد الافتتاحي') : label('Units to add or subtract', 'عدد الوحدات للإضافة أو الخصم')}{' '}
-            <input type="number" step={1} required min={stock.available === null ? 0 : -(stock.available ?? 0)}
-              value={units} onChange={(event) => setUnits(event.target.value)} />
-          </label>{' '}
-          <label>
-            {label('Reason', 'السبب')}{' '}
-            <input required value={reason} maxLength={500} onChange={(event) => setReason(event.target.value)} />
-          </label>{' '}
-          <Button type="submit" size="small" disabled={busy}>{label('Save movement', 'حفظ الحركة')}</Button>
-        </form>}
-        {stock.movements.length > 0 && (
-          <table cellPadding={8}>
-            <caption>{label('Stock movements', 'حركات المخزون')}</caption>
-            <thead><tr>
-              {[label('Date', 'التاريخ'), label('Type', 'النوع'), label('Units', 'الوحدات'), label('Reason', 'السبب'), label('Actor', 'الموظف'), label('Order', 'الطلب')]
-                .map((name) => <th key={name} scope="col">{name}</th>)}
-            </tr></thead>
-            <tbody>
-              {stock.movements.map((movement) => <tr key={movement.id}>
-                <td>{new Date(movement.created_at).toLocaleString(ar ? 'ar-EG-u-nu-latn' : 'en-GB')}</td>
-                <td>{movementNames[movement.kind][ar ? 1 : 0]}</td>
-                <td>{movement.quantity > 0 ? '+' : ''}{movement.quantity}</td>
-                <td>{movement.reason}</td>
-                <td>{movement.actor_id ?? label('Checkout', 'إتمام الشراء')}</td>
-                <td>{movement.order_id ? <a href={`${config.routes.admin}/collections/orders/${movement.order_id}`}>#{movement.order_id}</a> : '—'}</td>
-              </tr>)}
-            </tbody>
-          </table>
+    <section className="mwheba-adm-card">
+      <header className="mwheba-adm-card__header">
+        <h2 className="mwheba-adm-card__title">{label('SKU stock', 'مخزون وحدات البيع')}</h2>
+      </header>
+      <div className="mwheba-adm-card__body mwheba-adm-form">
+        {notice ? (
+          <p
+            className={notice.error ? 'mwheba-adm-alert-error' : 'mwheba-adm-alert-success'}
+            role={notice.error ? 'alert' : 'status'}
+          >
+            {notice.text}
+          </p>
+        ) : null}
+        <form className="mwheba-adm-filter-bar" onSubmit={(event) => void lookup(event)}>
+          <label className="mwheba-adm-field">
+            <span className="mwheba-adm-field__label">{label('SKU', 'رمز وحدة البيع')}</span>
+            <input
+              className="mwheba-adm-input"
+              required
+              type="search"
+              value={sku}
+              onChange={(event) => setSku(event.target.value)}
+            />
+          </label>
+          <Button type="submit" size="small" disabled={busy}>
+            {label('Find stock', 'عرض المخزون')}
+          </Button>
+        </form>
+        {stock && (
+          <div className="mwheba-adm-form">
+            <h3>{stock.sku}</h3>
+            <p className="mwheba-adm-field__hint">
+              {stock.available === null
+                ? label('Opening balance required', 'يلزم تسجيل الرصيد الافتتاحي')
+                : `${label('Available', 'المتاح')}: ${stock.available}`}
+            </p>
+            {canWrite && (
+              <form className="mwheba-adm-filter-bar" onSubmit={(event) => void save(event)}>
+                <label className="mwheba-adm-field">
+                  <span className="mwheba-adm-field__label">
+                    {stock.available === null
+                      ? label('Opening units', 'وحدات الرصيد الافتتاحي')
+                      : label('Units to add or subtract', 'عدد الوحدات للإضافة أو الخصم')}
+                  </span>
+                  <input
+                    className="mwheba-adm-input"
+                    type="number"
+                    step={1}
+                    required
+                    min={stock.available === null ? 0 : -(stock.available ?? 0)}
+                    value={units}
+                    onChange={(event) => setUnits(event.target.value)}
+                  />
+                </label>
+                <label className="mwheba-adm-field">
+                  <span className="mwheba-adm-field__label">{label('Reason', 'السبب')}</span>
+                  <input
+                    className="mwheba-adm-input"
+                    required
+                    value={reason}
+                    maxLength={500}
+                    onChange={(event) => setReason(event.target.value)}
+                  />
+                </label>
+                <Button type="submit" size="small" disabled={busy}>
+                  {label('Save movement', 'حفظ الحركة')}
+                </Button>
+              </form>
+            )}
+            {stock.movements.length > 0 && (
+              <div className="mwheba-adm-table-wrap">
+                <table className="mwheba-adm-table">
+                  <caption>{label('Stock movements', 'حركات المخزون')}</caption>
+                  <thead>
+                    <tr>
+                      {[
+                        label('Date', 'التاريخ'),
+                        label('Type', 'النوع'),
+                        label('Units', 'الوحدات'),
+                        label('Reason', 'السبب'),
+                        label('Actor', 'الموظف'),
+                        label('Order', 'الطلب'),
+                      ].map((name) => (
+                        <th key={name} scope="col">
+                          {name}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stock.movements.map((movement) => (
+                      <tr key={movement.id}>
+                        <td>{new Date(movement.created_at).toLocaleString(ar ? 'ar-EG-u-nu-latn' : 'en-GB')}</td>
+                        <td>{movementNames[movement.kind][ar ? 1 : 0]}</td>
+                        <td className="mwheba-adm-num">
+                          {movement.quantity > 0 ? '+' : ''}
+                          {movement.quantity}
+                        </td>
+                        <td>{movement.reason}</td>
+                        <td>{movement.actor_id ?? label('Checkout', 'إتمام الشراء')}</td>
+                        <td>
+                          {movement.order_id ? (
+                            <a href={`${config.routes.admin}/collections/orders/${movement.order_id}`}>
+                              #{movement.order_id}
+                            </a>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {stock.nextBefore && (
+              <div>
+                <Button
+                  size="small"
+                  buttonStyle="secondary"
+                  disabled={busy}
+                  onClick={() => void lookup(undefined, stock.nextBefore)}
+                >
+                  {label('Older movements', 'الحركات الأقدم')}
+                </Button>
+              </div>
+            )}
+          </div>
         )}
-        {stock.nextBefore && <Button size="small" buttonStyle="secondary" disabled={busy}
-          onClick={() => void lookup(undefined, stock.nextBefore)}>{label('Older movements', 'الحركات الأقدم')}</Button>}
-      </>}
+      </div>
     </section>
   );
 }

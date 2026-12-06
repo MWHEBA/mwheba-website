@@ -3,11 +3,18 @@ import { hasRole } from '../../identity/access/roles';
 
 export const CourierRemittances: CollectionConfig = {
   slug: 'courier-remittances',
+  labels: {
+    singular: { ar: 'تسوية مندوب', en: 'Courier Remittance' },
+    plural: { ar: 'تسويات المناديب (COD)', en: 'Courier Remittances' },
+  },
   admin: {
     useAsTitle: 'batchId',
     defaultColumns: ['batchId', 'courierCompany', 'grossCollectedAmount', 'netDepositAmount', 'status', 'depositDate'],
     group: 'Finance',
-    description: 'Reconciled courier cash collection remittance batches deposited into the company bank account.',
+    description: {
+      ar: 'دفعات تسوية تحصيلات الدفع عند الاستلام المودعة في حساب الشركة.',
+      en: 'Reconciled courier cash collection remittance batches deposited into the company bank account.',
+    },
   },
   access: {
     read: ({ req }) => hasRole(req.user, ['super_admin', 'finance']),
@@ -46,26 +53,41 @@ export const CourierRemittances: CollectionConfig = {
     {
       name: 'batchId',
       type: 'text',
+      label: { ar: 'رقم الدفعة', en: 'Batch ID' },
       required: true,
       unique: true,
       admin: {
-        description: 'Unique remittance settlement batch ID (e.g. REM-2026-001)',
+        description: {
+          ar: 'معرّف دفعة التسوية الفريد (مثال: REM-2026-001)',
+          en: 'Unique remittance settlement batch ID (e.g. REM-2026-001)',
+        },
       },
     },
     {
       name: 'courierCompany',
       type: 'text',
+      label: { ar: 'شركة الشحن / المندوب', en: 'Courier Company' },
       required: true,
       admin: {
-        description: 'Name of the courier or delivery company (e.g. Bosta, Aramex, Internal Fleet)',
+        description: {
+          ar: 'اسم شركة التوصيل أو المندوب.',
+          en: 'Name of the courier or delivery company (e.g. Bosta, Aramex, Internal Fleet)',
+        },
       },
     },
     {
       name: 'grossCollectedAmount',
       type: 'number',
+      label: { ar: 'إجمالي التحصيل (ج.م)', en: 'Gross Collected (EGP)' },
       required: true,
       admin: {
-        description: 'Exact gross total collected by the courier from customers for all orders in this batch.',
+        description: {
+          ar: 'إجمالي المبلغ المحصّل من العملاء لكل الطلبات في الدفعة.',
+          en: 'Exact gross total collected by the courier from customers for all orders in this batch.',
+        },
+        components: {
+          Cell: '@/modules/admin/components/cells/EgpCurrencyCell#EgpCurrencyCell',
+        },
       },
     },
     {
@@ -87,47 +109,70 @@ export const CourierRemittances: CollectionConfig = {
     {
       name: 'netDepositAmount',
       type: 'number',
+      label: { ar: 'صافي الإيداع (ج.م)', en: 'Net Deposit (EGP)' },
       required: true,
       admin: {
-        description: 'Actual net cash deposited into the company bank account.',
+        description: {
+          ar: 'صافي المبلغ المودع فعلياً في الحساب البنكي للشركة.',
+          en: 'Actual net cash deposited into the company bank account.',
+        },
+        components: {
+          Cell: '@/modules/admin/components/cells/EgpCurrencyCell#EgpCurrencyCell',
+        },
       },
     },
     {
       name: 'depositSlipReference',
       type: 'text',
+      label: { ar: 'مرجع الإيداع البنكي', en: 'Deposit Slip Reference' },
       required: true,
       admin: {
-        description: 'Bank deposit transaction reference or wire confirmation receipt number.',
+        description: {
+          ar: 'رقم إيصال الإيداع أو مرجع التحويل البنكي.',
+          en: 'Bank deposit transaction reference or wire confirmation receipt number.',
+        },
       },
     },
     {
       name: 'depositDate',
       type: 'date',
+      label: { ar: 'تاريخ الإيداع', en: 'Deposit Date' },
       required: true,
       admin: {
-        description: 'Date the funds were credited to MWHEBA bank account.',
+        description: {
+          ar: 'تاريخ قيد المبلغ في الحساب البنكي.',
+          en: 'Date the funds were credited to MWHEBA bank account.',
+        },
       },
     },
     {
       name: 'orders',
       type: 'relationship',
+      label: { ar: 'الطلبات المشمولة', en: 'Orders' },
       relationTo: 'orders' as any,
       hasMany: true,
       admin: {
-        description: 'Orders included in this remittance batch.',
+        description: {
+          ar: 'الطلبات المدرجة ضمن دفعة التسوية.',
+          en: 'Orders included in this remittance batch.',
+        },
       },
     },
     {
       name: 'status',
       type: 'select',
+      label: { ar: 'الحالة', en: 'Status' },
       defaultValue: 'reconciled',
       options: [
-        { label: 'Reconciled', value: 'reconciled' },
-        { label: 'Discrepancy / Variance Hold', value: 'discrepancy' },
-        { label: 'Cancelled', value: 'cancelled' },
+        { label: { ar: 'تمت التسوية', en: 'Reconciled' }, value: 'reconciled' },
+        { label: { ar: 'فارق مالي / معلّق', en: 'Discrepancy / Variance Hold' }, value: 'discrepancy' },
+        { label: { ar: 'ملغي', en: 'Cancelled' }, value: 'cancelled' },
       ],
       admin: {
         position: 'sidebar',
+        components: {
+          Cell: '@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell',
+        },
       },
     },
     {

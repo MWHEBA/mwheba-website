@@ -1,0 +1,59 @@
+/* Phase 3: Payload Core Theme Tokens & Rhythm Alignment (Light Mode) */
+:root,
+html[data-theme='light'] {
+  --theme-bg: var(--bg-primary);
+  --theme-input-bg: var(--bg-surface);
+  --theme-text: var(--text-primary);
+  --theme-border-color: var(--border-default);
+
+  --theme-elevation-0: var(--bg-surface);
+  --theme-elevation-50: var(--bg-muted);
+  --theme-elevation-100: var(--bg-secondary);
+  --theme-elevation-150: var(--border-default);
+  --theme-elevation-200: var(--border-strong);
+  --theme-elevation-250: var(--border-strong);
+  --theme-elevation-300: var(--text-muted);
+  --theme-elevation-400: var(--text-muted);
+  --theme-elevation-500: var(--text-muted);
+  --theme-elevation-600: var(--text-secondary);
+  --theme-elevation-700: var(--text-secondary);
+  --theme-elevation-800: var(--text-primary);
+  --theme-elevation-900: var(--text-primary);
+  --theme-elevation-950: var(--text-primary);
+  --theme-elevation-1000: var(--text-primary);
+
+  --theme-success-50: var(--status-success-bg);
+  --theme-success-100: var(--status-success-bg);
+  --theme-success-500: var(--status-success);
+  --theme-success-600: var(--status-success);
+
+  --theme-warning-50: var(--status-warning-bg);
+  --theme-warning-100: var(--status-warning-bg);
+  --theme-warning-150: var(--status-warning-bg);
+  --theme-warning-500: var(--status-warning);
+  --theme-warning-650: var(--status-warning);
+
+  --theme-error-50: var(--status-error-bg);
+  --theme-error-100: var(--status-error-bg);
+  --theme-error-500: var(--status-error);
+  --theme-error-600: var(--status-error);
+
+  --font-body: var(--font-primary);
+  --style-radius-s: var(--radius-sm);
+  --style-radius-m: var(--radius-md);
+  --style-radius-l: var(--radius-lg);
+
+  --gutter-h: 24px;
+  --app-header-height: 60px;
+  --doc-controls-height: 56px;
+}
+
+/* Preserve Cairo font across Payload Admin surfaces */
+html[lang='ar'] body,
+html[data-theme='light'] body,
+.template-default,
+.template-minimal,
+.mwheba-adm-nav,
+.mwheba-adm-page {
+  font-family: var(--adm-font-sans);
+}

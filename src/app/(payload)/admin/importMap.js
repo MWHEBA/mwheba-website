@@ -1,3 +1,7 @@
+import { RoleBadgesCell as RoleBadgesCell_becbc86f7b58634c4a6c6e7255ba26f7 } from '@/modules/admin/components/cells/RoleBadgesCell'
+import { StatusBadgeCell as StatusBadgeCell_4cb064f66f8fe4075d7a4b26dd703284 } from '@/modules/admin/components/cells/StatusBadgeCell'
+import { BooleanBadgeCell as BooleanBadgeCell_1a54b5e12285cb673cc30d33a2d85126 } from '@/modules/admin/components/cells/BooleanBadgeCell'
+import { EgpCurrencyCell as EgpCurrencyCell_922dfafe34bd9dec2fc42e9e565ede20 } from '@/modules/admin/components/cells/EgpCurrencyCell'
 import { VariantOptionsSelector as VariantOptionsSelector_b91672ccd6e8b071c11142ab941fedfb } from '@payloadcms/plugin-ecommerce/rsc'
 import { PriceCell as PriceCell_e27bf7b8cc50640dcdd584767b8eac3c } from '@payloadcms/plugin-ecommerce/client'
 import { PriceInput as PriceInput_b91672ccd6e8b071c11142ab941fedfb } from '@payloadcms/plugin-ecommerce/rsc'
@@ -22,6 +26,10 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "@/modules/admin/components/cells/RoleBadgesCell#RoleBadgesCell": RoleBadgesCell_becbc86f7b58634c4a6c6e7255ba26f7,
+  "@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell": StatusBadgeCell_4cb064f66f8fe4075d7a4b26dd703284,
+  "@/modules/admin/components/cells/BooleanBadgeCell#BooleanBadgeCell": BooleanBadgeCell_1a54b5e12285cb673cc30d33a2d85126,
+  "@/modules/admin/components/cells/EgpCurrencyCell#EgpCurrencyCell": EgpCurrencyCell_922dfafe34bd9dec2fc42e9e565ede20,
   "@payloadcms/plugin-ecommerce/rsc#VariantOptionsSelector": VariantOptionsSelector_b91672ccd6e8b071c11142ab941fedfb,
   "@payloadcms/plugin-ecommerce/client#PriceCell": PriceCell_e27bf7b8cc50640dcdd584767b8eac3c,
   "@payloadcms/plugin-ecommerce/rsc#PriceInput": PriceInput_b91672ccd6e8b071c11142ab941fedfb,

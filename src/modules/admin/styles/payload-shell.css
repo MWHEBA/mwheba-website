@@ -1,0 +1,358 @@
+/* ==========================================================================
+   Phase 3: Payload Core Surface, Table, Editor & MinimalTemplate Unification
+   ========================================================================== */
+
+/* 1. Unified AppHeader, StepNav & Localizer */
+.app-header {
+  background-color: var(--adm-bg-surface);
+  border-bottom: 1px solid var(--adm-border-default);
+  font-family: var(--adm-font-sans);
+}
+
+.app-header__content {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+.app-header__bg {
+  background-color: var(--adm-bg-surface);
+  opacity: 1;
+}
+
+.app-header__gradient-placeholder,
+.step-nav::after {
+  display: none;
+}
+
+.step-nav,
+.step-nav a,
+.step-nav span {
+  font-family: var(--adm-font-sans);
+  color: var(--adm-text-secondary);
+}
+
+.step-nav > span:last-child,
+.step-nav > a:last-child {
+  color: var(--adm-text-primary);
+  font-weight: 600;
+}
+
+.app-header .app-header__localizer.localizer,
+.app-header .app-header__localizer-spacing {
+  display: none;
+}
+
+.app-header__actions-wrapper {
+  margin-inline-end: 12px;
+  margin-right: 0;
+}
+
+.localizer .popup-button {
+  background-color: var(--adm-bg-muted);
+  border: 1px solid var(--adm-border-default);
+  border-radius: var(--adm-radius-sm);
+  padding: 4px 8px;
+  font-family: var(--adm-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--adm-text-primary);
+}
+
+.localizer .popup-button:hover {
+  background-color: var(--adm-bg-subtle);
+  border-color: var(--border-strong);
+}
+
+/* 2. Native Payload Buttons (flat corporate styling) */
+.btn {
+  font-family: var(--adm-font-sans);
+  border-radius: var(--adm-radius-sm);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.btn--style-primary {
+  --bg-color: var(--adm-brand-primary);
+  --hover-bg: var(--adm-brand-primary-hover);
+  --color: var(--adm-text-inverse);
+  --hover-color: var(--adm-text-inverse);
+  --btn-border: 1px solid var(--adm-brand-primary);
+  --hover-btn-border: 1px solid var(--adm-brand-primary-hover);
+  font-weight: 600;
+}
+
+.btn--style-secondary,
+.btn--style-pill {
+  --bg-color: var(--adm-bg-surface);
+  --hover-bg: var(--adm-bg-muted);
+  --color: var(--adm-text-primary);
+  --hover-color: var(--adm-text-primary);
+  --btn-border: 1px solid var(--adm-border-default);
+  --hover-btn-border: 1px solid var(--border-strong);
+  font-weight: 600;
+}
+
+/* 3. Unified Page Content Wrapper, Collection List, Filter Controls & Tables */
+.collection-list,
+.collection-edit__main,
+.global-edit {
+  direction: rtl;
+  font-family: var(--adm-font-sans);
+  background-color: var(--adm-bg-canvas);
+  color: var(--adm-text-primary);
+}
+
+.collection-list {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-top: 24px;
+  padding-bottom: 32px;
+}
+
+.collection-edit__main .document-fields__main,
+.global-edit .document-fields__main {
+  max-width: 1120px;
+}
+
+.collection-list__wrap > *:not(:last-child) {
+  margin-bottom: 20px;
+}
+
+.collection-list__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--adm-border-default);
+  margin-bottom: 20px;
+}
+
+.collection-list__header h1,
+.account .doc-header__title {
+  margin: 0;
+  font-family: var(--adm-font-sans);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--adm-text-primary);
+  border-inline-start: 3px solid var(--adm-brand-accent);
+  padding-inline-start: 10px;
+}
+
+.list-controls {
+  background-color: var(--adm-bg-surface);
+  border: 1px solid var(--adm-border-default);
+  border-radius: var(--adm-radius-md);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  box-shadow: var(--adm-shadow-card);
+}
+
+.search-filter__input,
+.list-controls input {
+  background-color: var(--adm-bg-surface);
+  border: 1px solid var(--adm-border-default);
+  border-radius: var(--adm-radius-sm);
+  font-family: var(--adm-font-sans);
+  color: var(--adm-text-primary);
+}
+
+.search-filter__input:focus,
+.list-controls input:focus {
+  border-color: var(--adm-brand-primary);
+  outline: none;
+}
+
+.collection-list .table {
+  background-color: var(--adm-bg-surface);
+  border: 1px solid var(--adm-border-default);
+  border-radius: var(--adm-radius-md);
+  overflow-x: auto;
+  box-shadow: var(--adm-shadow-card);
+}
+
+.collection-list .table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.collection-list .table thead th {
+  background-color: var(--adm-bg-muted);
+  color: var(--adm-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--adm-border-default);
+}
+
+.collection-list .table tbody tr {
+  border-bottom: 1px solid var(--adm-border-subtle);
+  transition: background-color 120ms ease;
+}
+
+.collection-list .table tbody tr:hover {
+  background-color: var(--adm-bg-muted);
+}
+
+/* 4. Document Edit, Globals & Form Controls */
+.doc-header,
+.doc-controls {
+  background-color: var(--adm-bg-surface);
+  border-bottom: 1px solid var(--adm-border-default);
+  font-family: var(--adm-font-sans);
+}
+
+.doc-header {
+  padding-top: 16px;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+
+.doc-header__title {
+  margin: 0;
+  font-family: var(--adm-font-sans);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--adm-text-primary);
+  border-inline-start: 3px solid var(--adm-brand-accent);
+  padding-inline-start: 10px;
+}
+
+.collection-edit__main--is-live-previewing::after {
+  display: none;
+}
+
+.field-type input:not([type='checkbox']):not([type='radio']),
+.field-type textarea,
+.rs__control {
+  background-color: var(--adm-bg-surface);
+  border-color: var(--adm-border-default);
+  border-radius: var(--adm-radius-sm);
+  font-family: var(--adm-font-sans);
+  color: var(--adm-text-primary);
+  box-shadow: none;
+}
+
+.field-type input:not([type='checkbox']):not([type='radio']):focus,
+.field-type textarea:focus,
+.rs__control--is-focused {
+  border-color: var(--adm-brand-primary);
+  box-shadow: none;
+}
+
+.document-fields__main .render-fields,
+.document-fields__sidebar-fields {
+  background-color: var(--adm-bg-surface);
+  border: 1px solid var(--adm-border-default);
+  border-radius: var(--adm-radius-md);
+  padding: var(--adm-space-lg);
+  box-shadow: var(--adm-shadow-card);
+}
+
+.tabs-field__tabs {
+  border-bottom: 1px solid var(--adm-border-default);
+  gap: var(--adm-space-xs);
+  margin-bottom: var(--adm-space-md);
+}
+
+.tabs-field__tab-button {
+  font-family: var(--adm-font-sans);
+  font-weight: 600;
+  color: var(--adm-text-muted);
+  border-radius: var(--adm-radius-sm) var(--adm-radius-sm) 0 0;
+}
+
+.tabs-field__tab-button--active {
+  color: var(--adm-brand-primary);
+  border-bottom: 2px solid var(--adm-brand-primary);
+}
+
+.collapsible,
+.array-field__row,
+.blocks-field__row,
+.group-field__wrap {
+  background-color: var(--adm-bg-surface);
+  border: 1px solid var(--adm-border-default);
+  border-radius: var(--adm-radius-sm);
+}
+
+.field-label {
+  font-family: var(--adm-font-sans);
+  font-weight: 600;
+  color: var(--adm-text-primary);
+}
+
+.field-description {
+  font-family: var(--adm-font-sans);
+  font-size: 12px;
+  color: var(--adm-text-muted);
+}
+
+/* 5. Drawers, Modals, Popups & Lexical Rich Text Editor */
+.drawer__content,
+.payload__modal-container,
+.popup__content {
+  background-color: var(--adm-bg-surface);
+  border: 1px solid var(--adm-border-default);
+  border-radius: var(--adm-radius-md);
+  font-family: var(--adm-font-sans);
+  box-shadow: var(--adm-shadow-card);
+}
+
+.rich-text-lexical .editor-container,
+.lexical-toolbar {
+  background-color: var(--adm-bg-surface);
+  border-color: var(--adm-border-default);
+  border-radius: var(--adm-radius-sm);
+  font-family: var(--adm-font-sans);
+}
+
+/* 6. MinimalTemplate Auth Screens (Login, Forgot, Reset, Create First User, Logout) */
+.template-minimal {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  background-color: var(--adm-bg-canvas);
+  font-family: var(--adm-font-sans);
+}
+
+.template-minimal__wrap {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  background-color: var(--adm-bg-surface);
+  border: 1px solid var(--adm-border-default);
+  border-radius: var(--adm-radius-lg);
+  padding: 32px 28px;
+  box-shadow: var(--adm-shadow-card);
+}
+
+.login__brand {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.login .form-submit {
+  margin-top: 18px;
+}
+
+.login .form-submit .btn,
+.forgot-password .form-submit .btn,
+.reset-password .form-submit .btn {
+  width: 100%;
+  justify-content: center;
+  padding-block: 10px;
+}
+
+.template-minimal__wrap h1 {
+  font-family: var(--adm-font-sans);
+  color: var(--adm-text-primary);
+  font-weight: 700;
+}
+

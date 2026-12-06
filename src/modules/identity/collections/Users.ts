@@ -9,6 +9,10 @@ import { revokeUserSessions } from '../services/sessionSecurity';
 
 export const Users: CollectionConfig = {
   slug: 'users',
+  labels: {
+    singular: { ar: 'مستخدم', en: 'User' },
+    plural: { ar: 'المستخدمون والصلاحيات', en: 'Users' },
+  },
   auth: {
     loginWithUsername: {
       allowEmailLogin: true,
@@ -39,6 +43,10 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: 'email',
     defaultColumns: ['name', 'username', 'email', 'roles'],
+    description: {
+      ar: 'إدارة حسابات الفريق والعملاء وتعيين الصلاحيات',
+      en: 'Manage staff and customer accounts and role permissions.',
+    },
   },
   access: {
     // Only internal staff roles can access the admin panel
@@ -76,28 +84,38 @@ export const Users: CollectionConfig = {
     {
       name: 'name',
       type: 'text',
+      label: { ar: 'الاسم', en: 'Name' },
       required: false,
     },
     {
       name: 'companyName',
       type: 'text',
+      label: { ar: 'اسم الشركة', en: 'Company Name' },
       required: false,
       admin: {
-        description: 'Corporate or business legal entity name',
+        description: {
+          ar: 'الاسم القانوني للشركة أو المنشأة',
+          en: 'Corporate or business legal entity name',
+        },
       },
     },
     {
       name: 'taxId',
       type: 'text',
+      label: { ar: 'الرقم الضريبي', en: 'Tax Registration Number' },
       required: false,
       admin: {
-        description: 'Egyptian Tax Registration Number (الرقم الضريبي)',
+        description: {
+          ar: 'رقم التسجيل الضريبي المصري',
+          en: 'Egyptian Tax Registration Number',
+        },
       },
     },
     {
       name: 'defaultAddress',
       type: 'relationship',
       relationTo: 'addresses',
+      label: { ar: 'العنوان الافتراضي', en: 'Default Address' },
       index: true,
       access: { create: () => false },
       admin: { position: 'sidebar' },
@@ -105,18 +123,24 @@ export const Users: CollectionConfig = {
     {
       name: 'roles',
       type: 'select',
+      label: { ar: 'الصلاحيات', en: 'Roles' },
       hasMany: true,
       defaultValue: ['customer'],
       options: [
-        { label: 'Super Administrator', value: 'super_admin' },
-        { label: 'Marketer / Content Editor', value: 'marketer' },
-        { label: 'Catalog Manager', value: 'catalog_manager' },
-        { label: 'Operations Specialist (Production)', value: 'operations' },
-        { label: 'Creative Director (Service Intake)', value: 'creative_director' },
-        { label: 'Finance Officer', value: 'finance' },
-        { label: 'Customer', value: 'customer' },
+        { label: { ar: 'مدير النظام', en: 'Super Administrator' }, value: 'super_admin' },
+        { label: { ar: 'التسويق والمحتوى', en: 'Marketer / Content Editor' }, value: 'marketer' },
+        { label: { ar: 'مدير الكتالوج', en: 'Catalog Manager' }, value: 'catalog_manager' },
+        { label: { ar: 'مسؤول التشغيل (الإنتاج)', en: 'Operations Specialist (Production)' }, value: 'operations' },
+        { label: { ar: 'المدير الإبداعي', en: 'Creative Director (Service Intake)' }, value: 'creative_director' },
+        { label: { ar: 'المسؤول المالي', en: 'Finance Officer' }, value: 'finance' },
+        { label: { ar: 'عميل', en: 'Customer' }, value: 'customer' },
       ],
       required: true,
+      admin: {
+        components: {
+          Cell: '@/modules/admin/components/cells/RoleBadgesCell#RoleBadgesCell',
+        },
+      },
       access: {
         // Field-level access: ONLY super_admin can set or update user roles
         create: ({ req }) =>

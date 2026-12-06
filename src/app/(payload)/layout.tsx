@@ -1,7 +1,10 @@
 import { Cairo } from 'next/font/google';
 import config from '@payload-config';
 import '@payloadcms/next/css';
-import '@/modules/admin/styles/admin.css';
+import '@/modules/admin/styles/admin-tokens.css';
+import '@/modules/admin/styles/payload-theme.css';
+import '@/modules/admin/styles/admin-primitives.css';
+import '@/modules/admin/styles/payload-shell.css';
 import type { ServerFunctionClient } from 'payload';
 import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts';
 import type { ReactNode } from 'react';

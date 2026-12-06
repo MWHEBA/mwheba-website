@@ -7,20 +7,33 @@ export const readTaxonomy: Access = ({ req }) =>
 export const taxonomySlugField: TextField = {
   name: 'slug',
   type: 'text',
+  label: { ar: 'المعرّف النصي (Slug)', en: 'Slug' },
   required: true,
   unique: true,
   index: true,
   access: { update: () => false },
-  admin: { description: 'Used in storefront links and set when the term is created.' },
+  admin: {
+    description: {
+      ar: 'يُستخدم في روابط المتجر ويُثبّت عند الإنشاء.',
+      en: 'Used in storefront links and set when the term is created.',
+    },
+  },
 };
 
 export const taxonomyActiveField: CheckboxField = {
   name: 'isActive',
   type: 'checkbox',
+  label: { ar: 'نشط', en: 'Active' },
   defaultValue: true,
   validate: (value: unknown) => typeof value === 'boolean' || 'Choose active or archived.',
   admin: {
-    description: 'Clear this to archive the term and hide it from storefront filters.',
+    description: {
+      ar: 'أزل التحديد لأرشفة التصنيف وإخفائه من فلاتر المتجر.',
+      en: 'Clear this to archive the term and hide it from storefront filters.',
+    },
+    components: {
+      Cell: '@/modules/admin/components/cells/BooleanBadgeCell#BooleanBadgeCell',
+    },
   },
 };
 
