@@ -10,6 +10,7 @@ import styles from './account.module.css';
 export interface CustomerCheckoutSession {
   profile: {
     name?: string | null;
+    username?: string | null;
     email: string;
     companyName?: string | null;
     taxId?: string | null;
@@ -61,7 +62,16 @@ export function CustomerSignInForm({ locale, returnTo, defaultEmail, onSignedIn 
       <input type="hidden" name="locale" value={locale} />
       {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
       {error && <Alert variant="error">{ar ? 'تعذّر تسجيل الدخول. تحقّق من بياناتك وحاول مجددًا.' : 'Sign-in failed. Check your details and try again.'}</Alert>}
-      <Input name="email" label={ar ? 'البريد الإلكتروني' : 'Email address'} type="email" autoComplete="username" defaultValue={defaultEmail} maxLength={254} dir="ltr" required />
+      <Input
+        name="identifier"
+        label={ar ? 'البريد الإلكتروني أو اسم المستخدم' : 'Email or username'}
+        type="text"
+        autoComplete="username"
+        defaultValue={defaultEmail}
+        maxLength={254}
+        dir="ltr"
+        required
+      />
       <Input name="password" label={ar ? 'كلمة المرور' : 'Password'} type="password" autoComplete="current-password" maxLength={128} dir="ltr" required />
       <div className={styles.actions}>
         <Button type="submit" loading={busy} loadingText={ar ? 'جارٍ تسجيل الدخول…' : 'Signing in…'}>

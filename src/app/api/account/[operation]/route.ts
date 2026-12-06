@@ -4,7 +4,14 @@ import config from '@/payload.config';
 import { CART_COOKIE_NAME } from '@/modules/cart-checkout/services/cartStorage';
 import { applyCartCookie, resolveCartRequest } from '@/modules/cart-checkout/services/cartRequest';
 import { isStorefrontCustomer } from '@/modules/identity/access/roles';
-import { accountLocale, normalizeCustomerEmail, safeAccountReturnTo, validCustomerEmail } from '@/modules/identity/logic/accountPaths';
+import {
+  accountLocale,
+  normalizeCustomerEmail,
+  normalizeCustomerUsername,
+  safeAccountReturnTo,
+  validCustomerEmail,
+  validCustomerUsername,
+} from '@/modules/identity/logic/accountPaths';
 import { accountProfile, customerAddressID, listCustomerAddresses, ownedCustomerAddress, payloadAccountCookie } from '@/modules/identity/services/customerAccount';
 import { customerSiteOrigin, hasTransactionalEmail, sameAccountOrigin } from '@/modules/identity/services/customerMail';
 import { recordSecurityAudit } from '@/modules/identity/services/securityAudit';
@@ -56,6 +63,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const invalidAuth = () => respond(`${account}/login?${new URLSearchParams({ returnTo: operation === 'addresses' ? `${account}/addresses` : `${account}/profile` })}`,
     401, 'CUSTOMER_SESSION_REQUIRED');
   const email = normalizeCustomerEmail(input.email);
+  const identifier = normalizeCustomerEmail(input.identifier ?? input.email ?? input.username);
+  const isEmailLogin = validCustomerEmail(identifier);
+  const isUsernameLogin = !isEmailLogin && validCustomerUsername(identifier);
   const password = typeof input.password === 'string' ? input.password : '';
   const storefrontContext = { storefrontAccount: true, customerLocale: locale, customerReturnTo: returnTo };
 
@@ -64,8 +74,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     if (operation === 'login' || operation === 'forgot-password' || operation === 'reset-password') {
       const clientIp = resolveClientIp(request.headers);
+      const rateLimitIdentity = operation === 'login' ? identifier : email;
       const scopedSubject =
-        operation === 'reset-password' ? clientIp : `${clientIp}:${email || 'anonymous'}`;
+        operation === 'reset-password' ? clientIp : `${clientIp}:${rateLimitIdentity || 'anonymous'}`;
       const limit = await checkRateLimitPersistent(payload, scopedSubject, {
         keyPrefix: `account:${operation}:`,
         maxAttempts: operation === 'forgot-password' ? 5 : operation === 'reset-password' ? 20 : 10,
@@ -75,7 +86,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         await recordSecurityAudit(payload, {
           event: 'rate_limit_blocked',
           severity: 'warn',
-          actorEmail: email || undefined,
+          actorEmail: (operation === 'login' ? (isEmailLogin ? identifier : undefined) : email) || undefined,
           ipAddress: clientIp,
           route: `/api/account/${operation}`,
         });
@@ -88,14 +99,18 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     if (operation === 'login') {
-      if (!validCustomerEmail(email) || !password || password.length > 128) return loginInvalid();
-      const { token, user } = await payload.login({ collection: 'users', data: { email, password },
-        depth: 0, context: storefrontContext });
+      if ((!isEmailLogin && !isUsernameLogin) || !password || password.length > 128) return loginInvalid();
+      const { token, user } = await payload.login({
+        collection: 'users',
+        data: isEmailLogin ? { email: identifier, password } : { username: identifier, password },
+        depth: 0,
+        context: storefrontContext,
+      });
       if (!token || !isStorefrontCustomer(user)) {
         await recordSecurityAudit(payload, {
           event: 'login_failed',
           severity: 'warn',
-          actorEmail: email,
+          actorEmail: isEmailLogin ? identifier : undefined,
           ipAddress: resolveClientIp(request.headers),
           route: '/api/account/login',
         });
@@ -214,9 +229,27 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     if (operation === 'profile') {
       if (!isStorefrontCustomer(user)) return invalidAuth();
-      const fields = readFields(input, { name: 100, companyName: 200, taxId: 60 });
+      const fields = readFields(input, { username: 50, name: 100, companyName: 200, taxId: 60 });
       if (!fields) return editFailure(`${account}/profile`);
-      await payload.update({ collection: 'users', id: user.id, data: fields, user, depth: 0, overrideAccess: false });
+      const { username: rawUsername, ...profileFields } = fields;
+      let usernameUpdate: { username?: string | null } = {};
+      if (rawUsername !== undefined) {
+        const normalizedUsername = normalizeCustomerUsername(rawUsername);
+        if (!normalizedUsername) {
+          usernameUpdate = { username: null };
+        } else {
+          if (!validCustomerUsername(normalizedUsername)) return editFailure(`${account}/profile`);
+          usernameUpdate = { username: normalizedUsername };
+        }
+      }
+      await payload.update({
+        collection: 'users',
+        id: user.id,
+        data: { ...profileFields, ...usernameUpdate },
+        user,
+        depth: 0,
+        overrideAccess: false,
+      });
       return respond(withStatus(`${account}/profile`, 'saved'));
     }
 
@@ -256,7 +289,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         await recordSecurityAudit(payload, {
           event: 'login_failed',
           severity: 'warn',
-          actorEmail: email || undefined,
+          actorEmail: isEmailLogin ? identifier : undefined,
           ipAddress: resolveClientIp(request.headers),
           route: '/api/account/login',
         });

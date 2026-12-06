@@ -86,7 +86,7 @@ export function CodRemittanceForm({ i18n, records, saving, disabled, onSaving, o
         <summary>{label('Selected receipt references', 'مراجع الإيصالات المحددة')}</summary>
         <ul>{records.map((record) => <li key={record.id}><bdi>{record.receiptReference}</bdi></li>)}</ul>
       </details>
-      {tooMany && <CodNotice error>{label('Select up to 200 collections per batch.', 'يمكن تحديد ٢٠٠ عملية تحصيل على الأكثر لكل دفعة.')}</CodNotice>}
+      {tooMany && <CodNotice error>{label('Select up to 200 collections per batch.', 'يمكن تحديد 200 عملية تحصيل على الأكثر لكل دفعة.')}</CodNotice>}
       {error && <CodNotice error>{codError(label, error, 'Could not confirm the batch. Retry with the same details.',
         'تعذّر تأكيد الدفعة. أعد المحاولة بالبيانات نفسها.')}</CodNotice>}
       <fieldset className={styles.fields} disabled={disabled || saving || tooMany}>

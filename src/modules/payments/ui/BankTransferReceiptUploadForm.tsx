@@ -185,7 +185,7 @@ export function BankTransferReceiptUploadForm({
           {isArabic ? 'إرسال إشعار السداد البنكي للطلب' : 'Submit Bank Transfer Payment Proof'}
         </h3>
         <p style={{ margin: '0.25rem 0 0', fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
-          {orderNumber ? `${isArabic ? 'طلب رقم:' : 'Order:'} ${orderNumber}` : `#${orderId}`} • {Number(orderTotal).toLocaleString()} {isArabic ? 'ج.م' : 'EGP'}
+          {orderNumber ? `${isArabic ? 'طلب رقم:' : 'Order:'} ${orderNumber}` : `#${orderId}`} • {Number(orderTotal).toLocaleString('en-US')} {isArabic ? 'ج.م' : 'EGP'}
         </p>
       </div>
 
@@ -337,7 +337,7 @@ export function BankTransferReceiptUploadForm({
               }}
             />
             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginTop: '0.25rem' }}>
-              {isArabic ? `المبلغ المطلوب سداده بالكامل: ${Number(orderTotal).toLocaleString()} ج.م` : `Required total to settle: ${Number(orderTotal).toLocaleString()} EGP`}
+              {isArabic ? `المبلغ المطلوب سداده بالكامل: ${Number(orderTotal).toLocaleString('en-US')} ج.م` : `Required total to settle: ${Number(orderTotal).toLocaleString('en-US')} EGP`}
             </span>
           </div>
 

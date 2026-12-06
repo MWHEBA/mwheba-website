@@ -11,6 +11,7 @@ import { AdminBrandLogo as AdminBrandLogo_7c097948e04bc5234ba59424f8e95053 } fro
 import { AdminHeaderActions as AdminHeaderActions_1c98b8f574d7dd025e2885eab1bfb285 } from '@/modules/admin/components/AdminHeaderActions'
 import { AdminLoginFooter as AdminLoginFooter_3091d240e261c5c30630e1b20a0b04b9 } from '@/modules/admin/components/AdminLoginFooter'
 import { AdminLoginHeader as AdminLoginHeader_a41385d5a7a8c75680f832747204eb18 } from '@/modules/admin/components/AdminLoginHeader'
+import { AccountView as AccountView_80520c2c69ecf0becd7a464888c8e668 } from '@/modules/admin/views/AccountView'
 import { DashboardView as DashboardView_b9b4a7dc4363bdc4e8eab44fd4abfac2 } from '@/modules/admin/views/DashboardView'
 import { OrdersOpsView as OrdersOpsView_c1fe219c5b37e8a3b7d298a794ecc924 } from '@/modules/admin/views/OrdersOpsView'
 import { ServiceJobsOpsView as ServiceJobsOpsView_c16009cdc6fc3e5bf1d6e2fef9157ef9 } from '@/modules/admin/views/ServiceJobsOpsView'
@@ -34,6 +35,7 @@ export const importMap = {
   "@/modules/admin/components/AdminHeaderActions#AdminHeaderActions": AdminHeaderActions_1c98b8f574d7dd025e2885eab1bfb285,
   "@/modules/admin/components/AdminLoginFooter#AdminLoginFooter": AdminLoginFooter_3091d240e261c5c30630e1b20a0b04b9,
   "@/modules/admin/components/AdminLoginHeader#AdminLoginHeader": AdminLoginHeader_a41385d5a7a8c75680f832747204eb18,
+  "@/modules/admin/views/AccountView#AccountView": AccountView_80520c2c69ecf0becd7a464888c8e668,
   "@/modules/admin/views/DashboardView#DashboardView": DashboardView_b9b4a7dc4363bdc4e8eab44fd4abfac2,
   "@/modules/admin/views/OrdersOpsView#OrdersOpsView": OrdersOpsView_c1fe219c5b37e8a3b7d298a794ecc924,
   "@/modules/admin/views/ServiceJobsOpsView#ServiceJobsOpsView": ServiceJobsOpsView_c16009cdc6fc3e5bf1d6e2fef9157ef9,

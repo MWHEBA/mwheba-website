@@ -65,7 +65,7 @@ export function CartDrawer({ locale }: CartDrawerProps) {
 
   const storefront = isArabic ? '/ar' : '/en';
   const checkoutHref = `${storefront}/checkout`;
-  const currency = new Intl.NumberFormat(isArabic ? 'ar-EG' : 'en-EG', {
+  const currency = new Intl.NumberFormat(isArabic ? 'ar-EG-u-nu-latn' : 'en-EG', {
     style: 'currency',
     currency: 'EGP',
   });

@@ -323,7 +323,7 @@ export function FinanceVerificationPanel({
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.35rem', fontSize: '0.8125rem' }}>
                       <span style={{ color: 'var(--text-muted)' }}>{isArabic ? 'المبلغ المزعوم:' : 'Claimed:'}</span>
-                      <strong style={{ color: 'var(--text-primary)' }}>{Number(t.claimedAmount).toLocaleString()} ج.م</strong>
+                      <strong style={{ color: 'var(--text-primary)' }}>{Number(t.claimedAmount).toLocaleString('en-US')} ج.م</strong>
                     </div>
                   </div>
                 );
@@ -355,12 +355,12 @@ export function FinanceVerificationPanel({
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.5rem', backgroundColor: 'var(--bg-secondary)', padding: '1rem', borderRadius: 'var(--radius-sm)' }}>
                 <div>
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block' }}>{isArabic ? 'إجمالي الطلب المجمد' : 'Frozen Order Total'}</span>
-                  <strong style={{ fontSize: '1.125rem', color: 'var(--brand-primary-dark)' }}>{Number(selectedTransfer.orderTotal).toLocaleString()} ج.م</strong>
+                  <strong style={{ fontSize: '1.125rem', color: 'var(--brand-primary-dark)' }}>{Number(selectedTransfer.orderTotal).toLocaleString('en-US')} ج.م</strong>
                 </div>
                 <div>
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block' }}>{isArabic ? 'المبلغ المزعوم من العميل' : 'Customer Claimed Amount'}</span>
                   <strong style={{ fontSize: '1.125rem', color: Number(selectedTransfer.claimedAmount) === Number(selectedTransfer.orderTotal) ? 'var(--status-success)' : 'var(--status-error)' }}>
-                    {Number(selectedTransfer.claimedAmount).toLocaleString()} ج.م
+                    {Number(selectedTransfer.claimedAmount).toLocaleString('en-US')} ج.م
                   </strong>
                 </div>
                 <div>

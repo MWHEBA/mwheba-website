@@ -42,7 +42,7 @@ export default async function CustomerOrdersPage({ params, searchParams }: Accou
   if (requestedPage > 1 && requestedPage > result.totalPages) redirect(pageHref(result.totalPages));
 
   const ar = locale === 'ar';
-  const localeTag = ar ? 'ar-EG' : 'en-EG';
+  const localeTag = ar ? 'ar-EG-u-nu-latn' : 'en-EG';
   const date = new Intl.DateTimeFormat(localeTag, { dateStyle: 'medium', timeZone: 'Africa/Cairo' });
   const number = new Intl.NumberFormat(localeTag);
   const currency = new Intl.NumberFormat(localeTag, { style: 'currency', currency: 'EGP' });

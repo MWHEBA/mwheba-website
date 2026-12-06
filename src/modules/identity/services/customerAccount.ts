@@ -40,7 +40,7 @@ export function customerAddressID(value: unknown): number | null {
 
 export function accountProfile(user: User) {
   return {
-    name: user.name, email: user.email, companyName: user.companyName, taxId: user.taxId,
+    name: user.name, username: user.username ?? null, email: user.email, companyName: user.companyName, taxId: user.taxId,
     defaultAddressId: typeof user.defaultAddress === 'object' ? user.defaultAddress?.id ?? null : user.defaultAddress ?? null,
   };
 }

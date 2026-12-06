@@ -70,7 +70,7 @@ const orderMessages: Record<string, Record<Locale, string>> = {
     en: 'Enter a contact phone number.',
   },
   PASSWORD_REQUIRED: {
-    ar: 'أدخل كلمة مرور من ٨ إلى ١٢٨ حرفًا.',
+    ar: 'أدخل كلمة مرور من 8 إلى 128 حرفًا.',
     en: 'Enter a password between 8 and 128 characters.',
   },
   INCOMPLETE_SHIPPING_ADDRESS: {
@@ -194,7 +194,7 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
   const paymentMethod = paymentSelection === null
     ? (bankTransferAvailable ? 'bank_transfer' : paymentMethods[0] ?? null)
     : (paymentMethods.includes(paymentSelection) ? paymentSelection : null);
-  const formatAmount = (amount: number) => `${amount.toLocaleString(isArabic ? 'ar-EG' : 'en-EG')} ${isArabic ? 'ج.م' : 'EGP'}`;
+  const formatAmount = (amount: number) => `${amount.toLocaleString(isArabic ? 'ar-EG-u-nu-latn' : 'en-EG')} ${isArabic ? 'ج.م' : 'EGP'}`;
   const needsDelivery = quote?.fulfillment.required ?? hasPhysicalItems;
   const canSubmit = Boolean(!isLoading && currentQuote?.canCheckout && currentQuote.confirmation
     && paymentMethod && (!needsDelivery || selectedOption));
@@ -862,7 +862,7 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
                 <>
                   <p style={{ margin: '0 0 1rem', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
                     {isArabic
-                      ? 'سننشئ حسابك عند تأكيد الطلب. اختر كلمة مرور من ٨ أحرف على الأقل لمتابعة طلبك.'
+                      ? 'سننشئ حسابك عند تأكيد الطلب. اختر كلمة مرور من 8 أحرف على الأقل لمتابعة طلبك.'
                       : 'Your account is created when you confirm the order. Choose a password of at least 8 characters to track your order.'}
                   </p>
                   <div>

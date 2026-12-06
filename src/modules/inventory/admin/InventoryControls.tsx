@@ -142,7 +142,7 @@ export function InventoryControls() {
             </tr></thead>
             <tbody>
               {stock.movements.map((movement) => <tr key={movement.id}>
-                <td>{new Date(movement.created_at).toLocaleString(ar ? 'ar-EG' : 'en-GB')}</td>
+                <td>{new Date(movement.created_at).toLocaleString(ar ? 'ar-EG-u-nu-latn' : 'en-GB')}</td>
                 <td>{movementNames[movement.kind][ar ? 1 : 0]}</td>
                 <td>{movement.quantity > 0 ? '+' : ''}{movement.quantity}</td>
                 <td>{movement.reason}</td>

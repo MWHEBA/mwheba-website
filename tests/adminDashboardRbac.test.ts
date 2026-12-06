@@ -905,4 +905,19 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
     expect(codItem?.href).toBe('/admin/ops-finance?section=cod');
     expect(bankItem?.href).not.toBe(codItem?.href);
   });
+
+  it('enforces Western/Latin digits (0-9) with zero Arabic-Indic numerals across all of src/', () => {
+    expect(formatEgpCurrency(1500)).not.toMatch(/[\u0660-\u0669\u06F0-\u06F9]/);
+    expect(formatEgpCurrency(1500)).toMatch(/[0-9]/);
+
+    const srcFiles = walkTsxFiles(path.join(process.cwd(), 'src'));
+    expect(srcFiles.length).toBeGreaterThan(0);
+
+    for (const file of srcFiles) {
+      const content = fs.readFileSync(file, 'utf8');
+      expect(content, `Literal Arabic-Indic digit found in ${file}`).not.toMatch(/[\u0660-\u0669\u06F0-\u06F9]/);
+      expect(content, `Un-localized ar-EG formatter found in ${file}`).not.toMatch(/['"]ar-EG['"]\s*(?!:)/);
+      expect(content, `Bare toLocale*String() without explicit locale found in ${file}`).not.toMatch(/\.toLocale(?:Date|Time)?String\(\s*\)/);
+    }
+  });
 });

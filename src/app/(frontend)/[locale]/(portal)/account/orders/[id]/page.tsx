@@ -151,7 +151,7 @@ export default async function CustomerOrderPage({ params }: OrderPageProps) {
             {order.orderNumber || `#${order.id}`}
           </h1>
           <span style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
-            {isArabic ? 'تاريخ التحرير:' : 'Date:'} {order.createdAt ? new Date(order.createdAt).toLocaleDateString(isArabic ? 'ar-EG' : 'en-US') : ''}
+            {isArabic ? 'تاريخ التحرير:' : 'Date:'} {order.createdAt ? new Date(order.createdAt).toLocaleDateString(isArabic ? 'ar-EG-u-nu-latn' : 'en-US') : ''}
           </span>
         </div>
 
@@ -195,7 +195,7 @@ export default async function CustomerOrderPage({ params }: OrderPageProps) {
                       {item.customizationFee > 0 && ` + ${item.customizationFee * item.quantity} ${isArabic ? 'رسوم تخصيص' : 'customization'}`}
                     </div>
                   </div>
-                  <span style={{ fontWeight: 600 }}>{item.lineTotal ? `${Number(item.lineTotal).toLocaleString()} ${isArabic ? 'ج.م' : 'EGP'}` : ''}</span>
+                  <span style={{ fontWeight: 600 }}>{item.lineTotal ? `${Number(item.lineTotal).toLocaleString('en-US')} ${isArabic ? 'ج.م' : 'EGP'}` : ''}</span>
                 </div>
               ))}
           </div>
@@ -210,7 +210,7 @@ export default async function CustomerOrderPage({ params }: OrderPageProps) {
             {order.shippingFee !== undefined && (
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: 'var(--text-secondary)' }}>{isArabic ? 'رسوم التوصيل / الاستلام:' : 'Delivery Fee:'}</span>
-                <span>{Number(order.shippingFee).toLocaleString()} {isArabic ? 'ج.م' : 'EGP'}</span>
+                <span>{Number(order.shippingFee).toLocaleString('en-US')} {isArabic ? 'ج.م' : 'EGP'}</span>
               </div>
             )}
             {Number(order.discountTotal) > 0 && (
@@ -221,13 +221,13 @@ export default async function CustomerOrderPage({ params }: OrderPageProps) {
                     : `Discount${order.couponCode ? ` (${order.couponCode})` : ''}:`}
                 </span>
                 <span dir="ltr">
-                  - {Number(order.discountTotal).toLocaleString()} {isArabic ? 'ج.م' : 'EGP'}
+                  - {Number(order.discountTotal).toLocaleString('en-US')} {isArabic ? 'ج.م' : 'EGP'}
                 </span>
               </div>
             )}
             <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border-default)', paddingTop: '0.5rem', marginTop: '0.5rem', fontSize: '1rem', fontWeight: 700, color: 'var(--brand-primary-dark)' }}>
               <span>{isArabic ? 'الإجمالي النهائي:' : 'Grand Total:'}</span>
-              <span>{orderTotal.toLocaleString()} {isArabic ? 'ج.م' : 'EGP'}</span>
+              <span>{orderTotal.toLocaleString('en-US')} {isArabic ? 'ج.م' : 'EGP'}</span>
             </div>
           </div>
 
@@ -315,7 +315,7 @@ export default async function CustomerOrderPage({ params }: OrderPageProps) {
                   {existingTransfer && (
                     <div style={{ fontSize: '0.8125rem', backgroundColor: 'var(--bg-primary)', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
                       <div>{isArabic ? 'المرجع البنكي المزعوم:' : 'Bank Reference:'} <strong>{existingTransfer.bankReferenceCode}</strong></div>
-                      <div>{isArabic ? 'المبلغ المسجل:' : 'Claimed Amount:'} <strong>{Number(existingTransfer.claimedAmount).toLocaleString()} {isArabic ? 'ج.م' : 'EGP'}</strong></div>
+                      <div>{isArabic ? 'المبلغ المسجل:' : 'Claimed Amount:'} <strong>{Number(existingTransfer.claimedAmount).toLocaleString('en-US')} {isArabic ? 'ج.م' : 'EGP'}</strong></div>
                       {existingTransfer.receiptStorageKey && (
                         <div style={{ marginTop: '0.5rem' }}>
                           <a

@@ -26,3 +26,11 @@ export function normalizeCustomerEmail(value: unknown): string {
 export function validCustomerEmail(value: string): boolean {
   return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
+
+export function normalizeCustomerUsername(value: unknown): string {
+  return typeof value === 'string' ? value.trim().toLowerCase() : '';
+}
+
+export function validCustomerUsername(value: string): boolean {
+  return /^[a-z0-9._-]{3,50}$/.test(value);
+}

@@ -97,7 +97,7 @@ export function formatPaymentMethodAr(method?: string | null): string {
 }
 
 export function formatEgpCurrency(amount: number): string {
-  return `${new Intl.NumberFormat('ar-EG', {
+  return `${new Intl.NumberFormat('ar-EG-u-nu-latn', {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   }).format(amount)} ج.م`;
@@ -107,7 +107,7 @@ export function formatArabicDate(isoDate?: string | null): string {
   if (!isoDate) return '—';
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return '—';
-  return new Intl.DateTimeFormat('ar-EG', {
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',

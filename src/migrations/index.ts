@@ -28,6 +28,7 @@ import * as migration_20261130_214500_order_notification_outbox from './20261130
 import * as migration_20261130_220000_merchant_profile from './20261130_220000_merchant_profile';
 import * as migration_20261130_223000_p1_shipping_coupons from './20261130_223000_p1_shipping_coupons';
 import * as migration_20261201_010000_p1_admin_collections_and_coupon_rules from './20261201_010000_p1_admin_collections_and_coupon_rules';
+import * as migration_20261206_051000_users_login_with_username from './20261206_051000_users_login_with_username';
 
 export const migrations = [
   {
@@ -179,5 +180,10 @@ export const migrations = [
     up: migration_20261201_010000_p1_admin_collections_and_coupon_rules.up,
     down: migration_20261201_010000_p1_admin_collections_and_coupon_rules.down,
     name: '20261201_010000_p1_admin_collections_and_coupon_rules',
+  },
+  {
+    up: migration_20261206_051000_users_login_with_username.up,
+    down: migration_20261206_051000_users_login_with_username.down,
+    name: '20261206_051000_users_login_with_username',
   },
 ];

@@ -23,6 +23,7 @@ export default async function CustomerProfilePage({ params, searchParams }: Acco
         <AccountSaveFeedback locale={locale} status={status} />
         <div className={styles.fields}>
           <Input label={ar ? 'البريد الإلكتروني' : 'Email address'} type="email" value={user.email} dir="ltr" readOnly />
+          <Input name="username" label={ar ? 'اسم المستخدم' : 'Username'} autoComplete="username" defaultValue={user.username ?? ''} maxLength={50} dir="ltr" />
           <Input name="name" label={ar ? 'الاسم' : 'Name'} autoComplete="name" defaultValue={user.name ?? ''} maxLength={100} />
           <Input name="companyName" label={ar ? 'اسم الشركة' : 'Company name'} autoComplete="organization" defaultValue={user.companyName ?? ''} maxLength={200} />
           <Input name="taxId" label={ar ? 'الرقم الضريبي' : 'Tax ID'} defaultValue={user.taxId ?? ''} maxLength={60} />

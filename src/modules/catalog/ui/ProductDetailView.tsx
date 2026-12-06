@@ -30,8 +30,8 @@ export function ProductDetailView({ product, locale }: ProductDetailViewProps) {
   const { addItem, ensureSession } = useCart();
   const physical = product.productType === 'physical';
   const allowArtwork = physical && product.allowArtworkUpload;
-  const currency = new Intl.NumberFormat(isArabic ? 'ar-EG' : 'en-EG', { style: 'currency', currency: 'EGP' });
-  const number = new Intl.NumberFormat(locale);
+  const currency = new Intl.NumberFormat(isArabic ? 'ar-EG-u-nu-latn' : 'en-EG', { style: 'currency', currency: 'EGP' });
+  const number = new Intl.NumberFormat(isArabic ? 'ar-EG-u-nu-latn' : 'en-US');
   const [variantId, setVariantId] = useState('');
   const [quantity, setQuantity] = useState(String(product.minOrderQuantity));
   const [imageId, setImageId] = useState<number>();

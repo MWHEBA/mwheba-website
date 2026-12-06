@@ -66,7 +66,7 @@ export function ResetPasswordForm({ locale, initialReturnTo }: { locale: Locale;
       {token && (
         <form method="post" onSubmit={submit} className={styles.stack}>
           <Input name="password" label={ar ? 'كلمة المرور الجديدة' : 'New password'} type="password" autoComplete="new-password" minLength={8} maxLength={128} dir="ltr" required
-            helperText={ar ? 'استخدم ٨ أحرف على الأقل.' : 'Use at least 8 characters.'} />
+            helperText={ar ? 'استخدم 8 أحرف على الأقل.' : 'Use at least 8 characters.'} />
           <div><Button loading={busy} type="submit">{ar ? 'حفظ كلمة المرور' : 'Save new password'}</Button></div>
         </form>
       )}

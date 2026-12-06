@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { sql, type PostgresAdapter } from '@payloadcms/db-postgres';
 import { APIError, type CollectionConfig } from 'payload';
 import { hasRole, isStorefrontCustomer } from '../access/roles';
-import { accountLocale, normalizeCustomerEmail } from '../logic/accountPaths';
+import { accountLocale, normalizeCustomerEmail, normalizeCustomerUsername, validCustomerUsername } from '../logic/accountPaths';
 import { customerPasswordResetEmail, customerSiteOrigin, secureAccountCookie } from '../services/customerMail';
 import { recordSecurityAudit } from '../services/securityAudit';
 import { revokeUserSessions } from '../services/sessionSecurity';
@@ -10,6 +10,11 @@ import { revokeUserSessions } from '../services/sessionSecurity';
 export const Users: CollectionConfig = {
   slug: 'users',
   auth: {
+    loginWithUsername: {
+      allowEmailLogin: true,
+      requireEmail: true,
+      requireUsername: false,
+    },
     useSessions: true,
     maxLoginAttempts: 5,
     lockTime: 15 * 60 * 1000,
@@ -33,7 +38,7 @@ export const Users: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'email',
-    defaultColumns: ['name', 'email', 'roles'],
+    defaultColumns: ['name', 'username', 'email', 'roles'],
   },
   access: {
     // Only internal staff roles can access the admin panel
@@ -196,6 +201,22 @@ export const Users: CollectionConfig = {
         }
 
         if (typeof data.email === 'string') data.email = normalizeCustomerEmail(data.email);
+        if (typeof data.username === 'string') {
+          const normalizedUsername = normalizeCustomerUsername(data.username);
+          if (!normalizedUsername) {
+            data.username = null;
+          } else {
+            if (!validCustomerUsername(normalizedUsername)) {
+              throw new APIError(
+                'Username must be 3-50 characters using letters, numbers, dots, underscores, or hyphens.',
+                400,
+                undefined,
+                true,
+              );
+            }
+            data.username = normalizedUsername;
+          }
+        }
         if (operation === 'update' && data.defaultAddress != null) {
           const { docs } = await req.payload.find({
             collection: 'addresses', depth: 0, limit: 1, req,

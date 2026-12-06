@@ -81,6 +81,9 @@ export default buildConfig({
       beforeLogin: ['@/modules/admin/components/AdminLoginHeader#AdminLoginHeader'],
       afterLogin: ['@/modules/admin/components/AdminLoginFooter#AdminLoginFooter'],
       views: {
+        account: {
+          Component: '@/modules/admin/views/AccountView#AccountView',
+        },
         dashboard: {
           Component: '@/modules/admin/views/DashboardView#DashboardView',
         },

@@ -9,6 +9,7 @@ import {
   filterNavGroupsForUser,
   getPrimaryRoleLabelAr,
   type AdminNavGroup,
+  type AdminNavItem,
 } from '../config/navigation';
 import type { AdminNavBadges } from '../endpoints/navBadges';
 import { AdminIcon } from './AdminIcon';
@@ -20,55 +21,114 @@ interface AdminNavGroupsListProps {
   onItemClick: () => void;
 }
 
+function isNavItemActive(
+  item: AdminNavItem,
+  pathname: string,
+  currentSection: string | null
+): boolean {
+  const [itemPath, itemQuery] = item.href.split('?');
+  if (itemQuery) {
+    const expectedSection = new URLSearchParams(itemQuery).get('section');
+    return (
+      pathname === itemPath &&
+      (currentSection === expectedSection || (!currentSection && expectedSection === 'bank'))
+    );
+  }
+  return item.href === '/admin'
+    ? pathname === '/admin'
+    : pathname === item.href || pathname.startsWith(`${item.href}/`);
+}
+
 function AdminNavGroupsList({ groups, badges, pathname, onItemClick }: AdminNavGroupsListProps) {
   const searchParams = useSearchParams();
-  const currentSection = searchParams?.get('section');
+  const currentSection = searchParams?.get('section') ?? null;
+
+  const collapsibleGroups = groups.filter((g) => g.id !== 'overview');
+  const activeGroup = collapsibleGroups.find((group) =>
+    group.items.some((item) => isNavItemActive(item, pathname, currentSection))
+  );
+  const activeGroupId = activeGroup?.id ?? null;
+
+  const [openGroupId, setOpenGroupId] = useState<string | null>(
+    () => activeGroupId ?? collapsibleGroups[0]?.id ?? null
+  );
+
+  useEffect(() => {
+    if (activeGroupId) {
+      setOpenGroupId(activeGroupId);
+    }
+  }, [activeGroupId]);
 
   return (
     <nav className="mwheba-adm-nav__scroll">
-      {groups.map((group) => (
-        <div key={group.id}>
-          <p className="mwheba-adm-nav__group-title">{group.title}</p>
-          <ul className="mwheba-adm-nav__list">
-            {group.items.map((item) => {
-              const [itemPath, itemQuery] = item.href.split('?');
-              let isActive = false;
-              if (itemQuery) {
-                const expectedSection = new URLSearchParams(itemQuery).get('section');
-                isActive =
-                  pathname === itemPath &&
-                  (currentSection === expectedSection ||
-                    (!currentSection && expectedSection === 'bank'));
-              } else {
-                isActive =
-                  item.href === '/admin'
-                    ? pathname === '/admin'
-                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
-              }
+      {groups.map((group) => {
+        const isCollapsible = group.id !== 'overview';
+        const isOpen = !isCollapsible || openGroupId === group.id;
 
-              const badgeCount = item.badgeKey ? badges[item.badgeKey] : undefined;
+        return (
+          <div key={group.id} className="mwheba-adm-nav__group">
+            {isCollapsible ? (
+              <button
+                type="button"
+                className={`mwheba-adm-nav__group-toggle${
+                  isOpen ? ' mwheba-adm-nav__group-toggle--open' : ''
+                }`}
+                aria-expanded={isOpen}
+                onClick={() => setOpenGroupId((prev) => (prev === group.id ? null : group.id))}
+              >
+                <span>{group.title}</span>
+                <svg
+                  className="mwheba-adm-nav__group-chevron"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <polyline
+                    points="6 9 12 15 18 9"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            ) : (
+              <p className="mwheba-adm-nav__group-title">{group.title}</p>
+            )}
 
-              return (
-                <li key={item.id}>
-                  <Link
-                    href={item.href}
-                    onClick={onItemClick}
-                    className={`mwheba-adm-nav__link${isActive ? ' mwheba-adm-nav__link--active' : ''}`}
-                  >
-                    <span className="mwheba-adm-nav__link-main">
-                      <AdminIcon name={item.icon} size={16} />
-                      <span>{item.label}</span>
-                    </span>
-                    {typeof badgeCount === 'number' && badgeCount > 0 ? (
-                      <span className="mwheba-adm-nav__badge">{badgeCount}</span>
-                    ) : null}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+            {isOpen ? (
+              <ul className="mwheba-adm-nav__list">
+                {group.items.map((item) => {
+                  const isActive = isNavItemActive(item, pathname, currentSection);
+                  const badgeCount = item.badgeKey ? badges[item.badgeKey] : undefined;
+
+                  return (
+                    <li key={item.id}>
+                      <Link
+                        href={item.href}
+                        onClick={onItemClick}
+                        className={`mwheba-adm-nav__link${
+                          isActive ? ' mwheba-adm-nav__link--active' : ''
+                        }`}
+                      >
+                        <span className="mwheba-adm-nav__link-main">
+                          <AdminIcon name={item.icon} size={16} />
+                          <span>{item.label}</span>
+                        </span>
+                        {typeof badgeCount === 'number' && badgeCount > 0 ? (
+                          <span className="mwheba-adm-nav__badge">{badgeCount}</span>
+                        ) : null}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </div>
+        );
+      })}
     </nav>
   );
 }

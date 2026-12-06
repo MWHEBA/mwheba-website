@@ -46,8 +46,8 @@ export function ProductListingGrid({ locale, catalog }: ProductListingGridProps)
   const isArabic = locale === 'ar';
   const { products, categories, tags, filters, invalid, totalDocs, totalPages, page } = catalog;
   const categoryById = new Map(categories.map((category) => [category.id, category]));
-  const currency = new Intl.NumberFormat(isArabic ? 'ar-EG' : 'en-EG', { style: 'currency', currency: 'EGP' });
-  const number = new Intl.NumberFormat(locale);
+  const currency = new Intl.NumberFormat(isArabic ? 'ar-EG-u-nu-latn' : 'en-EG', { style: 'currency', currency: 'EGP' });
+  const number = new Intl.NumberFormat(isArabic ? 'ar-EG-u-nu-latn' : 'en-US');
 
   return (
     <div className="container" style={{ paddingBlock: '3.5rem 6rem' }}>

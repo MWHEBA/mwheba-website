@@ -111,10 +111,10 @@ export function useCodLocale() {
     status: (value?: string | null) => value && statuses[value] ? label(...statuses[value]) : '—',
     amount: (amount?: number | null, currency = 'EGP') => {
       if (typeof amount !== 'number' || !Number.isFinite(amount)) return '—';
-      const format = new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-EG', { maximumFractionDigits: 2 });
+      const format = new Intl.NumberFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-EG', { maximumFractionDigits: 2 });
       return `${format.format(amount)} ${currency === 'EGP' ? label('EGP', 'ج.م.') : currency}`;
     },
-    date: (value: string) => new Date(value).toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-GB'),
+    date: (value: string) => new Date(value).toLocaleString(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB'),
   };
 }
 

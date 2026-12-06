@@ -35,8 +35,8 @@ export function InteractiveProductSpecimen({ locale }: InteractiveProductSpecime
       setIsAdding(false);
       setToastMessage(
         isArabic
-          ? `تمت إضافة ${quantity} قطعة إلى مسودة أمر التوريد (الإجمالي: ${subtotal.toLocaleString()} ج.م)`
-          : `Added ${quantity} units to order draft (Total: ${subtotal.toLocaleString()} EGP)`
+          ? `تمت إضافة ${quantity} قطعة إلى مسودة أمر التوريد (الإجمالي: ${subtotal.toLocaleString('en-US')} ج.م)`
+          : `Added ${quantity} units to order draft (Total: ${subtotal.toLocaleString('en-US')} EGP)`
       );
       setTimeout(() => setToastMessage(null), 4500);
     }, 450);
@@ -114,7 +114,7 @@ export function InteractiveProductSpecimen({ locale }: InteractiveProductSpecime
             <div style={{ marginTop: '0.5rem', display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem', color: 'var(--text-secondary)', borderTop: '1px dashed var(--border-default)', paddingTop: '0.5rem' }}>
               <span>{isArabic ? 'إجمالي الدفعة التقديري:' : 'Estimated Batch Total:'}</span>
               <span style={{ fontWeight: 700, color: 'var(--brand-primary-dark)' }}>
-                {subtotal.toLocaleString()} {isArabic ? 'ج.م' : 'EGP'}
+                {subtotal.toLocaleString('en-US')} {isArabic ? 'ج.م' : 'EGP'}
               </span>
             </div>
           </div>

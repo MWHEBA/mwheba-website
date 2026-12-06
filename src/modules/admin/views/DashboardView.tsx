@@ -70,7 +70,7 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
 
   const displayName =
     (user as any)?.name?.trim() || (user as any)?.email?.split('@')[0] || 'فريق الإدارة';
-  const todayFormatted = new Intl.DateTimeFormat('ar-EG', {
+  const todayFormatted = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
