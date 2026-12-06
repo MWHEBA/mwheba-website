@@ -1,6 +1,8 @@
 import type { AdminViewServerProps } from 'payload';
 import Link from 'next/link';
 import React from 'react';
+import { hasRole } from '@/modules/identity/access/roles';
+import { InventoryControls } from '@/modules/inventory/admin/InventoryControls';
 import { AdminIcon } from '../components/AdminIcon';
 import {
   AdminPageHeader,
@@ -12,132 +14,61 @@ import {
   type DataTableColumn,
 } from '../components/ui';
 import {
+  CAN_READ_CUSTOMERS_ROLES,
+  CAN_READ_FINANCE_METRICS_ROLES,
+  CAN_READ_INQUIRIES_ROLES,
+  CAN_READ_INVENTORY_ROLES,
+  CAN_READ_ORDERS_ROLES,
+  CAN_READ_POSTS_ROLES,
+  CAN_READ_PRODUCTS_ROLES,
+} from '../config/navigation';
+import {
   formatArabicDate,
   formatEgpCurrency,
+  formatFulfillmentStatusAr,
   formatOrderStatusAr,
   formatPaymentMethodAr,
+  formatPaymentStatusAr,
 } from '../lib/formatters';
+import { getDashboardMetrics, type OrderSummaryRow } from '../services/dashboardMetrics';
 
-interface OrderSummaryRow {
-  id: number | string;
-  customerName: string;
-  paymentMethod: string;
-  status: string;
-  amount: number;
-  createdAt: string;
-}
-
-async function safeCount(fn: () => Promise<{ totalDocs: number }>): Promise<number | null> {
-  try {
-    const res = await fn();
-    return res.totalDocs;
-  } catch {
-    return null;
-  }
-}
-
-async function safeFind<T>(fn: () => Promise<{ docs: T[] }>): Promise<T[]> {
-  try {
-    const res = await fn();
-    return res.docs;
-  } catch {
-    return [];
-  }
+function buildChartPolylinePoints(totals: number[]): string {
+  if (totals.length === 0) return '16,96';
+  const maxDaily = Math.max(...totals, 1);
+  const stepX = totals.length > 1 ? 288 / (totals.length - 1) : 0;
+  return totals
+    .map((val, idx) => {
+      const x = Math.round(16 + idx * stepX);
+      const y = 96 - Math.round((val / maxDaily) * 76);
+      return `${x},${y}`;
+    })
+    .join(' ');
 }
 
 /**
  * Custom Arabic RTL Dashboard homepage replacing Payload's DefaultDashboard.
- * Uses real PostgreSQL data via Payload Local API with role-scoped access.
+ * Binds strictly to role-gated PostgreSQL metrics and restores InventoryControls.
  */
 export async function DashboardView({ initPageResult }: AdminViewServerProps) {
   const {
     req: { payload, user },
   } = initPageResult;
 
-  const accessOpts = { overrideAccess: false, user } as const;
+  const metrics = await getDashboardMetrics({ payload, user });
 
-  const [ordersDocs, productsCount, customersCount, postsCount, pendingTransfersCount, inquiriesDocs] =
-    await Promise.all([
-      safeFind(() =>
-        payload.find({
-          collection: 'orders',
-          limit: 50,
-          sort: '-createdAt',
-          depth: 1,
-          ...accessOpts,
-        })
-      ),
-      safeCount(() =>
-        payload.count({
-          collection: 'products',
-          ...accessOpts,
-        })
-      ),
-      safeCount(() =>
-        payload.count({
-          collection: 'users',
-          where: { roles: { equals: 'customer' } },
-          ...accessOpts,
-        })
-      ),
-      safeCount(() =>
-        payload.count({
-          collection: 'blog-posts',
-          ...accessOpts,
-        })
-      ),
-      safeCount(() =>
-        payload.count({
-          collection: 'bank-transfers',
-          where: { status: { equals: 'pending' } },
-          ...accessOpts,
-        })
-      ),
-      safeFind(() =>
-        payload.find({
-          collection: 'inquiries',
-          limit: 4,
-          sort: '-createdAt',
-          ...accessOpts,
-        })
-      ),
-    ]);
-
-  const totalRevenueEgp = ordersDocs.reduce((acc, doc: any) => {
-    if (doc.status === 'cancelled' || doc.status === 'refunded') return acc;
-    return acc + (typeof doc.amount === 'number' ? doc.amount / 100 : 0);
-  }, 0);
-
-  const recentOrders: OrderSummaryRow[] = ordersDocs.slice(0, 6).map((doc: any) => {
-    const customerObj = typeof doc.customer === 'object' && doc.customer ? doc.customer : null;
-    const customerName =
-      customerObj?.name || customerObj?.email || doc.customerEmail || 'عميل زائر';
-    return {
-      id: doc.id,
-      customerName,
-      paymentMethod: formatPaymentMethodAr(doc.paymentMethod),
-      status: doc.status || 'processing',
-      amount: typeof doc.amount === 'number' ? doc.amount / 100 : 0,
-      createdAt: doc.createdAt,
-    };
-  });
-
-  const statusCounts = ordersDocs.reduce(
-    (acc, doc: any) => {
-      const key = doc.status || 'processing';
-      acc[key] = (acc[key] || 0) + 1;
-      return acc;
-    },
-    {} as Record<string, number>
-  );
-
-  const completedCount = statusCounts.completed || 0;
-  const processingCount = statusCounts.processing || 0;
-  const cancelledCount = statusCounts.cancelled || 0;
-  const totalOrdersCount = ordersDocs.length;
+  const canReadOrders = hasRole(user, CAN_READ_ORDERS_ROLES);
+  const canReadFinance = hasRole(user, CAN_READ_FINANCE_METRICS_ROLES);
+  const canReadInquiries = hasRole(user, CAN_READ_INQUIRIES_ROLES);
+  const canReadInventory = hasRole(user, CAN_READ_INVENTORY_ROLES);
+  const canReadProducts = hasRole(user, CAN_READ_PRODUCTS_ROLES);
+  const canReadPosts = hasRole(user, CAN_READ_POSTS_ROLES);
+  const canReadCustomers = hasRole(user, CAN_READ_CUSTOMERS_ROLES);
+  const canReadFulfillment = hasRole(user, ['super_admin', 'operations', 'creative_director']);
+  const canAccessMedia = hasRole(user, ['super_admin', 'marketer', 'catalog_manager', 'creative_director']);
+  const canAccessPortfolio = hasRole(user, ['super_admin', 'marketer', 'creative_director']);
 
   const displayName =
-    (user as any)?.name?.trim() || (user as any)?.email?.split('@')[0] || 'مدير النظام';
+    (user as any)?.name?.trim() || (user as any)?.email?.split('@')[0] || 'فريق الإدارة';
   const todayFormatted = new Intl.DateTimeFormat('ar-EG', {
     weekday: 'long',
     year: 'numeric',
@@ -150,11 +81,8 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
       key: 'id',
       header: 'رقم الطلب',
       render: (row) => (
-        <Link
-          href={`/admin/collections/orders/${row.id}`}
-          style={{ color: 'var(--adm-brand-primary)', fontWeight: 700, textDecoration: 'none' }}
-        >
-          #{row.id}
+        <Link href={`/admin/collections/orders/${row.id}`} className="mwheba-adm-order-link">
+          {row.orderNumber}
         </Link>
       ),
     },
@@ -166,13 +94,29 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
     {
       key: 'paymentMethod',
       header: 'طريقة الدفع',
-      render: (row) => row.paymentMethod,
+      render: (row) => formatPaymentMethodAr(row.paymentMethod),
     },
     {
-      key: 'status',
-      header: 'الحالة',
+      key: 'orderStatus',
+      header: 'حالة الطلب',
       render: (row) => {
-        const badge = formatOrderStatusAr(row.status);
+        const badge = formatOrderStatusAr(row.orderStatus);
+        return <StatusBadge label={badge.label} tone={badge.tone} />;
+      },
+    },
+    {
+      key: 'paymentStatus',
+      header: 'حالة الدفع',
+      render: (row) => {
+        const badge = formatPaymentStatusAr(row.paymentStatus);
+        return <StatusBadge label={badge.label} tone={badge.tone} />;
+      },
+    },
+    {
+      key: 'fulfillmentStatus',
+      header: 'التنفيذ',
+      render: (row) => {
+        const badge = formatFulfillmentStatusAr(row.fulfillmentStatus);
         return <StatusBadge label={badge.label} tone={badge.tone} />;
       },
     },
@@ -188,28 +132,15 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
     },
   ];
 
-  // Build simple 7-bucket SVG polyline points for sales visual
-  const dailyTotals = Array.from({ length: 7 }, (_, idx) => {
-    const target = new Date();
-    target.setDate(target.getDate() - (6 - idx));
-    const dayKey = target.toISOString().slice(0, 10);
-    return ordersDocs.reduce((sum, doc: any) => {
-      if (!doc.createdAt || !String(doc.createdAt).startsWith(dayKey)) return sum;
-      if (doc.status === 'cancelled' || doc.status === 'refunded') return sum;
-      return sum + (typeof doc.amount === 'number' ? doc.amount / 100 : 0);
-    }, 0);
-  });
-  const maxDaily = Math.max(...dailyTotals, 1);
-  const svgPoints = dailyTotals
-    .map((val, idx) => {
-      const x = 16 + idx * 48;
-      const y = 96 - Math.round((val / maxDaily) * 76);
-      return `${x},${y}`;
-    })
-    .join(' ');
+  const confirmed = metrics.confirmedOrders;
+  const collections = metrics.recordedCollections;
+  const dailyTotals = confirmed && !confirmed.unavailable ? confirmed.dailySeries30d.map((d) => d.totalEgp) : [];
+  const svgPoints = buildChartPolylinePoints(dailyTotals);
+
+  const countLabel = (val: number | null | undefined) => (val == null ? 'غير متاح' : val);
 
   return (
-    <div className="mwheba-adm-page">
+    <div className="mwheba-adm-page mwheba-adm-page--dashboard">
       <AdminPageHeader
         title={`مرحباً بعودتك، ${displayName}`}
         subtitle="إليك نظرة شاملة على أداء متجرك وموقعك اليوم."
@@ -217,192 +148,268 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
       />
 
       <div className="mwheba-adm-kpi-grid">
-        <KpiCard
-          title="إجمالي المبيعات (آخر 50 طلب)"
-          value={formatEgpCurrency(totalRevenueEgp)}
-          subtitle="بالجنيه المصري"
-          icon={<AdminIcon name="bank" size={18} />}
-          href="/admin/collections/orders"
-        />
-        <KpiCard
-          title="الطلبات المسجلة"
-          value={totalOrdersCount}
-          subtitle={`${processingCount} قيد التجهيز`}
-          icon={<AdminIcon name="orders" size={18} />}
-          href="/admin/collections/orders"
-        />
-        <KpiCard
-          title="العملاء"
-          value={customersCount ?? '—'}
-          subtitle="حسابات العملاء المسجلين"
-          icon={<AdminIcon name="users" size={18} />}
-          href="/admin/collections/users"
-        />
-        <KpiCard
-          title="المنتجات"
-          value={productsCount ?? '—'}
-          subtitle="إجمالي منتجات الكتالوج"
-          icon={<AdminIcon name="products" size={18} />}
-          href="/admin/collections/products"
-        />
-        <KpiCard
-          title="المقالات"
-          value={postsCount ?? '—'}
-          subtitle="مقالات المدونة"
-          icon={<AdminIcon name="posts" size={18} />}
-          href="/admin/collections/blog-posts"
-        />
+        {canReadOrders ? (
+          <KpiCard
+            title="قيمة الطلبات المؤكدة (30 يوم)"
+            value={confirmed && !confirmed.unavailable ? formatEgpCurrency(confirmed.totalValueEgp) : 'غير متاح'}
+            subtitle={
+              confirmed && !confirmed.unavailable
+                ? `${confirmed.totalCount} طلب مؤكد (مستبعد الملغي والمرتجع والمسترد)`
+                : 'تعذر تحميل بيانات الطلبات'
+            }
+            icon={<AdminIcon name="orders" size={18} />}
+            href="/admin/collections/orders"
+          />
+        ) : null}
+
+        {canReadFinance ? (
+          <KpiCard
+            title="أحداث التحصيل والتوريد المسجّلة"
+            value={collections && !collections.unavailable ? formatEgpCurrency(collections.totalEgp) : 'غير متاح'}
+            subtitle="قبل تسويات الاسترداد (آخر 30 يوم)"
+            icon={<AdminIcon name="bank" size={18} />}
+            href="/admin/ops-finance"
+          />
+        ) : null}
+
+        {canReadCustomers ? (
+          <KpiCard
+            title="العملاء"
+            value={countLabel(metrics.customersCount)}
+            subtitle="حسابات العملاء المسجلين"
+            icon={<AdminIcon name="users" size={18} />}
+            href="/admin/collections/users"
+          />
+        ) : null}
+
+        {canReadProducts ? (
+          <KpiCard
+            title="المنتجات"
+            value={countLabel(metrics.productsCount)}
+            subtitle="إجمالي منتجات الكتالوج"
+            icon={<AdminIcon name="products" size={18} />}
+            href="/admin/ops-products"
+          />
+        ) : null}
+
+        {canReadPosts ? (
+          <KpiCard
+            title="المقالات"
+            value={countLabel(metrics.postsCount)}
+            subtitle="مقالات المدونة"
+            icon={<AdminIcon name="posts" size={18} />}
+            href="/admin/ops-posts"
+          />
+        ) : null}
       </div>
+
+      {canReadFinance && collections && !collections.unavailable && collections.incompleteBankTransferCount > 0 ? (
+        <div className="mwheba-adm-notice-warn" role="status">
+          {`تنبيه مالي: يوجد ${collections.incompleteBankTransferCount} تحويل بنكي معتمد بدون مبلغ مؤكد (confirmedAmount) — لم يتم احتسابه تلقائياً، يرجى استكماله.`}
+        </div>
+      ) : null}
 
       <div className="mwheba-adm-main-grid">
         <div className="mwheba-adm-col-stack">
-          <div className="mwheba-adm-two-col">
-            <SectionCard
-              title="تحليل المبيعات (آخر 7 أيام)"
-              subtitle="ملخص المبيعات اليومية بالجنيه المصري"
-              icon={<AdminIcon name="orders" size={16} />}
-            >
-              <svg viewBox="0 0 320 110" width="100%" height="120" aria-label="مخطط المبيعات">
-                <line x1="16" y1="96" x2="304" y2="96" stroke="#e2e8f0" strokeWidth="1" />
-                <line x1="16" y1="58" x2="304" y2="58" stroke="#f1f5f9" strokeWidth="1" />
-                <line x1="16" y1="20" x2="304" y2="20" stroke="#f1f5f9" strokeWidth="1" />
-                <polyline
-                  fill="none"
-                  stroke="#01578a"
-                  strokeWidth="2.5"
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                  points={svgPoints}
-                />
-              </svg>
-            </SectionCard>
+          {canReadOrders ? (
+            <>
+              <div className="mwheba-adm-two-col">
+                <SectionCard
+                  title="قيمة الطلبات المؤكدة (آخر 30 يوم)"
+                  subtitle="تجميع يومي بالجنيه المصري"
+                  icon={<AdminIcon name="orders" size={16} />}
+                >
+                  {confirmed && !confirmed.unavailable ? (
+                    <svg viewBox="0 0 320 110" width="100%" height="120" aria-label="مخطط الطلبات المؤكدة">
+                      <line x1="16" y1="96" x2="304" y2="96" className="mwheba-adm-chart-axis" />
+                      <line x1="16" y1="58" x2="304" y2="58" className="mwheba-adm-chart-grid" />
+                      <line x1="16" y1="20" x2="304" y2="20" className="mwheba-adm-chart-grid" />
+                      <polyline className="mwheba-adm-chart-line" points={svgPoints} />
+                    </svg>
+                  ) : (
+                    <p className="mwheba-adm-item-row__meta">بيانات المخطط غير متاحة حالياً.</p>
+                  )}
+                </SectionCard>
 
-            <SectionCard
-              title="توزيع حالات الطلبات"
-              subtitle="نسبة الإنجاز من الطلبات الحالية"
-              icon={<AdminIcon name="fulfillment" size={16} />}
-            >
-              <ul className="mwheba-adm-item-list">
-                <li className="mwheba-adm-item-row">
-                  <span className="mwheba-adm-item-row__title">مكتمل</span>
-                  <StatusBadge label={`${completedCount} طلب`} tone="success" />
-                </li>
-                <li className="mwheba-adm-item-row">
-                  <span className="mwheba-adm-item-row__title">قيد التجهيز</span>
-                  <StatusBadge label={`${processingCount} طلب`} tone="info" />
-                </li>
-                <li className="mwheba-adm-item-row">
-                  <span className="mwheba-adm-item-row__title">ملغي</span>
-                  <StatusBadge label={`${cancelledCount} طلب`} tone="error" />
-                </li>
-              </ul>
-            </SectionCard>
-          </div>
+                <SectionCard
+                  title="توزيع حالات الطلبات (30 يوم)"
+                  subtitle="ملخص حالات الطلبات"
+                  icon={<AdminIcon name="fulfillment" size={16} />}
+                >
+                  {confirmed && !confirmed.unavailable ? (
+                    <ul className="mwheba-adm-item-list">
+                      {(['confirmed', 'processing', 'completed', 'pending', 'cancelled'] as const).map((key) => {
+                        const badge = formatOrderStatusAr(key);
+                        const count = confirmed.statusBreakdown[key] ?? 0;
+                        return (
+                          <li key={key} className="mwheba-adm-item-row">
+                            <span className="mwheba-adm-item-row__title">{badge.label}</span>
+                            <StatusBadge label={`${count} طلب`} tone={badge.tone} />
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <p className="mwheba-adm-item-row__meta">بيانات التوزيع غير متاحة حالياً.</p>
+                  )}
+                </SectionCard>
+              </div>
 
-          <SectionCard
-            title="أحدث الطلبات"
-            icon={<AdminIcon name="orders" size={16} />}
-            noPadding
-            footerLink={{ label: 'عرض جميع الطلبات', href: '/admin/collections/orders' }}
-          >
-            <DataTable
-              columns={orderColumns}
-              rows={recentOrders}
-              getRowKey={(row) => row.id}
-              emptyMessage="لا توجد طلبات مسجلة حتى الآن."
-            />
-          </SectionCard>
+              <SectionCard
+                title="أحدث الطلبات"
+                icon={<AdminIcon name="orders" size={16} />}
+                noPadding
+                footerLink={{ label: 'عرض جميع الطلبات', href: '/admin/ops-orders' }}
+              >
+                {metrics.recentOrders && !metrics.recentOrders.unavailable ? (
+                  <DataTable
+                    columns={orderColumns}
+                    rows={metrics.recentOrders.items}
+                    getRowKey={(row) => row.id}
+                    emptyMessage="لا توجد طلبات مسجلة حتى الآن."
+                  />
+                ) : (
+                  <div className="mwheba-adm-table-empty">تعذر تحميل أحدث الطلبات حالياً.</div>
+                )}
+              </SectionCard>
+            </>
+          ) : null}
+
+          {canReadInventory ? (
+            <SectionCard
+              title="إدارة المخزون السريعة (D-018)"
+              subtitle="الاستعلام عن رصيد الـ SKU وتسجيل الحركات المعتمدة"
+              icon={<AdminIcon name="products" size={16} />}
+            >
+              <InventoryControls />
+            </SectionCard>
+          ) : null}
         </div>
 
         <div className="mwheba-adm-col-stack">
-          <SectionCard
-            title="إدارة الموقع والمحتوى"
-            subtitle="وصول سريع لأهم أدوات المحتوى"
-            icon={<AdminIcon name="pages" size={16} />}
-          >
-            <div className="mwheba-adm-quick-grid">
-              <QuickActionTile
-                label="إضافة صفحة"
-                href="/admin/collections/pages/create"
-                icon={<AdminIcon name="pages" size={18} />}
-              />
-              <QuickActionTile
-                label="مكتبة الوسائط"
-                href="/admin/collections/media"
-                icon={<AdminIcon name="media" size={18} />}
-              />
-              <QuickActionTile
-                label="إضافة مقال"
-                href="/admin/collections/blog-posts/create"
-                icon={<AdminIcon name="posts" size={18} />}
-              />
-              <QuickActionTile
-                label="معرض الأعمال"
-                href="/admin/collections/portfolio-projects"
-                icon={<AdminIcon name="portfolio" size={18} />}
-              />
-            </div>
-          </SectionCard>
+          {canReadPosts || canAccessMedia || canAccessPortfolio ? (
+            <SectionCard
+              title="إدارة الموقع والمحتوى"
+              subtitle="وصول سريع لأهم أدوات المحتوى"
+              icon={<AdminIcon name="pages" size={16} />}
+            >
+              <div className="mwheba-adm-quick-grid">
+                {canReadPosts ? (
+                  <QuickActionTile
+                    label="إضافة صفحة"
+                    href="/admin/collections/pages/create"
+                    icon={<AdminIcon name="pages" size={18} />}
+                  />
+                ) : null}
+                {canAccessMedia ? (
+                  <QuickActionTile
+                    label="مكتبة الوسائط"
+                    href="/admin/collections/media"
+                    icon={<AdminIcon name="media" size={18} />}
+                  />
+                ) : null}
+                {canReadPosts ? (
+                  <QuickActionTile
+                    label="إضافة مقال"
+                    href="/admin/collections/blog-posts/create"
+                    icon={<AdminIcon name="posts" size={18} />}
+                  />
+                ) : null}
+                {canAccessPortfolio ? (
+                  <QuickActionTile
+                    label="معرض الأعمال"
+                    href="/admin/collections/portfolio-projects"
+                    icon={<AdminIcon name="portfolio" size={18} />}
+                  />
+                ) : null}
+              </div>
+            </SectionCard>
+          ) : null}
 
-          <SectionCard
-            title="متابعة المالية والتنفيذ"
-            icon={<AdminIcon name="bank" size={16} />}
-            footerLink={{ label: 'مراجعة التحويلات البنكية', href: '/admin/collections/bank-transfers' }}
-          >
-            <ul className="mwheba-adm-item-list">
-              <li className="mwheba-adm-item-row">
-                <div>
-                  <p className="mwheba-adm-item-row__title">تحويلات بنكية معلقة</p>
-                  <p className="mwheba-adm-item-row__meta">بانتظار مراجعة القسم المالي</p>
-                </div>
-                <StatusBadge
-                  label={`${pendingTransfersCount ?? 0} معلق`}
-                  tone={(pendingTransfersCount ?? 0) > 0 ? 'warning' : 'success'}
-                />
-              </li>
-              <li className="mwheba-adm-item-row">
-                <div>
-                  <p className="mwheba-adm-item-row__title">مهام التنفيذ الجارية</p>
-                  <p className="mwheba-adm-item-row__meta">متابعة الطباعة والخدمات</p>
-                </div>
-                <Link
-                  href="/admin/collections/fulfillment-jobs"
-                  className="mwheba-adm-btn mwheba-adm-btn--secondary"
-                >
-                  فتح
-                </Link>
-              </li>
-            </ul>
-          </SectionCard>
-
-          <SectionCard
-            title="أحدث الاستفسارات"
-            icon={<AdminIcon name="inquiries" size={16} />}
-            footerLink={{ label: 'عرض كل الاستفسارات', href: '/admin/collections/inquiries' }}
-          >
-            {inquiriesDocs.length === 0 ? (
-              <p className="mwheba-adm-item-row__meta">لا توجد استفسارات حديثة.</p>
-            ) : (
+          {canReadFinance || canReadFulfillment ? (
+            <SectionCard
+              title="متابعة المالية والتنفيذ"
+              icon={<AdminIcon name="bank" size={16} />}
+              footerLink={
+                canReadFinance
+                  ? { label: 'مراجعة التحويلات البنكية', href: '/admin/ops-finance' }
+                  : {
+                      label: 'عرض مهام التنفيذ',
+                      href: hasRole(user, ['super_admin', 'creative_director'])
+                        ? '/admin/ops-service-jobs'
+                        : '/admin/collections/fulfillment-jobs',
+                    }
+              }
+            >
               <ul className="mwheba-adm-item-list">
-                {inquiriesDocs.map((inq: any) => (
-                  <li key={inq.id} className="mwheba-adm-item-row">
+                {canReadFinance ? (
+                  <li className="mwheba-adm-item-row">
                     <div>
-                      <p className="mwheba-adm-item-row__title">
-                        {inq.name || inq.company || inq.email || `استفسار #${inq.id}`}
-                      </p>
-                      <p className="mwheba-adm-item-row__meta">{formatArabicDate(inq.createdAt)}</p>
+                      <p className="mwheba-adm-item-row__title">تحويلات بنكية معلقة</p>
+                      <p className="mwheba-adm-item-row__meta">بانتظار مراجعة القسم المالي</p>
+                    </div>
+                    {metrics.pendingBankTransfersCount == null ? (
+                      <StatusBadge label="غير متاح" tone="neutral" />
+                    ) : (
+                      <StatusBadge
+                        label={`${metrics.pendingBankTransfersCount} معلق`}
+                        tone={metrics.pendingBankTransfersCount > 0 ? 'warning' : 'success'}
+                      />
+                    )}
+                  </li>
+                ) : null}
+                {canReadFulfillment ? (
+                  <li className="mwheba-adm-item-row">
+                    <div>
+                      <p className="mwheba-adm-item-row__title">مهام التنفيذ الجارية</p>
+                      <p className="mwheba-adm-item-row__meta">متابعة الطباعة والخدمات</p>
                     </div>
                     <Link
-                      href={`/admin/collections/inquiries/${inq.id}`}
+                      href={
+                        hasRole(user, ['super_admin', 'creative_director']) && !hasRole(user, ['operations'])
+                          ? '/admin/ops-service-jobs'
+                          : '/admin/collections/fulfillment-jobs'
+                      }
                       className="mwheba-adm-btn mwheba-adm-btn--secondary"
                     >
-                      عرض
+                      فتح
                     </Link>
                   </li>
-                ))}
+                ) : null}
               </ul>
-            )}
-          </SectionCard>
+            </SectionCard>
+          ) : null}
+
+          {canReadInquiries ? (
+            <SectionCard
+              title="أحدث الاستفسارات"
+              icon={<AdminIcon name="inquiries" size={16} />}
+              footerLink={{ label: 'عرض كل الاستفسارات', href: '/admin/collections/inquiries' }}
+            >
+              {metrics.recentInquiries?.unavailable ? (
+                <p className="mwheba-adm-item-row__meta">تعذر تحميل الاستفسارات حالياً.</p>
+              ) : !metrics.recentInquiries || metrics.recentInquiries.items.length === 0 ? (
+                <p className="mwheba-adm-item-row__meta">لا توجد استفسارات حديثة.</p>
+              ) : (
+                <ul className="mwheba-adm-item-list">
+                  {metrics.recentInquiries.items.map((inq) => (
+                    <li key={inq.id} className="mwheba-adm-item-row">
+                      <div>
+                        <p className="mwheba-adm-item-row__title">{inq.label}</p>
+                        <p className="mwheba-adm-item-row__meta">{formatArabicDate(inq.createdAt)}</p>
+                      </div>
+                      <Link
+                        href={`/admin/collections/inquiries/${inq.id}`}
+                        className="mwheba-adm-btn mwheba-adm-btn--secondary"
+                      >
+                        عرض
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </SectionCard>
+          ) : null}
         </div>
       </div>
     </div>

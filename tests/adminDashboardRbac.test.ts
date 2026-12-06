@@ -1,0 +1,877 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { sql, type PostgresAdapter } from '@payloadcms/db-postgres';
+import { getPayload, type Payload } from 'payload';
+import { beforeAll, describe, expect, it } from 'vitest';
+import configPromise from '@/payload.config';
+import { filterNavGroupsForUser } from '@/modules/admin/config/navigation';
+import {
+  formatEgpCurrency,
+  formatFulfillmentStatusAr,
+  formatOrderStatusAr,
+  formatPaymentMethodAr,
+  formatPaymentStatusAr,
+  formatProofStatusAr,
+  formatRemittanceStatusAr,
+} from '@/modules/admin/lib/formatters';
+import { getDashboardMetrics } from '@/modules/admin/services/dashboardMetrics';
+import { queryFinanceTransfersPage } from '@/modules/admin/services/financeOps';
+import { queryOrdersOpsPage, queryServiceJobsOpsPage } from '@/modules/admin/services/ordersOps';
+import { formatPostStateAr, queryPostsOpsPage } from '@/modules/admin/services/postsOps';
+import { formatStockStateAr, queryProductsOpsPage } from '@/modules/admin/services/productsOps';
+import { getAdminNavBadges } from '@/modules/admin/endpoints/navBadges';
+import { transitionJob } from '@/modules/fulfillment/services/fulfillmentService';
+import { adjustInventoryStock } from '@/modules/inventory/services/inventoryService';
+
+function walkTsxFiles(dir: string): string[] {
+  if (!fs.existsSync(dir)) return [];
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  const files: string[] = [];
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...walkTsxFiles(full));
+    } else if (entry.isFile() && /\.(ts|tsx)$/.test(entry.name)) {
+      files.push(full);
+    }
+  }
+  return files;
+}
+
+describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL Metrics', () => {
+  let payload: Payload;
+
+  beforeAll(async () => {
+    payload = await getPayload({ config: configPromise });
+  });
+
+  it('enforces role-scoped sidebar visibility in navigation.ts', () => {
+    const superAdminIds = filterNavGroupsForUser({ roles: ['super_admin'] }).flatMap((g) =>
+      g.items.map((i) => i.id)
+    );
+    expect(superAdminIds).toContain('orders');
+    expect(superAdminIds).toContain('inquiries');
+    expect(superAdminIds).toContain('bank-transfers');
+    expect(superAdminIds).toContain('courier-remittances');
+
+    const operationsIds = filterNavGroupsForUser({ roles: ['operations'] }).flatMap((g) =>
+      g.items.map((i) => i.id)
+    );
+    expect(operationsIds).toContain('orders');
+    expect(operationsIds).toContain('products');
+    expect(operationsIds).not.toContain('inquiries');
+    expect(operationsIds).not.toContain('bank-transfers');
+    expect(operationsIds).not.toContain('courier-remittances');
+
+    const creativeIds = filterNavGroupsForUser({ roles: ['creative_director'] }).flatMap((g) =>
+      g.items.map((i) => i.id)
+    );
+    expect(creativeIds).not.toContain('orders');
+    expect(creativeIds).not.toContain('fulfillment');
+    expect(creativeIds).toContain('service-jobs');
+    expect(creativeIds).toContain('portfolio');
+
+    const customerGroups = filterNavGroupsForUser({ roles: ['customer'] });
+    expect(customerGroups).toHaveLength(0);
+  });
+
+  it('configures Payload admin i18n to Arabic while preserving bilingual ar/en content localization', async () => {
+    const resolvedConfig = await configPromise;
+    expect(resolvedConfig.i18n.fallbackLanguage).toBe('ar');
+    expect(resolvedConfig.i18n.supportedLanguages).toHaveProperty('ar');
+
+    const localeCodes = resolvedConfig.localization
+      ? resolvedConfig.localization.locales.map((l) => (typeof l === 'string' ? l : l.code))
+      : [];
+    expect(localeCodes).toEqual(expect.arrayContaining(['ar', 'en']));
+  });
+
+  it('formats all 5 decoupled order statuses and payment methods in Arabic with safe fallback', () => {
+    expect(formatOrderStatusAr('confirmed').label).toBe('مؤكد');
+    expect(formatOrderStatusAr('pending').label).toBe('معلّق');
+    expect(formatPaymentStatusAr('pending_verification').label).toBe('بانتظار المراجعة المالية');
+    expect(formatFulfillmentStatusAr('returned_to_origin').label).toBe('مرتجع للمصدر');
+    expect(formatRemittanceStatusAr('collected_by_courier').label).toBe('محصّل لدى المندوب');
+    expect(formatRemittanceStatusAr('remitted_to_company').label).toBe('مورّد للشركة');
+    expect(formatProofStatusAr('proof_pending').label).toBe('بانتظار اعتماد التصميم');
+    expect(formatProofStatusAr('proof_approved').label).toBe('تم اعتماد التصميم');
+    expect(formatPaymentMethodAr('cod')).toContain('COD');
+
+    for (const formatter of [
+      formatOrderStatusAr,
+      formatPaymentStatusAr,
+      formatFulfillmentStatusAr,
+      formatRemittanceStatusAr,
+      formatProofStatusAr,
+    ]) {
+      expect(formatter(null).label).toBe('غير معروف');
+      expect(formatter(undefined).label).toBe('غير معروف');
+      expect(formatter('').label).toBe('غير معروف');
+      expect(formatter('legacy_unknown_status').label).toBe('غير معروف');
+    }
+
+    expect(formatPaymentMethodAr(null)).toBe('غير معروف');
+    expect(formatPaymentMethodAr('legacy_method')).toBe('غير معروف');
+    expect(formatEgpCurrency(1500)).toContain('ج.م');
+  });
+
+  it('contains zero hardcoded hex or rgb/rgba color literals in admin TSX/TS components and views', () => {
+    const componentsDir = path.join(process.cwd(), 'src', 'modules', 'admin', 'components');
+    const viewsDir = path.join(process.cwd(), 'src', 'modules', 'admin', 'views');
+    const files = [...walkTsxFiles(componentsDir), ...walkTsxFiles(viewsDir)];
+    expect(files.length).toBeGreaterThan(0);
+
+    for (const file of files) {
+      const content = fs.readFileSync(file, 'utf8');
+      expect(content, `Hardcoded hex found in ${file}`).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+      expect(content, `Hardcoded rgb/rgba found in ${file}`).not.toMatch(/\brgba?\s*\(/i);
+    }
+  });
+
+  it('prevents operations role from executing finance collections SQL queries and surfaces unavailable on DB error', async () => {
+    const executedQueries: string[] = [];
+    const spyExecutor = async (query: ReturnType<typeof sql>) => {
+      const text = JSON.stringify(query);
+      executedQueries.push(text);
+      return { rows: [] };
+    };
+
+    const opsMetrics = await getDashboardMetrics({
+      payload,
+      user: { id: 999991, roles: ['operations'] },
+      executeSql: spyExecutor,
+    });
+
+    expect(opsMetrics.confirmedOrders).toBeDefined();
+    expect(opsMetrics.recordedCollections).toBeUndefined();
+    expect(opsMetrics.pendingBankTransfersCount).toBeUndefined();
+    expect(opsMetrics.recentInquiries).toBeUndefined();
+    const joined = executedQueries.join('\n');
+    expect(joined).not.toContain('courier_remittances');
+    expect(joined).not.toContain('bank_transfers');
+    expect(joined).not.toContain('payment_collections');
+
+    const failingExecutor = async () => {
+      throw new Error('DB_UNAVAILABLE');
+    };
+    const failedFinance = await getDashboardMetrics({
+      payload,
+      user: { id: 999992, roles: ['super_admin'] },
+      executeSql: failingExecutor,
+    });
+    expect(failedFinance.confirmedOrders?.unavailable).toBe(true);
+    expect(failedFinance.recordedCollections?.unavailable).toBe(true);
+  });
+
+  it('computes accurate >50 order Confirmed Order Value and multi-channel Recorded Collections against PostgreSQL', async () => {
+    const db = payload.db as unknown as PostgresAdapter;
+    // Isolate test records inside a future 30-day window so existing DB fixtures never interfere.
+    const now = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
+    const inWindowTs = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString();
+    const outOfWindowTs = new Date(now.getTime() - 45 * 24 * 60 * 60 * 1000).toISOString();
+
+    const createdOrderIds: number[] = [];
+    const createdTransferIds: number[] = [];
+    const createdCollectionIds: number[] = [];
+    const createdRemittanceIds: number[] = [];
+    const tag = `adm-25-${Date.now()}`;
+
+    try {
+      // 1. Insert 55 confirmed orders (100 EGP each = 5500 EGP) to exceed the old 50-row cap
+      for (let i = 0; i < 55; i += 1) {
+        const res = await db.drizzle.execute(sql`
+          INSERT INTO orders (order_number, amount, currency, order_status, payment_status, payment_method, fulfillment_status, remittance_status, created_at, updated_at)
+          VALUES (${`${tag}-ok-${i}`}, 100, 'EGP', 'confirmed', 'pending', 'cod', 'unfulfilled', 'pending_collection', ${inWindowTs}::timestamptz, ${inWindowTs}::timestamptz)
+          RETURNING id
+        `);
+        createdOrderIds.push(Number(res.rows[0].id));
+      }
+
+      // 2. Pending order (999 EGP) -> excluded from Confirmed Order Value
+      const pendingRes = await db.drizzle.execute(sql`
+        INSERT INTO orders (order_number, amount, currency, order_status, payment_status, payment_method, fulfillment_status, remittance_status, created_at, updated_at)
+        VALUES (${`${tag}-pending`}, 999, 'EGP', 'pending', 'pending', 'cod', 'unfulfilled', 'pending_collection', ${inWindowTs}::timestamptz, ${inWindowTs}::timestamptz)
+        RETURNING id
+      `);
+      createdOrderIds.push(Number(pendingRes.rows[0].id));
+
+      // 3. Cancelled, returned_to_origin, and refunded orders (888 EGP each) -> excluded from Confirmed Order Value
+      const excludedDefs = [
+        { suffix: 'cancelled', os: 'cancelled', ps: 'cancelled', fs: 'cancelled' },
+        { suffix: 'returned', os: 'processing', ps: 'unpaid', fs: 'returned_to_origin' },
+        { suffix: 'refunded', os: 'completed', ps: 'refunded', fs: 'delivered' },
+      ];
+      for (const def of excludedDefs) {
+        const r = await db.drizzle.execute(sql`
+          INSERT INTO orders (order_number, amount, currency, order_status, payment_status, payment_method, fulfillment_status, remittance_status, created_at, updated_at)
+          VALUES (${`${tag}-${def.suffix}`}, 888, 'EGP', ${def.os}, ${def.ps}, 'cod', ${def.fs}, 'not_applicable', ${inWindowTs}::timestamptz, ${inWindowTs}::timestamptz)
+          RETURNING id
+        `);
+        createdOrderIds.push(Number(r.rows[0].id));
+      }
+
+      // 4. Unremitted collected_by_courier COD order (700 EGP, completed) -> included in Confirmed Order Value, excluded from Recorded Collections
+      const codCourierRes = await db.drizzle.execute(sql`
+        INSERT INTO orders (order_number, amount, currency, order_status, payment_status, payment_method, fulfillment_status, remittance_status, paid_at, created_at, updated_at)
+        VALUES (${`${tag}-cod-courier`}, 700, 'EGP', 'completed', 'paid', 'cod', 'delivered', 'collected_by_courier', ${inWindowTs}::timestamptz, ${inWindowTs}::timestamptz, ${inWindowTs}::timestamptz)
+        RETURNING id
+      `);
+      const codCourierOrderId = Number(codCourierRes.rows[0].id);
+      createdOrderIds.push(codCourierOrderId);
+
+      // 5. Paymob order (250 EGP) paid INSIDE window even if updated_at is different, plus an old Paymob order paid OUTSIDE window with updated_at INSIDE window
+      const paymobInRes = await db.drizzle.execute(sql`
+        INSERT INTO orders (order_number, amount, currency, order_status, payment_status, payment_method, fulfillment_status, remittance_status, paid_at, created_at, updated_at)
+        VALUES (${`${tag}-paymob-in`}, 250, 'EGP', 'confirmed', 'paid', 'paymob', 'unfulfilled', 'not_applicable', ${inWindowTs}::timestamptz, ${inWindowTs}::timestamptz, ${outOfWindowTs}::timestamptz)
+        RETURNING id
+      `);
+      createdOrderIds.push(Number(paymobInRes.rows[0].id));
+
+      const paymobOutRes = await db.drizzle.execute(sql`
+        INSERT INTO orders (order_number, amount, currency, order_status, payment_status, payment_method, fulfillment_status, remittance_status, paid_at, created_at, updated_at)
+        VALUES (${`${tag}-paymob-out`}, 900, 'EGP', 'completed', 'paid', 'paymob', 'delivered', 'not_applicable', ${outOfWindowTs}::timestamptz, ${outOfWindowTs}::timestamptz, ${inWindowTs}::timestamptz)
+        RETURNING id
+      `);
+      createdOrderIds.push(Number(paymobOutRes.rows[0].id));
+
+      // 6. Bank transfers: one approved with confirmed_amount=350 (claimed=500), one approved with confirmed_amount=NULL (claimed=600)
+      const btOk = await db.drizzle.execute(sql`
+        INSERT INTO bank_transfers (order_id, claimed_amount, confirmed_amount, bank_reference_code, status, verified_at, created_at, updated_at)
+        VALUES (${codCourierOrderId}, 500, 350, ${`${tag}-bt1`}, 'approved', ${inWindowTs}::timestamptz, ${inWindowTs}::timestamptz, ${inWindowTs}::timestamptz)
+        RETURNING id
+      `);
+      createdTransferIds.push(Number(btOk.rows[0].id));
+
+      const btIncomplete = await db.drizzle.execute(sql`
+        INSERT INTO bank_transfers (order_id, claimed_amount, confirmed_amount, bank_reference_code, status, verified_at, created_at, updated_at)
+        VALUES (${codCourierOrderId}, 600, NULL, ${`${tag}-bt2`}, 'approved', ${inWindowTs}::timestamptz, ${inWindowTs}::timestamptz, ${inWindowTs}::timestamptz)
+        RETURNING id
+      `);
+      createdTransferIds.push(Number(btIncomplete.rows[0].id));
+
+      // 7. Office pickup direct cash (400 EGP) via payment_collections
+      const officeCol = await db.drizzle.execute(sql`
+        INSERT INTO payment_collections (receipt_reference, order_id, amount, collector_type, collector_name, collected_at, remittance_status, created_at, updated_at)
+        VALUES (${`${tag}-office`}, ${codCourierOrderId}, 400, 'office_staff', 'Reception Desk', ${inWindowTs}::timestamptz, 'remitted_to_company', ${inWindowTs}::timestamptz, ${inWindowTs}::timestamptz)
+        RETURNING id
+      `);
+      createdCollectionIds.push(Number(officeCol.rows[0].id));
+
+      // 8. Mixed courier remittance batch with fee deduction (gross=1200, fees=150, net=1050) deposited inside window
+      const batchRes = await db.drizzle.execute(sql`
+        INSERT INTO courier_remittances (batch_id, courier_company, gross_collected_amount, courier_fee_deductions, other_deductions, net_deposit_amount, deposit_slip_reference, deposit_date, status, variance_approved, created_at, updated_at)
+        VALUES (${`${tag}-batch`}, 'Aramex', 1200, 150, 0, 1050, ${`${tag}-slip`}, ${inWindowTs}::timestamptz, 'reconciled', false, ${inWindowTs}::timestamptz, ${inWindowTs}::timestamptz)
+        RETURNING id
+      `);
+      createdRemittanceIds.push(Number(batchRes.rows[0].id));
+
+      const metrics = await getDashboardMetrics({
+        payload,
+        user: { id: 999993, roles: ['super_admin'] },
+        now,
+      });
+
+      // Confirmed Order Value: 55*100 (5500) + 700 (cod-courier) + 250 (paymob-in) = 6450 EGP (57 orders)
+      expect(metrics.confirmedOrders?.unavailable).toBe(false);
+      expect(metrics.confirmedOrders?.totalCount).toBe(57);
+      expect(metrics.confirmedOrders?.totalValueEgp).toBe(6450);
+
+      // Recorded Collections: 350 (bank confirmed_amount only) + 250 (paymob-in) + 400 (office) + 1050 (net courier batch) = 2050 EGP
+      expect(metrics.recordedCollections?.unavailable).toBe(false);
+      expect(metrics.recordedCollections?.channels.bankTransfers).toBe(350);
+      expect(metrics.recordedCollections?.channels.paymob).toBe(250);
+      expect(metrics.recordedCollections?.channels.officeCash).toBe(400);
+      expect(metrics.recordedCollections?.channels.courierRemittances).toBe(1050);
+      expect(metrics.recordedCollections?.totalEgp).toBe(2050);
+      expect(metrics.recordedCollections?.incompleteBankTransferCount).toBe(1);
+    } finally {
+      if (createdRemittanceIds.length > 0) {
+        await db.drizzle.execute(
+          sql.raw(`DELETE FROM courier_remittances WHERE id IN (${createdRemittanceIds.join(',')})`)
+        );
+      }
+      if (createdCollectionIds.length > 0) {
+        await db.drizzle.execute(
+          sql.raw(`DELETE FROM payment_collections WHERE id IN (${createdCollectionIds.join(',')})`)
+        );
+      }
+      if (createdTransferIds.length > 0) {
+        await db.drizzle.execute(
+          sql.raw(`DELETE FROM bank_transfers WHERE id IN (${createdTransferIds.join(',')})`)
+        );
+      }
+      if (createdOrderIds.length > 0) {
+        await db.drizzle.execute(
+          sql.raw(`DELETE FROM orders WHERE id IN (${createdOrderIds.join(',')})`)
+        );
+      }
+    }
+  });
+
+  it('enforces Phase 3 RBAC and server-side pre-pagination filtering on /admin/ops-orders', async () => {
+    const db = payload.db as unknown as PostgresAdapter;
+    const tag = `ops-orders-${Date.now()}`;
+    const createdOrderIds: number[] = [];
+
+    try {
+      // Create 5 orders; place the target matching order on the OLDEST timestamp so without pre-pagination filtering it sits on page 3 (with limit=2).
+      const baseMs = Date.now() + 120 * 24 * 60 * 60 * 1000;
+      const targetOrderNumber = `${tag}-target-page3`;
+      for (let i = 0; i < 5; i += 1) {
+        const ts = new Date(baseMs - i * 60_000).toISOString();
+        const orderNum = i === 4 ? targetOrderNumber : `${tag}-filler-${i}`;
+        const orderStatus = i === 4 ? 'confirmed' : 'processing';
+        const r = await db.drizzle.execute(sql`
+          INSERT INTO orders (order_number, amount, currency, order_status, payment_status, payment_method, fulfillment_status, remittance_status, created_at, updated_at)
+          VALUES (${orderNum}, 300, 'EGP', ${orderStatus}, 'unpaid', 'cod', 'unfulfilled', 'pending_collection', ${ts}::timestamptz, ${ts}::timestamptz)
+          RETURNING id
+        `);
+        createdOrderIds.push(Number(r.rows[0].id));
+      }
+
+      // Denied roles
+      for (const deniedRole of ['creative_director', 'marketer', 'catalog_manager', 'customer'] as const) {
+        const denied = await queryOrdersOpsPage({
+          payload,
+          user: { id: 999994, roles: [deniedRole] },
+          searchParams: {},
+        });
+        expect(denied.forbidden).toBe(true);
+      }
+
+      // Permitted role with search + orderStatus filter applied server-side BEFORE pagination (page=1, limit=2)
+      const filteredPage = await queryOrdersOpsPage({
+        payload,
+        user: { id: 999995, roles: ['operations'] },
+        searchParams: {
+          page: '1',
+          limit: '2',
+          search: targetOrderNumber,
+          orderStatus: 'confirmed',
+        },
+      });
+      expect(filteredPage.forbidden).toBe(false);
+      expect(filteredPage.docs.map((d) => d.orderNumber)).toEqual([targetOrderNumber]);
+      expect(filteredPage.totalDocs).toBe(1);
+
+      // Finance can read orders but receives empty physicalJobs (cannot access fulfillment-jobs)
+      const financePage = await queryOrdersOpsPage({
+        payload,
+        user: { id: 999996, roles: ['finance'] },
+        searchParams: { page: '1', limit: '2', search: targetOrderNumber },
+      });
+      expect(financePage.forbidden).toBe(false);
+      expect(financePage.docs).toHaveLength(1);
+      expect(financePage.docs[0].physicalJobs).toEqual([]);
+    } finally {
+      if (createdOrderIds.length > 0) {
+        await db.drizzle.execute(
+          sql.raw(`DELETE FROM orders WHERE id IN (${createdOrderIds.join(',')})`)
+        );
+      }
+    }
+  });
+
+  it('enforces Phase 3 service-track isolation on /admin/ops-service-jobs and allows creative_director transition without orders access', async () => {
+    const db = payload.db as unknown as PostgresAdapter;
+    const tag = `ops-svc-${Date.now()}`;
+    let createdOrderId: number | null = null;
+    let createdJobId: number | null = null;
+
+    try {
+      const orderRes = await db.drizzle.execute(sql`
+        INSERT INTO orders (order_number, amount, currency, order_status, payment_status, payment_method, fulfillment_status, created_at, updated_at)
+        VALUES (${`${tag}-ord`}, 1500, 'EGP', 'confirmed', 'paid', 'bank_transfer', 'unfulfilled', NOW(), NOW())
+        RETURNING id
+      `);
+      createdOrderId = Number(orderRes.rows[0].id);
+
+      const jobRes = await db.drizzle.execute(sql`
+        INSERT INTO fulfillment_jobs (order_id, line_index, track, status, customized, product_title, quantity, created_at, updated_at)
+        VALUES (${createdOrderId}, 0, 'service', 'brief_submitted', false, ${`${tag}-Brand-Identity`}, 1, NOW(), NOW())
+        RETURNING id
+      `);
+      createdJobId = Number(jobRes.rows[0].id);
+
+      // Operations, finance, and customer must be forbidden from /admin/ops-service-jobs
+      for (const deniedRole of ['operations', 'finance', 'customer'] as const) {
+        const denied = await queryServiceJobsOpsPage({
+          payload,
+          user: { id: 999997, roles: [deniedRole] },
+          searchParams: {},
+        });
+        expect(denied.forbidden).toBe(true);
+      }
+
+      // creative_director queries service jobs without needing orders read access
+      const creativeUser = { id: 999998, roles: ['creative_director'] };
+      const svcPage = await queryServiceJobsOpsPage({
+        payload,
+        user: creativeUser,
+        searchParams: { search: `${tag}-Brand-Identity` },
+      });
+      expect(svcPage.forbidden).toBe(false);
+      expect(svcPage.docs).toHaveLength(1);
+      expect(svcPage.docs[0].id).toBe(createdJobId);
+      expect(svcPage.docs[0].nextStatuses).toEqual(['in_progress']);
+
+      // operations cannot transition a service job
+      await expect(
+        transitionJob(payload, {
+          jobId: createdJobId,
+          to: 'in_progress',
+          user: { id: 999999, roles: ['operations'] },
+        })
+      ).rejects.toThrow(/FORBIDDEN_TRACK/);
+
+      // creative_director transitions service job brief_submitted -> in_progress successfully
+      const updatedJob = await transitionJob(payload, {
+        jobId: createdJobId,
+        to: 'in_progress',
+        user: creativeUser,
+      });
+      expect(updatedJob.status).toBe('in_progress');
+    } finally {
+      if (createdJobId !== null) {
+        await db.drizzle.execute(sql`DELETE FROM fulfillment_jobs WHERE id = ${createdJobId}`);
+      }
+      if (createdOrderId !== null) {
+        await db.drizzle.execute(sql`DELETE FROM orders WHERE id = ${createdOrderId}`);
+      }
+    }
+  });
+
+  it('enforces Phase 4 SKU classification, null-vs-zero semantics, and catalog_manager read-only stock RBAC', async () => {
+    const db = payload.db as unknown as PostgresAdapter;
+    const tag = `ops-prod-${Date.now()}`;
+    const createdProductIds: number[] = [];
+    const createdVariantIds: number[] = [];
+    const createdTypeIds: number[] = [];
+    const createdOptionIds: number[] = [];
+    const createdBalanceIds: number[] = [];
+
+    try {
+      // 1. Denied roles
+      for (const deniedRole of ['finance', 'marketer', 'creative_director', 'customer'] as const) {
+        const denied = await queryProductsOpsPage({
+          payload,
+          user: { id: 999801, roles: [deniedRole] },
+          searchParams: {},
+        });
+        expect(denied.forbidden).toBe(true);
+      }
+
+      // 2. Simple physical product with UNINITIALIZED stock (available === null)
+      const simpleNull = await payload.create({
+        collection: 'products',
+        data: {
+          title: `${tag} Simple Null`,
+          slug: `${tag}-simple-null`,
+          sku: `${tag}-SKU-NULL`,
+          productType: 'physical',
+          itemType: 'physical',
+          basePrice: 120,
+          minOrderQuantity: 10,
+          _status: 'published',
+        } as any,
+        overrideAccess: true,
+      });
+      createdProductIds.push(Number(simpleNull.id));
+
+      // 3. Simple physical product with INITIALIZED 0 stock (available === 0)
+      const simpleZero = await payload.create({
+        collection: 'products',
+        data: {
+          title: `${tag} Simple Zero`,
+          slug: `${tag}-simple-zero`,
+          sku: `${tag}-SKU-ZERO`,
+          productType: 'physical',
+          itemType: 'physical',
+          basePrice: 140,
+          minOrderQuantity: 10,
+          _status: 'published',
+        } as any,
+        overrideAccess: true,
+      });
+      createdProductIds.push(Number(simpleZero.id));
+
+      await adjustInventoryStock(payload, {
+        actor: { id: 999802, roles: ['operations'] },
+        sku: `${tag}-SKU-ZERO`,
+        kind: 'opening',
+        quantity: 0,
+        operationKey: `${tag}-open-zero`,
+        reason: 'Phase 4 test zero opening',
+      });
+
+      // 4. Variant parent product + 1 sellable variant SKU with opening balance = 12
+      const vType = await payload.create({
+        collection: 'variantTypes',
+        data: { name: `${tag}_color`, label: 'Color' },
+        overrideAccess: true,
+      });
+      createdTypeIds.push(Number(vType.id));
+
+      const vOption = await payload.create({
+        collection: 'variantOptions',
+        data: { variantType: vType.id, label: 'Black', value: `${tag}_black` },
+        overrideAccess: true,
+      });
+      createdOptionIds.push(Number(vOption.id));
+
+      const parentProd = await payload.create({
+        collection: 'products',
+        data: {
+          title: `${tag} Variant Parent`,
+          slug: `${tag}-var-parent`,
+          sku: `${tag}-SKU-PARENT`,
+          productType: 'physical',
+          itemType: 'physical',
+          enableVariants: true,
+          variantTypes: [vType.id],
+          minOrderQuantity: 10,
+          _status: 'published',
+        } as any,
+        overrideAccess: true,
+      });
+      createdProductIds.push(Number(parentProd.id));
+
+      const variantDoc = await payload.create({
+        collection: 'variants',
+        data: {
+          title: `${tag} Black Variant`,
+          product: parentProd.id,
+          options: [vOption.id],
+          sku: `${tag}-SKU-VAR1`,
+          priceInEGP: 250,
+          _status: 'published',
+        } as any,
+        overrideAccess: true,
+      });
+      createdVariantIds.push(Number(variantDoc.id));
+
+      await adjustInventoryStock(payload, {
+        actor: { id: 999802, roles: ['operations'] },
+        sku: `${tag}-SKU-VAR1`,
+        kind: 'opening',
+        quantity: 12,
+        operationKey: `${tag}-open-var1`,
+        reason: 'Phase 4 test variant opening',
+      });
+
+      // 5. Fixed digital service product
+      const serviceProd = await payload.create({
+        collection: 'products',
+        data: {
+          title: `${tag} Digital Service`,
+          slug: `${tag}-svc`,
+          sku: `${tag}-SKU-SVC`,
+          productType: 'fixed_service',
+          itemType: 'service',
+          basePrice: 3000,
+          minOrderQuantity: 1,
+          _status: 'published',
+        } as any,
+        overrideAccess: true,
+      });
+      createdProductIds.push(Number(serviceProd.id));
+
+      // Query as catalog_manager (read-only allowed)
+      const catalogPage = await queryProductsOpsPage({
+        payload,
+        user: { id: 999803, roles: ['catalog_manager'] },
+        searchParams: { search: tag },
+      });
+      expect(catalogPage.forbidden).toBe(false);
+      expect(catalogPage.docs).toHaveLength(4);
+
+      const nullRow = catalogPage.docs.find((d) => d.id === simpleNull.id)!;
+      const zeroRow = catalogPage.docs.find((d) => d.id === simpleZero.id)!;
+      const parentRow = catalogPage.docs.find((d) => d.id === parentProd.id)!;
+      const svcRow = catalogPage.docs.find((d) => d.id === serviceProd.id)!;
+
+      expect(nullRow.stockTrackable).toBe(true);
+      expect(nullRow.available).toBeNull();
+      expect(zeroRow.stockTrackable).toBe(true);
+      expect(zeroRow.available).toBe(0);
+      expect(formatStockStateAr(null, true).label).not.toBe(formatStockStateAr(0, true).label);
+      expect(formatStockStateAr(null, true).label).toContain('غير مهيأ');
+      expect(formatStockStateAr(0, true).label).toContain('نفد المخزون');
+
+      // Parent with variants has stockTrackable=false; its variant SKU has stockTrackable=true & balance=12
+      expect(parentRow.hasVariants).toBe(true);
+      expect(parentRow.stockTrackable).toBe(false);
+      expect(parentRow.variants).toHaveLength(1);
+      expect(parentRow.variants[0].stockTrackable).toBe(true);
+      expect(parentRow.variants[0].available).toBe(12);
+
+      // Service product has stockTrackable=false
+      expect(svcRow.productType).toBe('fixed_service');
+      expect(svcRow.stockTrackable).toBe(false);
+      expect(formatStockStateAr(null, false).label).toBe('لا يُدار بالمخزون');
+
+      // catalog_manager cannot mutate inventory stock
+      await expect(
+        adjustInventoryStock(payload, {
+          actor: { id: 999803, roles: ['catalog_manager'] },
+          sku: `${tag}-SKU-VAR1`,
+          kind: 'adjustment',
+          quantity: 5,
+          operationKey: `${tag}-forbidden-adj`,
+          reason: 'Should fail for catalog_manager',
+        })
+      ).rejects.toThrow(/FORBIDDEN_INVENTORY_ACCESS/);
+    } finally {
+      if (createdProductIds.length > 0) {
+        const pBalRes = await db.drizzle.execute(
+          sql.raw(`SELECT id FROM inventory_balances WHERE target_type = 'product' AND target_id IN (${createdProductIds.join(',')})`)
+        );
+        for (const r of pBalRes.rows) createdBalanceIds.push(Number(r.id));
+      }
+      if (createdVariantIds.length > 0) {
+        const vBalRes = await db.drizzle.execute(
+          sql.raw(`SELECT id FROM inventory_balances WHERE target_type = 'variant' AND target_id IN (${createdVariantIds.join(',')})`)
+        );
+        for (const r of vBalRes.rows) createdBalanceIds.push(Number(r.id));
+      }
+      if (createdBalanceIds.length > 0) {
+        await db.drizzle.execute(
+          sql.raw(`DELETE FROM inventory_movements WHERE balance_id IN (${createdBalanceIds.join(',')})`)
+        );
+        await db.drizzle.execute(
+          sql.raw(`DELETE FROM inventory_balances WHERE id IN (${createdBalanceIds.join(',')})`)
+        );
+      }
+      if (createdVariantIds.length > 0) {
+        await db.drizzle.execute(
+          sql.raw(`DELETE FROM catalog_sku_claims WHERE collection = 'variants' AND record_id IN (${createdVariantIds.join(',')})`)
+        );
+        await db.drizzle.execute(
+          sql.raw(`DELETE FROM variants WHERE id IN (${createdVariantIds.join(',')})`)
+        );
+      }
+      if (createdProductIds.length > 0) {
+        await db.drizzle.execute(
+          sql.raw(`DELETE FROM catalog_sku_claims WHERE collection = 'products' AND record_id IN (${createdProductIds.join(',')})`)
+        );
+        await db.drizzle.execute(
+          sql.raw(`DELETE FROM products WHERE id IN (${createdProductIds.join(',')})`)
+        );
+      }
+      if (createdOptionIds.length > 0) {
+        await db.drizzle.execute(
+          sql.raw(`DELETE FROM variant_options WHERE id IN (${createdOptionIds.join(',')})`)
+        );
+      }
+      if (createdTypeIds.length > 0) {
+        await db.drizzle.execute(
+          sql.raw(`DELETE FROM variant_types WHERE id IN (${createdTypeIds.join(',')})`)
+        );
+      }
+    }
+  });
+
+  it('enforces Phase 5 blog RBAC and detects simultaneous published + newer draft versions cleanly', async () => {
+    const tag = `ops-post-${Date.now()}`;
+    const createdPostIds: Array<string | number> = [];
+
+    try {
+      // Denied roles
+      for (const deniedRole of ['operations', 'finance', 'catalog_manager', 'creative_director', 'customer'] as const) {
+        const denied = await queryPostsOpsPage({
+          payload,
+          user: { id: 999701, roles: [deniedRole] },
+          searchParams: {},
+        });
+        expect(denied.forbidden).toBe(true);
+      }
+
+      // 1. Create a published post
+      const publishedPost = await payload.create({
+        collection: 'blog-posts',
+        locale: 'ar',
+        data: {
+          title: `${tag} مقال منشور`,
+          slug: `${tag}-published`,
+          author: 'فريق موهبة',
+          category: 'branding',
+          excerpt: 'ملخص المقال',
+          coverImageAlt: 'وصف الصورة',
+          content: 'محتوى المقال المنشور',
+          _status: 'published',
+        } as any,
+        overrideAccess: true,
+      });
+      createdPostIds.push(publishedPost.id);
+
+      // 2. Save a newer draft version on top of the published post
+      await payload.update({
+        collection: 'blog-posts',
+        id: publishedPost.id,
+        locale: 'ar',
+        draft: true,
+        data: {
+          title: `${tag} مقال منشور (مسودة أحدث)`,
+          _status: 'draft',
+        } as any,
+        overrideAccess: true,
+      });
+
+      // 3. Create a draft-only post
+      const draftPost = await payload.create({
+        collection: 'blog-posts',
+        locale: 'ar',
+        draft: true,
+        data: {
+          title: `${tag} مسودة فقط`,
+          slug: `${tag}-draft-only`,
+          author: 'فريق موهبة',
+          category: 'marketing',
+          excerpt: 'ملخص المسودة',
+          coverImageAlt: 'وصف صورة المسودة',
+          content: 'محتوى المسودة',
+          _status: 'draft',
+        } as any,
+        overrideAccess: true,
+      });
+      createdPostIds.push(draftPost.id);
+
+      const marketerPage = await queryPostsOpsPage({
+        payload,
+        user: { id: 999702, roles: ['marketer'] },
+        searchParams: { search: tag },
+      });
+      expect(marketerPage.forbidden).toBe(false);
+      expect(marketerPage.docs).toHaveLength(2);
+
+      const mixedRow = marketerPage.docs.find((d) => d.id === publishedPost.id)!;
+      const draftRow = marketerPage.docs.find((d) => d.id === draftPost.id)!;
+
+      expect(mixedRow.publishState).toBe('published_with_draft');
+      expect(mixedRow.hasPublishedVersion).toBe(true);
+      expect(formatPostStateAr(mixedRow.publishState).label).toBe('منشور + مسودة أحدث');
+
+      expect(draftRow.publishState).toBe('draft');
+      expect(draftRow.hasPublishedVersion).toBe(false);
+      expect(formatPostStateAr(draftRow.publishState).label).toBe('مسودة');
+    } finally {
+      for (const id of createdPostIds) {
+        await payload.delete({
+          collection: 'blog-posts',
+          id,
+          overrideAccess: true,
+        }).catch(() => undefined);
+      }
+    }
+  });
+
+  it('enforces Phase 6 finance RBAC, pre-pagination pending filtering (>100 rows), pagination sync, and role-gated nav badges', async () => {
+    const db = payload.db as unknown as PostgresAdapter;
+    const tag = `ops-fin-${Date.now()}`;
+    let createdOrderId: number | null = null;
+    const createdTransferIds: number[] = [];
+
+    try {
+      // 1. Denied roles for bank transfer verification
+      for (const deniedRole of ['operations', 'marketer', 'catalog_manager', 'creative_director', 'customer'] as const) {
+        const denied = await queryFinanceTransfersPage({
+          payload,
+          user: { id: 999601, roles: [deniedRole] },
+          searchParams: {},
+        });
+        expect(denied.forbidden).toBe(true);
+      }
+
+      // 2. Insert 1 order + 105 bank transfers: oldest row is pending_verification, 104 newer rows are approved
+      const ordRes = await db.drizzle.execute(sql`
+        INSERT INTO orders (order_number, amount, currency, order_status, payment_status, payment_method, fulfillment_status, created_at, updated_at)
+        VALUES (${`${tag}-ord`}, 500, 'EGP', 'confirmed', 'pending_verification', 'bank_transfer', 'unfulfilled', NOW(), NOW())
+        RETURNING id
+      `);
+      createdOrderId = Number(ordRes.rows[0].id);
+
+      const baseMs = Date.now() - 10 * 24 * 60 * 60 * 1000;
+      const oldestTs = new Date(baseMs - 200 * 60_000).toISOString();
+      const oldPendingRes = await db.drizzle.execute(sql`
+        INSERT INTO bank_transfers (order_id, claimed_amount, bank_reference_code, status, created_at, updated_at)
+        VALUES (${createdOrderId}, 500, ${`${tag}-OLD-PENDING`}, 'pending_verification', ${oldestTs}::timestamptz, ${oldestTs}::timestamptz)
+        RETURNING id
+      `);
+      const oldPendingId = Number(oldPendingRes.rows[0].id);
+      createdTransferIds.push(oldPendingId);
+
+      // Insert 104 newer approved transfers in a single bulk SQL insert
+      const valueRows = Array.from({ length: 104 }, (_, idx) => {
+        const ts = new Date(baseMs + idx * 1000).toISOString();
+        return sql`(${createdOrderId}, 500, 500, ${`${tag}-APP-${idx}`}, 'approved', ${ts}::timestamptz, ${ts}::timestamptz, ${ts}::timestamptz)`;
+      });
+      const bulkAppRes = await db.drizzle.execute(sql`
+        INSERT INTO bank_transfers (order_id, claimed_amount, confirmed_amount, bank_reference_code, status, verified_at, created_at, updated_at)
+        VALUES ${sql.join(valueRows, sql`, `)}
+        RETURNING id
+      `);
+      for (const row of bulkAppRes.rows) {
+        createdTransferIds.push(Number(row.id));
+      }
+
+      const financeUser = { id: 999602, roles: ['finance'] };
+
+      // Pre-pagination filtering MUST surface the old pending transfer even though 104 newer approved transfers exist
+      const pendingPage = await queryFinanceTransfersPage({
+        payload,
+        user: financeUser,
+        searchParams: { tab: 'pending', page: '1', limit: '15' },
+      });
+      expect(pendingPage.forbidden).toBe(false);
+      expect(pendingPage.tab).toBe('pending');
+      expect(pendingPage.docs.some((d) => Number(d.id) === oldPendingId)).toBe(true);
+
+      // History tab pagination: page 2 must return distinct records from page 1
+      const histPage1 = await queryFinanceTransfersPage({
+        payload,
+        user: financeUser,
+        searchParams: { tab: 'history', page: '1', limit: '15' },
+      });
+      const histPage2 = await queryFinanceTransfersPage({
+        payload,
+        user: financeUser,
+        searchParams: { tab: 'history', page: '2', limit: '15' },
+      });
+      expect(histPage1.docs).toHaveLength(15);
+      expect(histPage2.docs).toHaveLength(15);
+      expect(histPage2.page).toBe(2);
+      const page1Ids = new Set(histPage1.docs.map((d) => String(d.id)));
+      for (const item of histPage2.docs) {
+        expect(page1Ids.has(String(item.id))).toBe(false);
+      }
+
+      // 3. Role-gated live sidebar nav badges
+      const opsBadges = await getAdminNavBadges({ payload, user: { id: 999603, roles: ['operations'] } });
+      expect(typeof opsBadges.pendingOrders).toBe('number');
+      expect(opsBadges.pendingTransfers).toBeUndefined();
+      expect(opsBadges.newInquiries).toBeUndefined();
+
+      const marketerBadges = await getAdminNavBadges({ payload, user: { id: 999604, roles: ['marketer'] } });
+      expect(typeof marketerBadges.newInquiries).toBe('number');
+      expect(marketerBadges.pendingOrders).toBeUndefined();
+      expect(marketerBadges.pendingTransfers).toBeUndefined();
+
+      const finBadges = await getAdminNavBadges({ payload, user: financeUser });
+      expect(typeof finBadges.pendingOrders).toBe('number');
+      expect(typeof finBadges.pendingTransfers).toBe('number');
+      expect(finBadges.newInquiries).toBeUndefined();
+
+      expect(await getAdminNavBadges({ payload, user: { id: 999605, roles: ['customer'] } })).toEqual({});
+      expect(await getAdminNavBadges({ payload, user: null })).toEqual({});
+    } finally {
+      if (createdTransferIds.length > 0) {
+        await db.drizzle.execute(
+          sql.raw(`DELETE FROM bank_transfers WHERE id IN (${createdTransferIds.join(',')})`)
+        );
+      }
+      if (createdOrderId !== null) {
+        await db.drizzle.execute(sql`DELETE FROM orders WHERE id = ${createdOrderId}`);
+      }
+    }
+  });
+});

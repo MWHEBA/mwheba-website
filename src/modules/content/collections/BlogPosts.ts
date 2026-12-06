@@ -5,8 +5,8 @@ import { generatePreviewToken } from '../lib/previewTokens';
 export const BlogPosts: CollectionConfig = {
   slug: 'blog-posts',
   labels: {
-    singular: 'Blog Post',
-    plural: 'Blog Posts',
+    singular: { ar: 'مقال', en: 'Blog Post' },
+    plural: { ar: 'المقالات', en: 'Blog Posts' },
   },
   admin: {
     useAsTitle: 'title',

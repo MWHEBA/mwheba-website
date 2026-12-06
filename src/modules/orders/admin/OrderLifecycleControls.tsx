@@ -25,6 +25,11 @@ const statusLabels: Record<string, [string, string]> = {
 
 export function OrderLifecycleControls() {
   const { id } = useDocumentInfo();
+  if (!id) return null;
+  return <OrderLifecyclePanel orderId={id} />;
+}
+
+export function OrderLifecyclePanel({ orderId: id }: { orderId: string | number }) {
   const { user } = useAuth<User>();
   const { config } = useConfig();
   const { i18n } = useTranslation();

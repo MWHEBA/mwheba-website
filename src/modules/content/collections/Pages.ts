@@ -6,8 +6,8 @@ import { generatePreviewToken } from '../lib/previewTokens';
 export const Pages: CollectionConfig = {
   slug: 'pages',
   labels: {
-    singular: 'Page',
-    plural: 'Pages',
+    singular: { ar: 'صفحة', en: 'Page' },
+    plural: { ar: 'الصفحات', en: 'Pages' },
   },
   admin: {
     useAsTitle: 'title',

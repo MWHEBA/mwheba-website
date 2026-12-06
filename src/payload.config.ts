@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { lexicalEditor } from '@payloadcms/richtext-lexical';
 import { ecommercePlugin } from '@payloadcms/plugin-ecommerce';
+import { ar } from '@payloadcms/translations/languages/ar';
 
 import { Users } from './modules/identity/collections/Users';
 import { SecurityAuditLogs } from './modules/identity/collections/SecurityAuditLogs';
@@ -36,6 +37,7 @@ import { ShippingZones } from './modules/orders/collections/ShippingZones';
 import { Coupons } from './modules/orders/collections/Coupons';
 import { ordersCollectionOverride } from './modules/orders/collections/OrdersOverride';
 import { inventoryEndpoints } from './modules/inventory/endpoints/inventory';
+import { adminNavBadgesEndpoint } from './modules/admin/endpoints/navBadges';
 import { paymobWebhookHandler } from './modules/payments/endpoints/paymobWebhook';
 import { signPrivateMedia, downloadPrivateMedia } from './modules/customization/endpoints/privateMedia';
 
@@ -68,11 +70,32 @@ export default buildConfig({
         dashboard: {
           Component: '@/modules/admin/views/DashboardView#DashboardView',
         },
+        opsOrders: {
+          Component: '@/modules/admin/views/OrdersOpsView#OrdersOpsView',
+          path: '/ops-orders',
+        },
+        opsServiceJobs: {
+          Component: '@/modules/admin/views/ServiceJobsOpsView#ServiceJobsOpsView',
+          path: '/ops-service-jobs',
+        },
+        opsProducts: {
+          Component: '@/modules/admin/views/ProductsOpsView#ProductsOpsView',
+          path: '/ops-products',
+        },
+        opsPosts: {
+          Component: '@/modules/admin/views/PostsOpsView#PostsOpsView',
+          path: '/ops-posts',
+        },
+        opsFinance: {
+          Component: '@/modules/admin/views/FinanceOpsView#FinanceOpsView',
+          path: '/ops-finance',
+        },
       },
     },
   },
   endpoints: [
     ...inventoryEndpoints,
+    adminNavBadgesEndpoint,
     { path: '/private-media/:id/sign', method: 'post', handler: signPrivateMedia },
     { path: '/private-media/:id/download', method: 'get', handler: downloadPrivateMedia },
     {
@@ -115,6 +138,10 @@ export default buildConfig({
     ShippingZones,
     Coupons,
   ],
+  i18n: {
+    fallbackLanguage: 'ar',
+    supportedLanguages: { ar },
+  },
   localization: {
     locales: [
       {

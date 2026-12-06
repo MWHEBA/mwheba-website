@@ -19,7 +19,7 @@ export function CodOrderControls() {
   return <CodOrderPanel key={id} orderId={id} canManageReturns={hasRole(user, ['operations', 'super_admin'])} />;
 }
 
-function CodOrderPanel({ orderId, canManageReturns }: { orderId: string | number; canManageReturns: boolean }) {
+export function CodOrderPanel({ orderId, canManageReturns }: { orderId: string | number; canManageReturns: boolean }) {
   const { config } = useConfig();
   const router = useRouter();
   const { label, locale, direction, toggle, status, amount, date } = useCodLocale();

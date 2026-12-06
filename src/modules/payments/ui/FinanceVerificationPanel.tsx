@@ -13,7 +13,7 @@
  * - Arabic / English bilingual UI copy.
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 export interface BankTransferItem {
   id: string | number;
@@ -38,6 +38,7 @@ interface FinanceVerificationPanelProps {
   authToken?: string;
   onVerificationComplete?: (transferId: string | number, action: 'approve' | 'reject', result: any) => void;
   locale?: 'ar' | 'en';
+  initialTab?: 'pending' | 'history';
 }
 
 export function FinanceVerificationPanel({
@@ -45,15 +46,33 @@ export function FinanceVerificationPanel({
   authToken,
   onVerificationComplete,
   locale = 'ar',
+  initialTab = 'pending',
 }: FinanceVerificationPanelProps) {
   const isArabic = locale === 'ar';
   const [transfers, setTransfers] = useState<BankTransferItem[]>(initialTransfers);
-  const [activeTab, setActiveTab] = useState<'pending' | 'history'>('pending');
+  const [activeTab, setActiveTab] = useState<'pending' | 'history'>(initialTab);
 
   // Per-transfer form state
   const [selectedTransferId, setSelectedTransferId] = useState<string | number | null>(
-    initialTransfers.find((t) => t.status === 'pending_verification')?.id || null
+    (initialTab === 'pending'
+      ? initialTransfers.find((t) => t.status === 'pending_verification')?.id
+      : initialTransfers[0]?.id) || null
   );
+
+  useEffect(() => {
+    setTransfers(initialTransfers);
+    setActiveTab(initialTab);
+    setSelectedTransferId((prev) => {
+      if (prev != null && initialTransfers.some((t) => String(t.id) === String(prev))) {
+        return prev;
+      }
+      return (
+        (initialTab === 'pending'
+          ? initialTransfers.find((t) => t.status === 'pending_verification')?.id
+          : initialTransfers[0]?.id) || null
+      );
+    });
+  }, [initialTransfers, initialTab]);
   const [confirmedAmount, setConfirmedAmount] = useState<string>('');
   const [reconciliationCode, setReconciliationCode] = useState<string>('');
   const [rejectionReason, setRejectionReason] = useState<string>('');

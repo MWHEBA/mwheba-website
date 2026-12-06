@@ -41,7 +41,7 @@ export interface QuickCreateItem {
   roles: UserRole[];
 }
 
-const ALL_STAFF: UserRole[] = [
+export const ALL_STAFF_ROLES: UserRole[] = [
   'super_admin',
   'operations',
   'catalog_manager',
@@ -49,6 +49,14 @@ const ALL_STAFF: UserRole[] = [
   'creative_director',
   'finance',
 ];
+
+export const CAN_READ_ORDERS_ROLES: UserRole[] = ['super_admin', 'operations', 'finance'];
+export const CAN_READ_FINANCE_METRICS_ROLES: UserRole[] = ['super_admin', 'finance'];
+export const CAN_READ_INQUIRIES_ROLES: UserRole[] = ['super_admin', 'marketer'];
+export const CAN_READ_INVENTORY_ROLES: UserRole[] = ['super_admin', 'operations', 'catalog_manager'];
+export const CAN_READ_PRODUCTS_ROLES: UserRole[] = ['super_admin', 'catalog_manager', 'operations'];
+export const CAN_READ_POSTS_ROLES: UserRole[] = ['super_admin', 'marketer'];
+export const CAN_READ_CUSTOMERS_ROLES: UserRole[] = ['super_admin', 'finance'];
 
 export const ROLE_LABELS_AR: Record<UserRole, string> = {
   super_admin: 'مدير النظام',
@@ -85,7 +93,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         label: 'الرئيسية',
         href: '/admin',
         icon: 'dashboard',
-        roles: ALL_STAFF,
+        roles: ALL_STAFF_ROLES,
       },
     ],
   },
@@ -96,24 +104,31 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       {
         id: 'orders',
         label: 'الطلبات والأوردرات',
-        href: '/admin/collections/orders',
+        href: '/admin/ops-orders',
         icon: 'orders',
-        roles: ['super_admin', 'operations', 'finance', 'creative_director'],
+        roles: CAN_READ_ORDERS_ROLES,
         badgeKey: 'pendingOrders',
       },
       {
         id: 'fulfillment',
-        label: 'التنفيذ والـ Briefs',
+        label: 'مهام التنفيذ المادي',
         href: '/admin/collections/fulfillment-jobs',
         icon: 'fulfillment',
-        roles: ['super_admin', 'operations', 'creative_director'],
+        roles: ['super_admin', 'operations'],
+      },
+      {
+        id: 'service-jobs',
+        label: 'مهام الخدمات والـ Briefs',
+        href: '/admin/ops-service-jobs',
+        icon: 'fulfillment',
+        roles: ['super_admin', 'creative_director'],
       },
       {
         id: 'products',
         label: 'المنتجات والمخزون',
-        href: '/admin/collections/products',
+        href: '/admin/ops-products',
         icon: 'products',
-        roles: ['super_admin', 'catalog_manager', 'operations'],
+        roles: CAN_READ_PRODUCTS_ROLES,
       },
       {
         id: 'categories',
@@ -147,14 +162,14 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         label: 'الصفحات',
         href: '/admin/collections/pages',
         icon: 'pages',
-        roles: ['super_admin', 'marketer'],
+        roles: CAN_READ_POSTS_ROLES,
       },
       {
         id: 'blog-posts',
         label: 'المقالات',
-        href: '/admin/collections/blog-posts',
+        href: '/admin/ops-posts',
         icon: 'posts',
-        roles: ['super_admin', 'marketer'],
+        roles: CAN_READ_POSTS_ROLES,
       },
       {
         id: 'portfolio',
@@ -175,7 +190,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         label: 'الاستفسارات',
         href: '/admin/collections/inquiries',
         icon: 'inquiries',
-        roles: ['super_admin', 'marketer', 'operations'],
+        roles: CAN_READ_INQUIRIES_ROLES,
         badgeKey: 'newInquiries',
       },
     ],
@@ -187,17 +202,17 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       {
         id: 'bank-transfers',
         label: 'التحويلات البنكية',
-        href: '/admin/collections/bank-transfers',
+        href: '/admin/ops-finance',
         icon: 'bank',
-        roles: ['super_admin', 'finance'],
+        roles: CAN_READ_FINANCE_METRICS_ROLES,
         badgeKey: 'pendingTransfers',
       },
       {
         id: 'courier-remittances',
         label: 'تسويات المناديب (COD)',
-        href: '/admin/collections/courier-remittances',
+        href: '/admin/ops-finance',
         icon: 'remittance',
-        roles: ['super_admin', 'finance', 'operations'],
+        roles: CAN_READ_FINANCE_METRICS_ROLES,
       },
     ],
   },
@@ -210,7 +225,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         label: 'المستخدمون والصلاحيات',
         href: '/admin/collections/users',
         icon: 'users',
-        roles: ['super_admin', 'finance'],
+        roles: CAN_READ_CUSTOMERS_ROLES,
       },
       {
         id: 'merchant-profile',

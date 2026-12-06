@@ -4,12 +4,17 @@ import { useAuth } from '@payloadcms/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useState, type FormEvent } from 'react';
+import { hasRole } from '@/modules/identity/access/roles';
 import type { User } from '@/payload-types';
-import { filterQuickCreateForUser, getPrimaryRoleLabelAr } from '../config/navigation';
+import {
+  CAN_READ_ORDERS_ROLES,
+  filterQuickCreateForUser,
+  getPrimaryRoleLabelAr,
+} from '../config/navigation';
 import { AdminIcon } from './AdminIcon';
 
 /**
- * Global Arabic RTL top bar rendered above admin views with quick search,
+ * Global Arabic RTL top bar rendered above admin views with role-gated order search,
  * "+ إضافة جديد" menu, and current user badge.
  */
 export function AdminHeader() {
@@ -20,6 +25,7 @@ export function AdminHeader() {
 
   if (!user) return null;
 
+  const canSearchOrders = hasRole(user, CAN_READ_ORDERS_ROLES);
   const quickItems = filterQuickCreateForUser(user);
   const displayName = user.name?.trim() || user.email?.split('@')[0] || 'مستخدم';
   const roleLabel = getPrimaryRoleLabelAr(user);
@@ -27,29 +33,32 @@ export function AdminHeader() {
 
   function handleSearch(event: FormEvent) {
     event.preventDefault();
+    if (!canSearchOrders) return;
     const q = searchTerm.trim();
     if (!q) return;
-    router.push(`/admin/collections/orders?search=${encodeURIComponent(q)}`);
+    router.push(`/admin/ops-orders?search=${encodeURIComponent(q)}`);
   }
 
   return (
     <header className="mwheba-adm-header">
-      <form className="mwheba-adm-header__search-wrap" onSubmit={handleSearch}>
-        <span className="mwheba-adm-header__search-icon" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="11" cy="11" r="8" />
-            <path d="M21 21l-4.35-4.35" />
-          </svg>
-        </span>
-        <input
-          type="search"
-          className="mwheba-adm-header__search-input"
-          placeholder="البحث في الطلبات..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          aria-label="البحث في الطلبات"
-        />
-      </form>
+      {canSearchOrders ? (
+        <form className="mwheba-adm-header__search-wrap" onSubmit={handleSearch}>
+          <span className="mwheba-adm-header__search-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="M21 21l-4.35-4.35" />
+            </svg>
+          </span>
+          <input
+            type="search"
+            className="mwheba-adm-header__search-input"
+            placeholder="البحث في الطلبات..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            aria-label="البحث في الطلبات"
+          />
+        </form>
+      ) : null}
 
       <div className="mwheba-adm-header__actions">
         {quickItems.length > 0 ? (
