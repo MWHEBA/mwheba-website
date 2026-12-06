@@ -3,47 +3,51 @@ import type { Block } from 'payload';
 export const ClientsLogoBlock: Block = {
   slug: 'clientsLogo',
   labels: {
-    singular: 'Clients Logo Grid',
-    plural: 'Clients Logo Grids',
+    singular: { ar: 'شبكة شعارات العملاء', en: 'Clients Logo Grid' },
+    plural: { ar: 'شبكات شعارات العملاء', en: 'Clients Logo Grids' },
   },
   fields: [
     {
       name: 'eyebrow',
       type: 'text',
-      label: 'Section Eyebrow',
+      label: { ar: 'العنوان التمهيدي', en: 'Section Eyebrow' },
     },
     {
       name: 'title',
       type: 'text',
-      label: 'Section Title',
+      label: { ar: 'عنوان القسم', en: 'Section Title' },
     },
     {
       name: 'subtitle',
       type: 'textarea',
-      label: 'Supporting Description',
+      label: { ar: 'الوصف الداعم', en: 'Supporting Description' },
     },
     {
       name: 'logos',
       type: 'array',
-      label: 'Partner / Client Logos',
+      label: { ar: 'شعارات الشركاء والعملاء', en: 'Partner / Client Logos' },
+      labels: {
+        singular: { ar: 'شعار عميل', en: 'Client Logo' },
+        plural: { ar: 'شعارات الشركاء والعملاء', en: 'Partner / Client Logos' },
+      },
       minRows: 1,
       fields: [
         {
           name: 'clientName',
           type: 'text',
           required: true,
-          label: 'Client Name',
+          label: { ar: 'اسم العميل', en: 'Client Name' },
         },
         {
           name: 'logoImage',
           type: 'upload',
           relationTo: 'media',
-          label: 'Logo Mark (SVG or High-Res PNG)',
+          label: { ar: 'ملف الشعار (SVG أو PNG عالي الدقة)', en: 'Logo Mark (SVG or High-Res PNG)' },
         },
         {
           name: 'websiteUrl',
           type: 'text',
-          label: 'Website URL (Optional)',
+          label: { ar: 'رابط الموقع (اختياري)', en: 'Website URL (Optional)' },
         },
       ],
     },

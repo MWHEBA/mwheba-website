@@ -54,8 +54,28 @@ export const FulfillmentJobs: CollectionConfig = {
     delete: () => false,
   },
   fields: [
-    { name: 'order', type: 'relationship', relationTo: 'orders', label: { ar: 'الطلب', en: 'Order' }, required: true, index: true },
-    { name: 'lineIndex', type: 'number', label: { ar: 'رقم البند', en: 'Line Index' }, required: true },
+    {
+      name: 'order',
+      type: 'relationship',
+      relationTo: 'orders',
+      label: { ar: 'الطلب', en: 'Order' },
+      required: true,
+      index: true,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+      },
+    },
+    {
+      name: 'lineIndex',
+      type: 'number',
+      label: { ar: 'رقم البند', en: 'Line Index' },
+      required: true,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+      },
+    },
     {
       name: 'track',
       type: 'select',
@@ -66,6 +86,8 @@ export const FulfillmentJobs: CollectionConfig = {
         { label: { ar: 'خدمة إبداعية', en: 'Service Intake' }, value: 'service' },
       ],
       admin: {
+        position: 'sidebar',
+        readOnly: true,
         components: {
           Cell: '@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell',
         },
@@ -82,6 +104,8 @@ export const FulfillmentJobs: CollectionConfig = {
         value,
       })),
       admin: {
+        position: 'sidebar',
+        readOnly: true,
         components: {
           Cell: '@/modules/admin/components/cells/StatusBadgeCell#StatusBadgeCell',
         },
@@ -93,24 +117,32 @@ export const FulfillmentJobs: CollectionConfig = {
       label: { ar: 'مخصّص بتصميم', en: 'Customized' },
       defaultValue: false,
       admin: {
+        position: 'sidebar',
+        readOnly: true,
         components: {
           Cell: '@/modules/admin/components/cells/BooleanBadgeCell#BooleanBadgeCell',
         },
       },
     },
     {
+      type: 'row',
+      fields: [
+        { name: 'productTitle', type: 'text', label: { ar: 'اسم المنتج / الخدمة', en: 'Product Title' } },
+        { name: 'quantity', type: 'number', label: { ar: 'الكمية', en: 'Quantity' } },
+      ],
+    },
+    {
       name: 'artworkAssetId',
       type: 'text',
       label: { ar: 'مرجع ملف التصميم', en: 'Artwork Asset ID' },
       admin: {
+        readOnly: true,
         description: {
           ar: 'مرجع ملف التصميم (ملف خاص؛ استخدم رابط التحميل الموقّع).',
           en: 'Artwork asset reference (private file; use the signed link endpoint).',
         },
       },
     },
-    { name: 'productTitle', type: 'text', label: { ar: 'اسم المنتج / الخدمة', en: 'Product Title' } },
-    { name: 'quantity', type: 'number', label: { ar: 'الكمية', en: 'Quantity' } },
     { name: 'printingNotes', type: 'textarea', label: { ar: 'ملاحظات الطباعة والتنفيذ', en: 'Printing Notes' } },
     {
       name: 'statusHistory',

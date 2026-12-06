@@ -1,5 +1,6 @@
 import { APIError, type Access, type CollectionBeforeChangeHook, type CollectionConfig } from 'payload';
 import { hasRole } from '@/modules/identity/access/roles';
+import { localizeEgpCurrencyOptions } from '@/modules/admin/lib/formatters';
 import { isRetiredCart } from '../services/cartStorage';
 
 export const cartItemMatcher = ({ existingItem, newItem }: any) => {
@@ -57,29 +58,52 @@ export const cartsCollectionOverride = ({
       {
         name: 'artworkAssetId',
         type: 'text',
-        admin: { description: 'Attached customer vector logo / artwork reference' },
+        label: { ar: 'مرجع ملف التصميم', en: 'Artwork Asset ID' },
+        admin: {
+          description: {
+            ar: 'مرجع ملف الشعار أو التصميم المرفق من العميل.',
+            en: 'Attached customer vector logo / artwork reference',
+          },
+        },
       },
       {
         name: 'printingNotes',
         type: 'textarea',
-        admin: { description: 'Specific customization notes for this line' },
+        label: { ar: 'ملاحظات الطباعة والتخصيص', en: 'Printing Notes' },
+        admin: {
+          description: {
+            ar: 'تعليمات التخصيص والطباعة الخاصة بهذا البند.',
+            en: 'Specific customization notes for this line',
+          },
+        },
       },
       {
         name: 'customizationFee',
         type: 'number',
+        label: { ar: 'رسوم التخصيص والطباعة (ج.م)', en: 'Customization Fee (EGP)' },
         defaultValue: 0,
-        admin: { description: 'Itemized separate printing fee for this line' },
+        admin: {
+          description: {
+            ar: 'رسوم الطباعة المفصّلة للوحدة في هذا البند.',
+            en: 'Itemized separate printing fee for this line',
+          },
+        },
       }
     );
   }
+  defaultCollection.fields = localizeEgpCurrencyOptions(defaultCollection.fields);
   defaultCollection.fields.push({
     name: 'appliedOperations',
     type: 'json',
+    label: { ar: 'العمليات المنفّذة (Idempotency)', en: 'Applied Operations' },
     defaultValue: [],
     access: { create: () => false, update: () => false },
     admin: {
       readOnly: true,
-      description: 'Independent idempotency operation keys applied to this cart',
+      description: {
+        ar: 'مفاتيح العمليات المستقلة المطبّقة على السلة لمنع التكرار.',
+        en: 'Independent idempotency operation keys applied to this cart',
+      },
     },
   });
   return defaultCollection;

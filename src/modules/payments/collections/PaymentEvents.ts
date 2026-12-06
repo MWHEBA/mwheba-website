@@ -38,7 +38,10 @@ export const PaymentEvents: CollectionConfig = {
       required: true,
       unique: true,
       admin: {
-        description: 'Deduplication key: ${obj.id}_${obj.success}_${obj.pending}_${obj.txn_response_code}',
+        description: {
+          ar: 'مفتاح منع التكرار الفريد للحدث الوارد من البوابة.',
+          en: 'Deduplication key: ${obj.id}_${obj.success}_${obj.pending}_${obj.txn_response_code}',
+        },
       },
     },
     {
@@ -47,7 +50,10 @@ export const PaymentEvents: CollectionConfig = {
       label: { ar: 'معرّف المعاملة', en: 'Provider Transaction ID' },
       required: true,
       admin: {
-        description: 'Paymob gateway transaction ID (obj.id)',
+        description: {
+          ar: 'رقم المعاملة في بوابة الدفع (Paymob obj.id).',
+          en: 'Paymob gateway transaction ID (obj.id)',
+        },
       },
     },
     {
@@ -71,19 +77,23 @@ export const PaymentEvents: CollectionConfig = {
     {
       name: 'order',
       type: 'relationship',
+      label: { ar: 'الطلب', en: 'Order' },
       relationTo: 'orders',
     },
     {
       name: 'lockedAt',
       type: 'date',
+      label: { ar: 'وقت القفل للمعالجة', en: 'Locked At' },
     },
     {
       name: 'completedAt',
       type: 'date',
+      label: { ar: 'وقت الاكتمال', en: 'Completed At' },
     },
     {
       name: 'eventData',
       type: 'json',
+      label: { ar: 'بيانات الحدث (JSON)', en: 'Event Data' },
     },
   ],
 };

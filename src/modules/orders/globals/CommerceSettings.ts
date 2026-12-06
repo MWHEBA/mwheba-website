@@ -69,7 +69,10 @@ export const CommerceSettings: GlobalConfig = {
           label: { ar: 'نطاق التغطية وأسعار التوصيل', en: 'Pilot coverage and rates' },
           validate: validatePilotFulfillment,
           admin: {
-            description: 'Edit the pilot JSON using status, public approval reference, and delivery and/or pickup. Courier rows use regionCode (for example EG-C), amount in EGP, and codAllowed. Pickup uses id, amount, codAllowed, and label, address and instructions with ar and en text. Set courierRemittanceEnabled to true only with merchant approval for finance to reconcile courier deposits. Save as owner_approved only after the merchant approves every enabled option. Clear this field to disable all physical fulfillment.',
+            description: {
+              ar: 'عدّل بيانات التوصيل والاستلام بصيغة JSON (الحالة owner_approved عند الاعتماد، ورموز المحافظات مثل EG-C مع المبلغ بالجنيه، وخصائص الدفع عند الاستلام courierRemittanceEnabled).',
+              en: 'Edit the pilot JSON using status, public approval reference, and delivery and/or pickup. Courier rows use regionCode (for example EG-C), amount in EGP, and codAllowed. Pickup uses id, amount, codAllowed, and label, address and instructions with ar and en text. Set courierRemittanceEnabled to true only with merchant approval for finance to reconcile courier deposits. Save as owner_approved only after the merchant approves every enabled option. Clear this field to disable all physical fulfillment.',
+            },
           },
         },
       ],

@@ -23,6 +23,7 @@ export const RateLimitEvents: CollectionConfig = {
     {
       name: 'key',
       type: 'text',
+      label: { ar: 'مفتاح القيد', en: 'Rate Limit Key' },
       required: true,
       index: true,
     },

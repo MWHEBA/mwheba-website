@@ -19,6 +19,10 @@ export const Navigation: GlobalConfig = {
       name: 'headerMenu',
       type: 'array',
       label: { ar: 'القائمة الرئيسية العلوية', en: 'Main Header Navigation' },
+      labels: {
+        singular: { ar: 'رابط قائمة', en: 'Menu Item' },
+        plural: { ar: 'روابط القائمة العلوية', en: 'Menu Items' },
+      },
       fields: [
         {
           name: 'label',
@@ -45,6 +49,10 @@ export const Navigation: GlobalConfig = {
       name: 'footerColumns',
       type: 'array',
       label: { ar: 'أعمدة التذييل (Footer)', en: 'Footer Columns' },
+      labels: {
+        singular: { ar: 'عمود تذييل', en: 'Footer Column' },
+        plural: { ar: 'أعمدة التذييل', en: 'Footer Columns' },
+      },
       fields: [
         {
           name: 'title',
@@ -57,6 +65,10 @@ export const Navigation: GlobalConfig = {
           name: 'links',
           type: 'array',
           label: { ar: 'روابط العمود', en: 'Column Links' },
+          labels: {
+            singular: { ar: 'رابط', en: 'Link' },
+            plural: { ar: 'روابط العمود', en: 'Column Links' },
+          },
           fields: [
             {
               name: 'label',

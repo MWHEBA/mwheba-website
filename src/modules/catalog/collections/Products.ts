@@ -85,7 +85,7 @@ export const productsCollectionOverride = ({
       ],
     },
     fields: (() => {
-      const explicitFields: Field[] = [
+      const explicitFieldList: Field[] = [
         {
           name: 'title',
           type: 'text',
@@ -99,8 +99,17 @@ export const productsCollectionOverride = ({
           required: true,
           unique: true,
           index: true,
+          admin: {
+            position: 'sidebar',
+          },
         },
-        catalogSkuField,
+        {
+          ...catalogSkuField,
+          admin: {
+            ...catalogSkuField.admin,
+            position: 'sidebar',
+          },
+        },
         {
           name: 'storefrontTitle',
           type: 'text',
@@ -162,6 +171,9 @@ export const productsCollectionOverride = ({
           ],
           required: true,
           index: true,
+          admin: {
+            position: 'sidebar',
+          },
         },
         {
           name: 'itemType',
@@ -173,6 +185,7 @@ export const productsCollectionOverride = ({
             { label: { ar: 'باقة خدمة رقمية', en: 'Digital Service Package' }, value: 'service' },
           ],
           admin: {
+            position: 'sidebar',
             description: {
               ar: 'حقل توافق لمحرك السلة وحساب الحد الأدنى للطلب.',
               en: 'Compatibility alias for cart & MOQ calculation engine.',
@@ -232,8 +245,11 @@ export const productsCollectionOverride = ({
             return true;
           },
           admin: {
-            description:
-              'Minimum order quantity enforced across all variants (D-009). Strictly 10 for physical, 1 for services.',
+            position: 'sidebar',
+            description: {
+              ar: 'الحد الأدنى للكمية المطبّق عبر كل المتغيرات (10 للمنتجات المادية، 1 للخدمات).',
+              en: 'Minimum order quantity enforced across all variants (D-009). Strictly 10 for physical, 1 for services.',
+            },
           },
         },
         {
@@ -267,16 +283,24 @@ export const productsCollectionOverride = ({
         {
           name: 'serviceDeliverables',
           type: 'array',
+          label: { ar: 'مخرجات باقة الخدمة', en: 'Service Deliverables' },
+          labels: {
+            singular: { ar: 'مخرج', en: 'Deliverable' },
+            plural: { ar: 'مخرجات باقة الخدمة', en: 'Service Deliverables' },
+          },
           admin: {
             condition: (data: any) =>
               data?.productType === 'fixed_service' || data?.itemType === 'service',
-            description:
-              'Structured deliverables included in this fixed-price agency service package.',
+            description: {
+              ar: 'المخرجات المعتمدة المشمولة في باقة الخدمة ذات السعر الثابت.',
+              en: 'Structured deliverables included in this fixed-price agency service package.',
+            },
           },
           fields: [
             {
               name: 'deliverable',
               type: 'text',
+              label: { ar: 'وصف المخرج', en: 'Deliverable' },
               required: true,
             },
           ],
@@ -284,29 +308,43 @@ export const productsCollectionOverride = ({
         {
           name: 'estimatedTurnaroundDays',
           type: 'number',
+          label: { ar: 'مدة التنفيذ التقديرية (أيام عمل)', en: 'Estimated Turnaround Days' },
           admin: {
             condition: (data: any) =>
               data?.productType === 'fixed_service' || data?.itemType === 'service',
-            description: 'Estimated business days for project intake and fulfillment.',
+            description: {
+              ar: 'عدد أيام العمل التقديرية لاستلام الموجز وتنفيذ المشروع.',
+              en: 'Estimated business days for project intake and fulfillment.',
+            },
           },
         },
         {
           name: 'briefQuestions',
           type: 'array',
+          label: { ar: 'أسئلة موجز الخدمة للعميل', en: 'Brief Questions' },
+          labels: {
+            singular: { ar: 'سؤال', en: 'Question' },
+            plural: { ar: 'أسئلة موجز الخدمة للعميل', en: 'Brief Questions' },
+          },
           admin: {
             condition: (data: any) =>
               data?.productType === 'fixed_service' || data?.itemType === 'service',
-            description: 'Intake brief questionnaire presented to corporate client upon ordering.',
+            description: {
+              ar: 'استبيان استلام متطلبات المشروع الذي يملؤه العميل عند طلب الباقة.',
+              en: 'Intake brief questionnaire presented to corporate client upon ordering.',
+            },
           },
           fields: [
             {
               name: 'question',
               type: 'text',
+              label: { ar: 'نص السؤال', en: 'Question' },
               required: true,
             },
             {
               name: 'required',
               type: 'checkbox',
+              label: { ar: 'إلزامي', en: 'Required' },
               defaultValue: true,
             },
           ],
@@ -314,18 +352,82 @@ export const productsCollectionOverride = ({
       ];
 
       const explicitNames = new Set(
-        explicitFields
+        explicitFieldList
           .map((f) => ('name' in f ? f.name : undefined))
           .filter(Boolean)
       );
 
+      const fieldByName = new Map<string, Field>(
+        explicitFieldList
+          .filter((f): f is Field & { name: string } => 'name' in f && typeof f.name === 'string')
+          .map((f) => [f.name, f])
+      );
+
+      const hasPricingSubfield = (field: Field): boolean => {
+        if ('name' in field && (field.name === 'priceInEGP' || field.name === 'priceInEGPEnabled')) {
+          return true;
+        }
+        if ('fields' in field && Array.isArray(field.fields)) {
+          return field.fields.some(hasPricingSubfield);
+        }
+        return false;
+      };
+
       const preservedPluginFields = defaultCollection.fields
         .filter((field) => !('name' in field) || !explicitNames.has(field.name))
-        .map((field) => field.type === 'join' && field.name === 'variants'
-          ? { ...field, admin: { ...field.admin, defaultColumns: ['title', 'sku', 'options', 'priceInEGP', '_status'] } }
-          : useMajorEgpField(field));
+        .map((field) =>
+          field.type === 'join' && field.name === 'variants'
+            ? { ...field, admin: { ...field.admin, defaultColumns: ['title', 'sku', 'options', 'priceInEGP', '_status'] } }
+            : useMajorEgpField(field)
+        );
 
-      return [...explicitFields, ...preservedPluginFields];
+      const pricingPluginFields = preservedPluginFields.filter(hasPricingSubfield);
+      const otherPluginFields = preservedPluginFields.filter((f) => !hasPricingSubfield(f));
+
+      return [
+        fieldByName.get('slug')!,
+        fieldByName.get('sku')!,
+        fieldByName.get('productType')!,
+        fieldByName.get('itemType')!,
+        fieldByName.get('minOrderQuantity')!,
+        {
+          type: 'tabs',
+          tabs: [
+            {
+              label: { ar: 'البيانات والأسعار', en: 'Details & Pricing' },
+              fields: [
+                fieldByName.get('title')!,
+                fieldByName.get('storefrontTitle')!,
+                fieldByName.get('storefrontDescription')!,
+                fieldByName.get('description')!,
+                {
+                  type: 'row',
+                  fields: [fieldByName.get('category')!, fieldByName.get('tags')!],
+                },
+                fieldByName.get('gallery')!,
+                fieldByName.get('basePrice')!,
+                ...pricingPluginFields,
+              ],
+            },
+            {
+              label: { ar: 'التخصيص والخدمات', en: 'Customization & Services' },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [fieldByName.get('allowArtworkUpload')!, fieldByName.get('customizationFee')!],
+                },
+                fieldByName.get('serviceDeliverables')!,
+                fieldByName.get('estimatedTurnaroundDays')!,
+                fieldByName.get('briefQuestions')!,
+              ],
+            },
+            {
+              label: { ar: 'المتغيرات', en: 'Variants' },
+              fields: otherPluginFields,
+            },
+          ],
+        },
+      ];
     })(),
   };
 };

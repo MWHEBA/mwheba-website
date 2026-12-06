@@ -200,7 +200,7 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
             value={countLabel(metrics.postsCount)}
             subtitle="مقالات المدونة"
             icon={<AdminIcon name="posts" size={18} />}
-            href="/admin/ops-posts"
+            href="/admin/collections/blog-posts"
           />
         ) : null}
       </div>

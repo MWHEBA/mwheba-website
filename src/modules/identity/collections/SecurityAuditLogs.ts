@@ -84,23 +84,28 @@ export const SecurityAuditLogs: CollectionConfig = {
     {
       name: 'targetUserId',
       type: 'number',
+      label: { ar: 'معرّف المستخدم المستهدف', en: 'Target User ID' },
       index: true,
     },
     {
       name: 'ipAddress',
       type: 'text',
+      label: { ar: 'عنوان IP', en: 'IP Address' },
     },
     {
       name: 'userAgent',
       type: 'text',
+      label: { ar: 'متصفح / وكيل المستخدم', en: 'User Agent' },
     },
     {
       name: 'route',
       type: 'text',
+      label: { ar: 'المسار', en: 'Route' },
     },
     {
       name: 'metadata',
       type: 'json',
+      label: { ar: 'بيانات إضافية (JSON)', en: 'Metadata' },
     },
   ],
 };

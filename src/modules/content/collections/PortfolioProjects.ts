@@ -54,6 +54,7 @@ export const PortfolioProjects: CollectionConfig = {
       unique: true,
       index: true,
       label: { ar: 'معرّف الرابط (Slug)', en: 'URL Identifier (e.g. "techcorp-brand-transformation")' },
+      admin: { position: 'sidebar' },
     },
     {
       name: 'clientName',
@@ -80,17 +81,20 @@ export const PortfolioProjects: CollectionConfig = {
         { label: { ar: 'الإنتاج المرئي والإعلامي', en: 'Media & Video' }, value: 'media_production' },
       ],
       label: { ar: 'التصنيف الرئيسي للخدمة', en: 'Primary Service Category' },
+      admin: { position: 'sidebar' },
     },
     {
       name: 'projectDate',
       type: 'text',
       label: { ar: 'تاريخ / فترة التنفيذ', en: 'Execution Timeline / Year (e.g. "2026", "Q1 2026")' },
+      admin: { position: 'sidebar' },
     },
     {
       name: 'featured',
       type: 'checkbox',
       defaultValue: false,
       label: { ar: 'تمييز في المعرض الرئيسي', en: 'Highlight in Featured Showcase' },
+      admin: { position: 'sidebar' },
     },
     {
       name: 'summary',
@@ -122,6 +126,10 @@ export const PortfolioProjects: CollectionConfig = {
       type: 'array',
       localized: true,
       label: { ar: 'المخرجات الرئيسية', en: 'Key Deliverables' },
+      labels: {
+        singular: { ar: 'مخرج', en: 'Deliverable' },
+        plural: { ar: 'المخرجات الرئيسية', en: 'Key Deliverables' },
+      },
       fields: [
         {
           name: 'item',
@@ -136,6 +144,10 @@ export const PortfolioProjects: CollectionConfig = {
       type: 'array',
       localized: true,
       label: { ar: 'النتائج ومؤشرات الأداء', en: 'Business Outcomes & ROI Metrics' },
+      labels: {
+        singular: { ar: 'مؤشر أداء', en: 'Outcome Metric' },
+        plural: { ar: 'النتائج ومؤشرات الأداء', en: 'Business Outcomes & ROI Metrics' },
+      },
       fields: [
         {
           name: 'metric',
@@ -194,6 +206,7 @@ export const PortfolioProjects: CollectionConfig = {
         { label: { ar: 'معتمد للنشر', en: 'Approved for Publishing' }, value: 'approved_for_publishing' },
       ],
       admin: {
+        position: 'sidebar',
         description: {
           ar: 'حالة الاعتماد قبل النشر.',
           en: 'Pre-publishing approval state.',
@@ -205,6 +218,10 @@ export const PortfolioProjects: CollectionConfig = {
       type: 'array',
       localized: true,
       label: { ar: 'معرض صور المشروع', en: 'Project Visual Gallery' },
+      labels: {
+        singular: { ar: 'صورة', en: 'Gallery Item' },
+        plural: { ar: 'معرض صور المشروع', en: 'Project Visual Gallery' },
+      },
       fields: [
         {
           name: 'image',

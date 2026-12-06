@@ -23,7 +23,11 @@ import { ServiceBriefs } from './modules/fulfillment/collections/ServiceBriefs';
 import { Categories } from './modules/catalog/collections/Categories';
 import { ProductTags } from './modules/catalog/collections/ProductTags';
 import { productsCollectionOverride } from './modules/catalog/collections/Products';
-import { variantsCollectionOverride } from './modules/catalog/collections/Variants';
+import {
+  variantOptionsCollectionOverride,
+  variantsCollectionOverride,
+  variantTypesCollectionOverride,
+} from './modules/catalog/collections/Variants';
 import { cartItemMatcher, cartsCollectionOverride } from './modules/cart-checkout/collections/CartsOverride';
 import { Pages } from './modules/content/collections/Pages';
 import { PortfolioProjects } from './modules/content/collections/PortfolioProjects';
@@ -35,7 +39,7 @@ import { InquirySettings } from './modules/content/globals/InquirySettings';
 import { CommerceSettings } from './modules/orders/globals/CommerceSettings';
 import { ShippingZones } from './modules/orders/collections/ShippingZones';
 import { Coupons } from './modules/orders/collections/Coupons';
-import { ordersCollectionOverride } from './modules/orders/collections/OrdersOverride';
+import { ordersCollectionOverride, transactionsCollectionOverride } from './modules/orders/collections/OrdersOverride';
 import { inventoryEndpoints } from './modules/inventory/endpoints/inventory';
 import { adminNavBadgesEndpoint } from './modules/admin/endpoints/navBadges';
 import { paymobWebhookHandler } from './modules/payments/endpoints/paymobWebhook';
@@ -99,10 +103,6 @@ export default buildConfig({
         opsProducts: {
           Component: '@/modules/admin/views/ProductsOpsView#ProductsOpsView',
           path: '/ops-products',
-        },
-        opsPosts: {
-          Component: '@/modules/admin/views/PostsOpsView#PostsOpsView',
-          path: '/ops-posts',
         },
         opsFinance: {
           Component: '@/modules/admin/views/FinanceOpsView#FinanceOpsView',
@@ -223,7 +223,11 @@ export default buildConfig({
         ],
       },
       products: {
-        variants: { variantsCollectionOverride },
+        variants: {
+          variantsCollectionOverride,
+          variantTypesCollectionOverride,
+          variantOptionsCollectionOverride,
+        },
         productsCollectionOverride,
       },
       carts: {
@@ -233,6 +237,9 @@ export default buildConfig({
       },
       orders: {
         ordersCollectionOverride,
+      },
+      transactions: {
+        transactionsCollectionOverride,
       },
     }),
   ],

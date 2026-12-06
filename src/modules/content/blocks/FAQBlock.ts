@@ -3,43 +3,47 @@ import type { Block } from 'payload';
 export const FAQBlock: Block = {
   slug: 'faq',
   labels: {
-    singular: 'FAQ Accordion',
-    plural: 'FAQ Accordions',
+    singular: { ar: 'الأسئلة الشائعة', en: 'FAQ Accordion' },
+    plural: { ar: 'أقسام الأسئلة الشائعة', en: 'FAQ Accordions' },
   },
   fields: [
     {
       name: 'eyebrow',
       type: 'text',
-      label: 'Section Eyebrow',
+      label: { ar: 'العنوان التمهيدي', en: 'Section Eyebrow' },
     },
     {
       name: 'title',
       type: 'text',
       required: true,
-      label: 'Section Title',
+      label: { ar: 'عنوان القسم', en: 'Section Title' },
     },
     {
       name: 'description',
       type: 'textarea',
-      label: 'Section Description',
+      label: { ar: 'وصف القسم', en: 'Section Description' },
     },
     {
       name: 'items',
       type: 'array',
-      label: 'Questions & Answers',
+      label: { ar: 'الأسئلة والأجوبة', en: 'Questions & Answers' },
+      labels: {
+        singular: { ar: 'سؤال', en: 'Question' },
+        plural: { ar: 'الأسئلة والأجوبة', en: 'Questions & Answers' },
+      },
       minRows: 1,
       fields: [
         {
           name: 'question',
           type: 'text',
           required: true,
-          label: 'Question',
+          label: { ar: 'السؤال', en: 'Question' },
         },
         {
           name: 'answer',
           type: 'textarea',
           required: true,
-          label: 'Answer',
+          label: { ar: 'الإجابة', en: 'Answer' },
         },
       ],
     },

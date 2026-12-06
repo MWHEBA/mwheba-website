@@ -43,6 +43,7 @@ html[data-theme='light'] {
   --style-radius-m: var(--radius-md);
   --style-radius-l: var(--radius-lg);
 
+  --nav-width: 275px;
   --gutter-h: 24px;
   --app-header-height: 60px;
   --doc-controls-height: 56px;

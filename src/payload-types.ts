@@ -374,7 +374,6 @@ export interface SecurityAuditLog {
  */
 export interface Page {
   id: number;
-  title: string;
   /**
    * URL identifier for this page. Use "home" for the landing page.
    */
@@ -391,6 +390,7 @@ export interface Page {
    * Editorial approval status.
    */
   approvalStatus?: ('verified_from_v1' | 'pending_owner_review') | null;
+  title: string;
   layout?:
     | (
         | {
@@ -621,16 +621,17 @@ export interface PortfolioProject {
  */
 export interface BlogPost {
   id: number;
-  title: string;
   slug: string;
   author: string;
   publishedAt?: string | null;
   category: 'branding' | 'marketing' | 'merchandise' | 'media';
   readingTimeMinutes?: number | null;
+  /**
+   * Pre-publishing editorial approval status.
+   */
+  approvalStatus?: ('pending_editorial_review' | 'approved_for_publishing') | null;
+  title: string;
   excerpt: string;
-  coverImage?: (number | null) | Media;
-  coverImageUrl?: string | null;
-  coverImageAlt: string;
   content: string;
   tags?:
     | {
@@ -638,6 +639,9 @@ export interface BlogPost {
         id?: string | null;
       }[]
     | null;
+  coverImage?: (number | null) | Media;
+  coverImageUrl?: string | null;
+  coverImageAlt: string;
   /**
    * Editorial content origin and verification reference.
    */
@@ -646,10 +650,6 @@ export interface BlogPost {
    * Audit reference document.
    */
   sourceReference?: string | null;
-  /**
-   * Pre-publishing editorial approval status.
-   */
-  approvalStatus?: ('pending_editorial_review' | 'approved_for_publishing') | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -844,12 +844,21 @@ export interface Cart {
  */
 export interface Product {
   id: number;
-  title: string;
   slug: string;
   /**
    * Stock keeping unit. Use a distinct value across products and variants.
    */
   sku?: string | null;
+  productType: 'physical' | 'fixed_service';
+  /**
+   * Compatibility alias for cart & MOQ calculation engine.
+   */
+  itemType?: ('physical' | 'service') | null;
+  /**
+   * Minimum order quantity enforced across all variants (D-009). Strictly 10 for physical, 1 for services.
+   */
+  minOrderQuantity?: number | null;
+  title: string;
   /**
    * Storefront name for the selected locale. Falls back to the product title.
    */
@@ -858,6 +867,9 @@ export interface Product {
    * Storefront description for the selected locale. Falls back to the product description.
    */
   storefrontDescription?: string | null;
+  description?: string | null;
+  category?: (number | null) | Category;
+  tags?: (number | ProductTag)[] | null;
   /**
    * Public catalog images shown on the storefront.
    */
@@ -866,18 +878,11 @@ export interface Product {
    * Base price in EGP for products without complex variant pricing.
    */
   basePrice?: number | null;
-  productType: 'physical' | 'fixed_service';
+  priceInEGPEnabled?: boolean | null;
   /**
-   * Compatibility alias for cart & MOQ calculation engine.
+   * Unit price in EGP, e.g. 125.50.
    */
-  itemType?: ('physical' | 'service') | null;
-  description?: string | null;
-  category?: (number | null) | Category;
-  tags?: (number | ProductTag)[] | null;
-  /**
-   * Minimum order quantity enforced across all variants (D-009). Strictly 10 for physical, 1 for services.
-   */
-  minOrderQuantity?: number | null;
+  priceInEGP?: number | null;
   /**
    * Whether customers can upload corporate vector artwork for this product (D-010).
    */
@@ -916,11 +921,6 @@ export interface Product {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  priceInEGPEnabled?: boolean | null;
-  /**
-   * Unit price in EGP, e.g. 125.50.
-   */
-  priceInEGP?: number | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -953,7 +953,7 @@ export interface VariantOption {
   variantType: number | VariantType;
   label: string;
   /**
-   * should be defaulted or dynamic based on label
+   * Stored value identifier for this variant option.
    */
   value: string;
   updatedAt: string;
@@ -973,7 +973,7 @@ export interface Variant {
    */
   sku?: string | null;
   /**
-   * Used for administrative purposes, not shown to customers. This is populated by default.
+   * Automatically generated from product title and variant options.
    */
   title?: string | null;
   product: number | Product;
@@ -1430,12 +1430,12 @@ export interface FulfillmentJob {
     | 'review'
     | 'completed';
   customized?: boolean | null;
+  productTitle?: string | null;
+  quantity?: number | null;
   /**
    * Artwork asset reference (private file; use the signed link endpoint).
    */
   artworkAssetId?: string | null;
-  productTitle?: string | null;
-  quantity?: number | null;
   printingNotes?: string | null;
   /**
    * Append-only transition log (server-recorded).
@@ -1807,11 +1807,11 @@ export interface SecurityAuditLogsSelect<T extends boolean = true> {
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
-  title?: T;
   slug?: T;
   sourceOrigin?: T;
   sourceReference?: T;
   approvalStatus?: T;
+  title?: T;
   layout?:
     | T
     | {
@@ -2022,16 +2022,14 @@ export interface PortfolioProjectsSelect<T extends boolean = true> {
  * via the `definition` "blog-posts_select".
  */
 export interface BlogPostsSelect<T extends boolean = true> {
-  title?: T;
   slug?: T;
   author?: T;
   publishedAt?: T;
   category?: T;
   readingTimeMinutes?: T;
+  approvalStatus?: T;
+  title?: T;
   excerpt?: T;
-  coverImage?: T;
-  coverImageUrl?: T;
-  coverImageAlt?: T;
   content?: T;
   tags?:
     | T
@@ -2039,9 +2037,11 @@ export interface BlogPostsSelect<T extends boolean = true> {
         tag?: T;
         id?: T;
       };
+  coverImage?: T;
+  coverImageUrl?: T;
+  coverImageAlt?: T;
   sourceOrigin?: T;
   sourceReference?: T;
-  approvalStatus?: T;
   meta?:
     | T
     | {
@@ -2259,9 +2259,9 @@ export interface FulfillmentJobsSelect<T extends boolean = true> {
   track?: T;
   status?: T;
   customized?: T;
-  artworkAssetId?: T;
   productTitle?: T;
   quantity?: T;
+  artworkAssetId?: T;
   printingNotes?: T;
   statusHistory?: T;
   updatedAt?: T;
@@ -2385,19 +2385,21 @@ export interface VariantOptionsSelect<T extends boolean = true> {
  * via the `definition` "products_select".
  */
 export interface ProductsSelect<T extends boolean = true> {
-  title?: T;
   slug?: T;
   sku?: T;
-  storefrontTitle?: T;
-  storefrontDescription?: T;
-  gallery?: T;
-  basePrice?: T;
   productType?: T;
   itemType?: T;
+  minOrderQuantity?: T;
+  title?: T;
+  storefrontTitle?: T;
+  storefrontDescription?: T;
   description?: T;
   category?: T;
   tags?: T;
-  minOrderQuantity?: T;
+  gallery?: T;
+  basePrice?: T;
+  priceInEGPEnabled?: T;
+  priceInEGP?: T;
   allowArtworkUpload?: T;
   customizationFee?: T;
   serviceDeliverables?:
@@ -2417,8 +2419,6 @@ export interface ProductsSelect<T extends boolean = true> {
   enableVariants?: T;
   variantTypes?: T;
   variants?: T;
-  priceInEGPEnabled?: T;
-  priceInEGP?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;

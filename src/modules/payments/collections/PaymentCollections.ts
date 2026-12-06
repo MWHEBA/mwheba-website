@@ -174,13 +174,18 @@ export const PaymentCollections: CollectionConfig = {
     {
       name: 'remittanceBatchId',
       type: 'text',
+      label: { ar: 'مرجع دفعة التوريد', en: 'Remittance Batch ID' },
       admin: {
-        description: 'Identifier of the bank remittance batch this collection belongs to',
+        description: {
+          ar: 'معرّف دفعة التوريد البنكية التي ينتمي إليها هذا التحصيل.',
+          en: 'Identifier of the bank remittance batch this collection belongs to',
+        },
       },
     },
     {
       name: 'recordedBy',
       type: 'relationship',
+      label: { ar: 'سُجّل بواسطة', en: 'Recorded By' },
       relationTo: 'users' as any,
       admin: {
         position: 'sidebar',

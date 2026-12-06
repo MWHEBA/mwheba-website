@@ -1,3 +1,4 @@
+import type { Field } from 'payload';
 import type { BadgeTone } from '../components/ui/StatusBadge';
 
 export interface FormattedStatus {
@@ -336,4 +337,39 @@ export function formatArabicDate(isoDate?: string | null): string {
     month: 'short',
     day: 'numeric',
   }).format(date);
+}
+
+/**
+ * Recursively localizes EGP currency select options injected by ecommercePlugin inside rows/tabs.
+ */
+export function localizeEgpCurrencyOptions<T extends Field>(fields: T[]): T[] {
+  return fields.map((rawField) => {
+    const field = rawField as any;
+    if (field?.type === 'select' && field?.name === 'currency' && Array.isArray(field.options)) {
+      return {
+        ...field,
+        options: field.options.map((opt: any) =>
+          opt?.value === 'EGP'
+            ? { ...opt, label: { ar: 'جنيه مصري (EGP)', en: 'Egyptian Pound' } }
+            : opt
+        ),
+      };
+    }
+    if (field?.type === 'tabs' && Array.isArray(field.tabs)) {
+      return {
+        ...field,
+        tabs: field.tabs.map((tab: any) => ({
+          ...tab,
+          fields: Array.isArray(tab.fields) ? localizeEgpCurrencyOptions(tab.fields) : tab.fields,
+        })),
+      };
+    }
+    if (Array.isArray(field?.fields)) {
+      return {
+        ...field,
+        fields: localizeEgpCurrencyOptions(field.fields),
+      };
+    }
+    return field;
+  }) as T[];
 }

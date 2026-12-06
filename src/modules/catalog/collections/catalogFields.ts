@@ -1,12 +1,16 @@
-import { APIError, type CollectionBeforeOperationHook, type Field } from 'payload';
+import { APIError, type CollectionBeforeOperationHook, type Field, type TextField } from 'payload';
 import { hasRole } from '../../identity/access/roles';
 
-export const catalogSkuField: Field = {
+export const catalogSkuField: TextField = {
   name: 'sku',
   type: 'text',
+  label: { ar: 'رمز المنتج (SKU)', en: 'SKU' },
   maxLength: 128,
   admin: {
-    description: 'Stock keeping unit. Use a distinct value across products and variants.',
+    description: {
+      ar: 'رمز تعريف المخزون (SKU). يجب أن يكون فريداً عبر المنتجات والمتغيرات.',
+      en: 'Stock keeping unit. Use a distinct value across products and variants.',
+    },
   },
   hooks: {
     beforeValidate: [({ value }) => (typeof value === 'string' ? value.trim() || null : value)],
@@ -35,6 +39,13 @@ export function useMajorEgpField(field: Field): Field {
   return {
     ...field,
     min: 0,
-    admin: { ...field.admin, components: undefined, description: 'Unit price in EGP, e.g. 125.50.' },
+    admin: {
+      ...field.admin,
+      components: undefined,
+      description: {
+        ar: 'سعر الوحدة بالجنيه المصري، مثال: 125.50',
+        en: 'Unit price in EGP, e.g. 125.50.',
+      },
+    },
   };
 }

@@ -56,34 +56,45 @@ export const PaymentAttempts: CollectionConfig = {
     {
       name: 'currency',
       type: 'text',
+      label: { ar: 'العملة', en: 'Currency' },
       defaultValue: 'EGP',
       required: true,
     },
     {
       name: 'provider',
       type: 'text',
+      label: { ar: 'بوابة الدفع', en: 'Provider' },
       defaultValue: 'paymob',
       required: true,
     },
     {
       name: 'gatewayOrderId',
       type: 'text',
+      label: { ar: 'رقم الطلب لدى البوابة', en: 'Gateway Order ID' },
       admin: {
-        description: 'Authenticated gateway order reference (e.g. Paymob order.id) established when payment session was registered.',
+        description: {
+          ar: 'مرجع الطلب الموثق لدى بوابة الدفع عند تسجيل جلسة السداد.',
+          en: 'Authenticated gateway order reference (e.g. Paymob order.id) established when payment session was registered.',
+        },
       },
     },
     {
       name: 'providerTransactionId',
       type: 'text',
+      label: { ar: 'معرّف المعاملة', en: 'Provider Transaction ID' },
       index: true,
     },
     {
       name: 'providerTxnKey',
       type: 'text',
+      label: { ar: 'مفتاح المعاملة الفريد', en: 'Provider Transaction Key' },
       unique: true,
       index: true,
       admin: {
-        description: 'Compound unique key `${provider}_${providerTransactionId}` preventing duplicate attempt records for the same gateway transaction.',
+        description: {
+          ar: 'مفتاح مركّب فريد يمنع تسجيل محاولات مكررة لنفس معاملة البوابة.',
+          en: 'Compound unique key `${provider}_${providerTransactionId}` preventing duplicate attempt records for the same gateway transaction.',
+        },
       },
     },
     {
@@ -125,10 +136,12 @@ export const PaymentAttempts: CollectionConfig = {
     {
       name: 'failureReason',
       type: 'text',
+      label: { ar: 'سبب الفشل', en: 'Failure Reason' },
     },
     {
       name: 'metadata',
       type: 'json',
+      label: { ar: 'بيانات إضافية (JSON)', en: 'Metadata' },
     },
   ],
   hooks: {

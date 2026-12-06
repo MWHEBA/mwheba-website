@@ -46,13 +46,17 @@ export const ArtworkAssets: CollectionConfig = {
     {
       name: 'storageKey',
       type: 'text',
+      label: { ar: 'مفتاح التخزين الخاص', en: 'Storage Key' },
       required: true,
       access: {
         create: ({ req }) => Boolean(req.context?.isTrustedUpload || hasRole(req.user, ['super_admin'])),
         update: ({ req }) => Boolean(req.context?.isTrustedUpload || hasRole(req.user, ['super_admin'])),
       },
       admin: {
-        description: 'Private filesystem storage key (D-010).',
+        description: {
+          ar: 'مفتاح التخزين الخاص لملف التصميم على الخادم.',
+          en: 'Private filesystem storage key (D-010).',
+        },
         readOnly: true,
       },
     },
@@ -72,6 +76,7 @@ export const ArtworkAssets: CollectionConfig = {
     {
       name: 'fileSize',
       type: 'number',
+      label: { ar: 'حجم الملف (بايت)', en: 'File Size (Bytes)' },
       access: {
         create: ({ req }) => Boolean(req.context?.isTrustedUpload || hasRole(req.user, ['super_admin'])),
         update: ({ req }) => Boolean(req.context?.isTrustedUpload || hasRole(req.user, ['super_admin'])),
@@ -80,6 +85,7 @@ export const ArtworkAssets: CollectionConfig = {
     {
       name: 'mimeType',
       type: 'text',
+      label: { ar: 'نوع الملف (MIME)', en: 'MIME Type' },
       access: {
         create: ({ req }) => Boolean(req.context?.isTrustedUpload || hasRole(req.user, ['super_admin'])),
         update: ({ req }) => Boolean(req.context?.isTrustedUpload || hasRole(req.user, ['super_admin'])),
@@ -108,9 +114,10 @@ export const ArtworkAssets: CollectionConfig = {
     {
       name: 'dimensions',
       type: 'group',
+      label: { ar: 'الأبعاد الهندسية', en: 'Dimensions' },
       fields: [
-        { name: 'widthMm', type: 'number' },
-        { name: 'heightMm', type: 'number' },
+        { name: 'widthMm', type: 'number', label: { ar: 'العرض (ملم)', en: 'Width (mm)' } },
+        { name: 'heightMm', type: 'number', label: { ar: 'الارتفاع (ملم)', en: 'Height (mm)' } },
       ],
     },
     {
@@ -151,18 +158,24 @@ export const ArtworkAssets: CollectionConfig = {
     {
       name: 'ownerSession',
       type: 'text',
+      label: { ar: 'جلسة المالك (ضيف)', en: 'Owner Session' },
       index: true,
       access: {
         create: ({ req }) => Boolean(req.context?.isTrustedUpload || hasRole(req.user, ['super_admin'])),
         update: ({ req }) => Boolean(req.context?.isTrustedUpload || hasRole(req.user, ['super_admin'])),
       },
       admin: {
-        description: 'Signed session identifier or cart ID for guest session uploaders.',
+        readOnly: true,
+        description: {
+          ar: 'معرّف الجلسة الموقّع أو سلة التسوق لملفات الضيوف.',
+          en: 'Signed session identifier or cart ID for guest session uploaders.',
+        },
       },
     },
     {
       name: 'cart',
       type: 'relationship',
+      label: { ar: 'سلة التسوق', en: 'Cart' },
       relationTo: 'carts',
       index: true,
       access: {
@@ -170,29 +183,41 @@ export const ArtworkAssets: CollectionConfig = {
         update: ({ req }) => Boolean(req.context?.isTrustedUpload || hasRole(req.user, ['super_admin'])),
       },
       admin: {
-        description: 'Linked active cart for line-level artwork association.',
+        description: {
+          ar: 'السلة النشطة المرتبطة بملف التصميم.',
+          en: 'Linked active cart for line-level artwork association.',
+        },
       },
     },
     {
       name: 'lineItemId',
       type: 'text',
+      label: { ar: 'معرّف البند في السلة', en: 'Cart Line Item ID' },
       access: {
         create: ({ req }) => Boolean(req.context?.isTrustedUpload || hasRole(req.user, ['super_admin'])),
         update: ({ req }) => Boolean(req.context?.isTrustedUpload || hasRole(req.user, ['super_admin'])),
       },
       admin: {
-        description: 'Specific cart line item ID bound to this artwork file.',
+        description: {
+          ar: 'معرّف البند المرتبط بهذا التصميم داخل سلة التسوق.',
+          en: 'Specific cart line item ID bound to this artwork file.',
+        },
       },
     },
     {
       name: 'sha256',
       type: 'text',
+      label: { ar: 'بصمة التحقق (SHA-256)', en: 'SHA-256 Checksum' },
       access: {
         create: ({ req }) => Boolean(req.context?.isTrustedUpload || hasRole(req.user, ['super_admin'])),
         update: ({ req }) => Boolean(req.context?.isTrustedUpload || hasRole(req.user, ['super_admin'])),
       },
       admin: {
-        description: 'Cryptographic SHA-256 checksum of the uploaded file.',
+        readOnly: true,
+        description: {
+          ar: 'البصمة الرقمية التشفيرية للتحقق من سلامة الملف المرفوع.',
+          en: 'Cryptographic SHA-256 checksum of the uploaded file.',
+        },
       },
     },
     {

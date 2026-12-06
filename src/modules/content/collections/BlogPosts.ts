@@ -41,19 +41,13 @@ export const BlogPosts: CollectionConfig = {
   },
   fields: [
     {
-      name: 'title',
-      type: 'text',
-      required: true,
-      localized: true,
-      label: { ar: 'عنوان المقال', en: 'Article Title' },
-    },
-    {
       name: 'slug',
       type: 'text',
       required: true,
       unique: true,
       index: true,
       label: { ar: 'معرّف الرابط (Slug)', en: 'URL Identifier (e.g. "b2b-corporate-branding-trends-2026")' },
+      admin: { position: 'sidebar' },
     },
     {
       name: 'author',
@@ -61,11 +55,13 @@ export const BlogPosts: CollectionConfig = {
       required: true,
       defaultValue: 'فريق موهبة التحريري',
       label: { ar: 'اسم الكاتب', en: 'Author Name' },
+      admin: { position: 'sidebar' },
     },
     {
       name: 'publishedAt',
       type: 'text',
       label: { ar: 'تاريخ النشر المعروض', en: 'Publication Date Display (e.g. "نوفمبر 2026", "Nov 2026")' },
+      admin: { position: 'sidebar' },
     },
     {
       name: 'category',
@@ -79,6 +75,7 @@ export const BlogPosts: CollectionConfig = {
         { label: { ar: 'الإنتاج الإعلامي والمرئي', en: 'Media & Creative Production' }, value: 'media' },
       ],
       label: { ar: 'تصنيف المقال', en: 'Topic Category' },
+      admin: { position: 'sidebar' },
     },
     {
       name: 'readingTimeMinutes',
@@ -86,79 +83,7 @@ export const BlogPosts: CollectionConfig = {
       min: 1,
       defaultValue: 4,
       label: { ar: 'مدة القراءة المقدّرة (دقائق)', en: 'Estimated Reading Time in Minutes' },
-    },
-    {
-      name: 'excerpt',
-      type: 'textarea',
-      required: true,
-      localized: true,
-      label: { ar: 'الملخص التنفيذي / المقتطف', en: 'Executive Summary / Excerpt' },
-    },
-    {
-      name: 'coverImage',
-      type: 'upload',
-      relationTo: 'media',
-      label: { ar: 'صورة الغلاف', en: 'Cover Image Asset' },
-    },
-    {
-      name: 'coverImageUrl',
-      type: 'text',
-      label: { ar: 'رابط صورة الغلاف (احتياطي)', en: 'Cover Image URL (Direct / Fallback)' },
-    },
-    {
-      name: 'coverImageAlt',
-      type: 'text',
-      required: true,
-      localized: true,
-      label: { ar: 'النص البديل لصورة الغلاف', en: 'Cover Image Alt Text (SEO & Accessibility)' },
-    },
-    {
-      name: 'content',
-      type: 'textarea',
-      required: true,
-      localized: true,
-      label: { ar: 'نص المقال الكامل', en: 'Full Article Content Body' },
-    },
-    {
-      name: 'tags',
-      type: 'array',
-      localized: true,
-      label: { ar: 'الوسوم والكلمات المفتاحية', en: 'Topic Tags & Keywords' },
-      fields: [
-        {
-          name: 'tag',
-          type: 'text',
-          required: true,
-          label: { ar: 'الوسم', en: 'Tag Name' },
-        },
-      ],
-    },
-    {
-      name: 'sourceOrigin',
-      type: 'select',
-      label: { ar: 'مصدر المادة', en: 'Source Origin' },
-      defaultValue: 'editorial_review_draft',
-      options: [
-        { label: { ar: 'مسودة تحريرية مقترحة للمراجعة', en: 'Editorial Proposal Draft' }, value: 'editorial_review_draft' },
-        { label: { ar: 'محتوى مُرحّل موثق من الموقع السابق', en: 'Legacy Migrated Content' }, value: 'legacy_migrated' },
-      ],
-      admin: {
-        description: {
-          ar: 'مصدر المادة التحريرية وسند توثيقها.',
-          en: 'Editorial content origin and verification reference.',
-        },
-      },
-    },
-    {
-      name: 'sourceReference',
-      type: 'text',
-      label: { ar: 'مرجع التوثيق', en: 'Source Reference' },
-      admin: {
-        description: {
-          ar: 'رقم وثيقة التدقيق أو مستند المصدر المعتمد.',
-          en: 'Audit reference document.',
-        },
-      },
+      admin: { position: 'sidebar' },
     },
     {
       name: 'approvalStatus',
@@ -170,6 +95,7 @@ export const BlogPosts: CollectionConfig = {
         { label: { ar: 'معتمد للنشر', en: 'Approved for Publishing' }, value: 'approved_for_publishing' },
       ],
       admin: {
+        position: 'sidebar',
         description: {
           ar: 'حالة الاعتماد التحريري قبل النشر النهائي.',
           en: 'Pre-publishing editorial approval status.',
@@ -177,21 +103,130 @@ export const BlogPosts: CollectionConfig = {
       },
     },
     {
-      name: 'meta',
-      type: 'group',
-      label: { ar: 'تحسين محركات البحث (SEO)', en: 'SEO Overrides' },
-      fields: [
+      type: 'tabs',
+      tabs: [
         {
-          name: 'title',
-          type: 'text',
-          localized: true,
-          label: { ar: 'عنوان الميتا', en: 'Meta Title' },
+          label: { ar: 'المحتوى', en: 'Content' },
+          fields: [
+            {
+              name: 'title',
+              type: 'text',
+              required: true,
+              localized: true,
+              label: { ar: 'عنوان المقال', en: 'Article Title' },
+            },
+            {
+              name: 'excerpt',
+              type: 'textarea',
+              required: true,
+              localized: true,
+              label: { ar: 'الملخص التنفيذي / المقتطف', en: 'Executive Summary / Excerpt' },
+            },
+            {
+              name: 'content',
+              type: 'textarea',
+              required: true,
+              localized: true,
+              label: { ar: 'نص المقال الكامل', en: 'Full Article Content Body' },
+            },
+            {
+              name: 'tags',
+              type: 'array',
+              localized: true,
+              label: { ar: 'الوسوم والكلمات المفتاحية', en: 'Topic Tags & Keywords' },
+              labels: {
+                singular: { ar: 'وسم', en: 'Tag' },
+                plural: { ar: 'الوسوم', en: 'Tags' },
+              },
+              fields: [
+                {
+                  name: 'tag',
+                  type: 'text',
+                  required: true,
+                  label: { ar: 'الوسم', en: 'Tag Name' },
+                },
+              ],
+            },
+          ],
         },
         {
-          name: 'description',
-          type: 'textarea',
-          localized: true,
-          label: { ar: 'وصف الميتا', en: 'Meta Description' },
+          label: { ar: 'صورة الغلاف', en: 'Cover Image' },
+          fields: [
+            {
+              name: 'coverImage',
+              type: 'upload',
+              relationTo: 'media',
+              label: { ar: 'صورة الغلاف', en: 'Cover Image Asset' },
+            },
+            {
+              name: 'coverImageUrl',
+              type: 'text',
+              label: { ar: 'رابط صورة الغلاف (احتياطي)', en: 'Cover Image URL (Direct / Fallback)' },
+            },
+            {
+              name: 'coverImageAlt',
+              type: 'text',
+              required: true,
+              localized: true,
+              label: { ar: 'النص البديل لصورة الغلاف', en: 'Cover Image Alt Text (SEO & Accessibility)' },
+            },
+          ],
+        },
+        {
+          label: { ar: 'التوثيق والمصدر', en: 'Source & Audit' },
+          fields: [
+            {
+              name: 'sourceOrigin',
+              type: 'select',
+              label: { ar: 'مصدر المادة', en: 'Source Origin' },
+              defaultValue: 'editorial_review_draft',
+              options: [
+                { label: { ar: 'مسودة تحريرية مقترحة للمراجعة', en: 'Editorial Proposal Draft' }, value: 'editorial_review_draft' },
+                { label: { ar: 'محتوى مُرحّل موثق من الموقع السابق', en: 'Legacy Migrated Content' }, value: 'legacy_migrated' },
+              ],
+              admin: {
+                description: {
+                  ar: 'مصدر المادة التحريرية وسند توثيقها.',
+                  en: 'Editorial content origin and verification reference.',
+                },
+              },
+            },
+            {
+              name: 'sourceReference',
+              type: 'text',
+              label: { ar: 'مرجع التوثيق', en: 'Source Reference' },
+              admin: {
+                description: {
+                  ar: 'رقم وثيقة التدقيق أو مستند المصدر المعتمد.',
+                  en: 'Audit reference document.',
+                },
+              },
+            },
+          ],
+        },
+        {
+          label: { ar: 'تحسين محركات البحث (SEO)', en: 'SEO' },
+          fields: [
+            {
+              name: 'meta',
+              type: 'group',
+              label: { ar: 'تحسين محركات البحث (SEO)', en: 'SEO Overrides' },
+              fields: [
+                {
+                  name: 'title',
+                  type: 'text',
+                  localized: true,
+                  label: { ar: 'عنوان الميتا', en: 'Meta Title' },
+                },
+                {
+                  name: 'description',
+                  type: 'textarea',
+                  localized: true,
+                  label: { ar: 'وصف الميتا', en: 'Meta Description' },
+                },
+              ],
+            },
+          ],
         },
       ],
     },

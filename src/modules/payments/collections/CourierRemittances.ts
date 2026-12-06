@@ -93,17 +93,25 @@ export const CourierRemittances: CollectionConfig = {
     {
       name: 'courierFeeDeductions',
       type: 'number',
+      label: { ar: 'خصم رسوم الشحن (ج.م)', en: 'Courier Fee Deductions (EGP)' },
       defaultValue: 0,
       admin: {
-        description: 'Shipping, handling, and delivery fees retained by the courier partner.',
+        description: {
+          ar: 'رسوم الشحن والمناولة والتوصيل المحتجزة لدى شركة الشحن.',
+          en: 'Shipping, handling, and delivery fees retained by the courier partner.',
+        },
       },
     },
     {
       name: 'otherDeductions',
       type: 'number',
+      label: { ar: 'خصومات أخرى (ج.م)', en: 'Other Deductions (EGP)' },
       defaultValue: 0,
       admin: {
-        description: 'Other authorized deductions (e.g., return fees, bank wire transfer fees).',
+        description: {
+          ar: 'أي خصومات معتمدة أخرى مثل رسوم المرتجعات أو التحويلات البنكية.',
+          en: 'Other authorized deductions (e.g., return fees, bank wire transfer fees).',
+        },
       },
     },
     {
@@ -178,21 +186,30 @@ export const CourierRemittances: CollectionConfig = {
     {
       name: 'varianceApproved',
       type: 'checkbox',
+      label: { ar: 'اعتماد الفارق المالي', en: 'Variance Approved' },
       defaultValue: false,
       admin: {
-        description: 'Check if an authorized financial difference between gross and net was accepted.',
+        description: {
+          ar: 'يُفعّل في حال قبول فارق مالي معتمد بين الإجمالي وصافي الإيداع.',
+          en: 'Check if an authorized financial difference between gross and net was accepted.',
+        },
       },
     },
     {
       name: 'varianceNotes',
       type: 'textarea',
+      label: { ar: 'ملاحظات الفارق المالي', en: 'Variance Notes' },
       admin: {
-        description: 'Mandatory documentation explaining any discrepancy between deposit and expected net.',
+        description: {
+          ar: 'توضيح إلزامي يفسر أي فرق بين الإيداع الفعلي والصافي المتوقع.',
+          en: 'Mandatory documentation explaining any discrepancy between deposit and expected net.',
+        },
       },
     },
     {
       name: 'reconciledBy',
       type: 'relationship',
+      label: { ar: 'تمت المطابقة بواسطة', en: 'Reconciled By' },
       relationTo: 'users' as any,
       admin: {
         position: 'sidebar',

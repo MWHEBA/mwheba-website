@@ -18,7 +18,6 @@ import {
 import { getDashboardMetrics } from '@/modules/admin/services/dashboardMetrics';
 import { queryFinanceTransfersPage } from '@/modules/admin/services/financeOps';
 import { queryOrdersOpsPage, queryServiceJobsOpsPage } from '@/modules/admin/services/ordersOps';
-import { formatPostStateAr, queryPostsOpsPage } from '@/modules/admin/services/postsOps';
 import { formatStockStateAr, queryProductsOpsPage } from '@/modules/admin/services/productsOps';
 import { getAdminNavBadges } from '@/modules/admin/endpoints/navBadges';
 import { transitionJob } from '@/modules/fulfillment/services/fulfillmentService';
@@ -135,6 +134,19 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
       const content = fs.readFileSync(file, 'utf8');
       expect(content, `Hardcoded hex found in ${file}`).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
       expect(content, `Hardcoded rgb/rgba found in ${file}`).not.toMatch(/\brgba?\s*\(/i);
+    }
+
+    const nonTokenAdminCssFiles = [
+      path.join(process.cwd(), 'src', 'modules', 'admin', 'styles', 'admin-primitives.css'),
+      path.join(process.cwd(), 'src', 'modules', 'admin', 'styles', 'payload-shell.css'),
+      path.join(process.cwd(), 'src', 'modules', 'admin', 'styles', 'payload-theme.css'),
+      path.join(process.cwd(), 'src', 'modules', 'payments', 'admin', 'codAdmin.module.css'),
+    ];
+    for (const cssFile of nonTokenAdminCssFiles) {
+      const strippedCss = fs.readFileSync(cssFile, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+      expect(strippedCss, `Hardcoded hex color literal found in ${cssFile}`).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+      expect(strippedCss, `Hardcoded rgb/rgba literal found in ${cssFile}`).not.toMatch(/\brgba?\s*\(/i);
+      expect(strippedCss, `Hardcoded hsl/hsla literal found in ${cssFile}`).not.toMatch(/\bhsla?\s*\(/i);
     }
   });
 
@@ -681,98 +693,23 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
     }
   });
 
-  it('enforces Phase 5 blog RBAC and detects simultaneous published + newer draft versions cleanly', async () => {
-    const tag = `ops-post-${Date.now()}`;
-    const createdPostIds: Array<string | number> = [];
+  it('removes legacy /admin/ops-posts route duplication and routes dashboard blog KPI to native collection', async () => {
+    const resolvedConfig = await configPromise;
+    expect(resolvedConfig.admin.components?.views).not.toHaveProperty('opsPosts');
 
-    try {
-      // Denied roles
-      for (const deniedRole of ['operations', 'finance', 'catalog_manager', 'creative_director', 'customer'] as const) {
-        const denied = await queryPostsOpsPage({
-          payload,
-          user: { id: 999701, roles: [deniedRole] },
-          searchParams: {},
-        });
-        expect(denied.forbidden).toBe(true);
-      }
+    const rootDir = process.cwd();
+    expect(fs.existsSync(path.join(rootDir, 'src', 'modules', 'admin', 'views', 'PostsOpsView.tsx'))).toBe(false);
+    expect(fs.existsSync(path.join(rootDir, 'src', 'modules', 'admin', 'services', 'postsOps.ts'))).toBe(false);
+    expect(
+      fs.existsSync(path.join(rootDir, 'src', 'modules', 'admin', 'components', 'posts', 'PostsOpsClient.tsx'))
+    ).toBe(false);
 
-      // 1. Create a published post
-      const publishedPost = await payload.create({
-        collection: 'blog-posts',
-        locale: 'ar',
-        data: {
-          title: `${tag} مقال منشور`,
-          slug: `${tag}-published`,
-          author: 'فريق موهبة',
-          category: 'branding',
-          excerpt: 'ملخص المقال',
-          coverImageAlt: 'وصف الصورة',
-          content: 'محتوى المقال المنشور',
-          _status: 'published',
-        } as any,
-        overrideAccess: true,
-      });
-      createdPostIds.push(publishedPost.id);
-
-      // 2. Save a newer draft version on top of the published post
-      await payload.update({
-        collection: 'blog-posts',
-        id: publishedPost.id,
-        locale: 'ar',
-        draft: true,
-        data: {
-          title: `${tag} مقال منشور (مسودة أحدث)`,
-          _status: 'draft',
-        } as any,
-        overrideAccess: true,
-      });
-
-      // 3. Create a draft-only post
-      const draftPost = await payload.create({
-        collection: 'blog-posts',
-        locale: 'ar',
-        draft: true,
-        data: {
-          title: `${tag} مسودة فقط`,
-          slug: `${tag}-draft-only`,
-          author: 'فريق موهبة',
-          category: 'marketing',
-          excerpt: 'ملخص المسودة',
-          coverImageAlt: 'وصف صورة المسودة',
-          content: 'محتوى المسودة',
-          _status: 'draft',
-        } as any,
-        overrideAccess: true,
-      });
-      createdPostIds.push(draftPost.id);
-
-      const marketerPage = await queryPostsOpsPage({
-        payload,
-        user: { id: 999702, roles: ['marketer'] },
-        searchParams: { search: tag },
-      });
-      expect(marketerPage.forbidden).toBe(false);
-      expect(marketerPage.docs).toHaveLength(2);
-
-      const mixedRow = marketerPage.docs.find((d) => d.id === publishedPost.id)!;
-      const draftRow = marketerPage.docs.find((d) => d.id === draftPost.id)!;
-
-      expect(mixedRow.publishState).toBe('published_with_draft');
-      expect(mixedRow.hasPublishedVersion).toBe(true);
-      expect(formatPostStateAr(mixedRow.publishState).label).toBe('منشور + مسودة أحدث');
-
-      expect(draftRow.publishState).toBe('draft');
-      expect(draftRow.hasPublishedVersion).toBe(false);
-      expect(formatPostStateAr(draftRow.publishState).label).toBe('مسودة');
-    } finally {
-      for (const id of createdPostIds) {
-        await payload.delete({
-          collection: 'blog-posts',
-          id,
-          overrideAccess: true,
-        }).catch(() => undefined);
-      }
-    }
+    const dashboardSource = fs.readFileSync(
+      path.join(rootDir, 'src', 'modules', 'admin', 'views', 'DashboardView.tsx'),
+      'utf8'
+    );
+    expect(dashboardSource).not.toContain('/admin/ops-posts');
+    expect(dashboardSource).toContain('/admin/collections/blog-posts');
   });
 
   it('enforces Phase 6 finance RBAC, pre-pagination pending filtering (>100 rows), pagination sync, and role-gated nav badges', async () => {
@@ -1014,5 +951,117 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
       const roleGroups = filterNavGroupsForUser({ roles: [role] });
       expect(roleGroups.some((g) => g.id === 'reports')).toBe(false);
     }
+  });
+
+  it('enforces zero-gap Arabic localization across all 28 app collections and 4 globals', async () => {
+    const resolvedConfig = await configPromise;
+    const hasArOrFn = (v: unknown): boolean =>
+      typeof v === 'function' ||
+      (typeof v === 'object' && v !== null && 'ar' in v && typeof (v as any).ar === 'string' && (v as any).ar.trim().length > 0);
+    const isNonEmptyStr = (v: unknown): boolean => typeof v === 'string' && v.trim().length > 0;
+
+    const sysTopFields = new Set([
+      'id', 'updatedAt', 'createdAt', 'email', 'resetPasswordToken', 'resetPasswordExpiration',
+      'resetPasswordRequestedAt', 'salt', 'hash', 'loginAttempts', 'lockUntil', 'sessions', '_status',
+    ]);
+    const uploadTopFields = new Set([
+      'filename', 'mimeType', 'filesize', 'width', 'height', 'focalX', 'focalY', 'sizes', 'url', 'thumbnailURL',
+    ]);
+    const payloadInternalCollections = new Set([
+      'payload-kv', 'payload-locked-documents', 'payload-preferences', 'payload-migrations',
+    ]);
+
+    const walkFields = (
+      fields: any[] | undefined,
+      prefix: string,
+      isUploadCol: boolean,
+      isTopLevel: boolean,
+      issues: string[],
+    ) => {
+      for (const f of fields || []) {
+        if (!f || typeof f !== 'object') continue;
+        if (f.type === 'ui') continue;
+
+        if (f.type === 'tabs') {
+          for (const t of f.tabs || []) {
+            const tabPath = t.name ? (prefix ? `${prefix}.${t.name}` : t.name) : prefix;
+            if (!hasArOrFn(t.label)) issues.push(`${tabPath || '[tab]'} [tab.label]`);
+            if (t.description && isNonEmptyStr(t.description)) issues.push(`${tabPath || '[tab]'} [tab.desc]`);
+            walkFields(t.fields, tabPath, isUploadCol, isTopLevel && !t.name, issues);
+          }
+          continue;
+        }
+        if (f.type === 'row') {
+          walkFields(f.fields, prefix, isUploadCol, isTopLevel, issues);
+          continue;
+        }
+        if (f.type === 'collapsible') {
+          if (!hasArOrFn(f.label)) issues.push(`${prefix || '[collapsible]'} [collapsible.label]`);
+          walkFields(f.fields, prefix, isUploadCol, isTopLevel, issues);
+          continue;
+        }
+
+        const fname = f.name as string | undefined;
+        if (!fname) {
+          if (Array.isArray(f.fields)) walkFields(f.fields, prefix, isUploadCol, false, issues);
+          continue;
+        }
+        if (f.admin?.hidden === true) continue;
+        if (fname === 'id' || fname === 'blockName' || /^_.*_order$/.test(fname)) continue;
+        if (isTopLevel && sysTopFields.has(fname)) continue;
+        if (isTopLevel && isUploadCol && uploadTopFields.has(fname)) continue;
+
+        const fieldPath = prefix ? `${prefix}.${fname}` : fname;
+        if (!hasArOrFn(f.label) && f.label !== false) {
+          issues.push(`${fieldPath} [label=${isNonEmptyStr(f.label) ? f.label : 'MISSING'}]`);
+        }
+        if (f.admin?.description && isNonEmptyStr(f.admin.description)) {
+          issues.push(`${fieldPath} [desc]`);
+        }
+        if (f.admin?.placeholder && isNonEmptyStr(f.admin.placeholder)) {
+          issues.push(`${fieldPath} [placeholder]`);
+        }
+        if (Array.isArray(f.options)) {
+          const badOpts = f.options.filter((o: any) => typeof o === 'string' || !hasArOrFn(o?.label));
+          if (badOpts.length > 0) issues.push(`${fieldPath} [options:${badOpts.length}/${f.options.length}]`);
+        }
+        if (f.type === 'array' && f.labels && (!hasArOrFn(f.labels.singular) || !hasArOrFn(f.labels.plural))) {
+          issues.push(`${fieldPath} [array.labels]`);
+        }
+        if (f.type === 'blocks' && Array.isArray(f.blocks)) {
+          for (const b of f.blocks) {
+            const blockPath = `${fieldPath}[block:${b.slug}]`;
+            if (!hasArOrFn(b.labels?.singular) || !hasArOrFn(b.labels?.plural)) {
+              issues.push(`${blockPath} [block.labels]`);
+            }
+            walkFields(b.fields, blockPath, false, false, issues);
+          }
+        }
+        if (Array.isArray(f.fields)) walkFields(f.fields, fieldPath, false, false, issues);
+      }
+    };
+
+    const appCollections = resolvedConfig.collections.filter((c) => !payloadInternalCollections.has(c.slug));
+    expect(appCollections).toHaveLength(28);
+    expect(resolvedConfig.globals).toHaveLength(4);
+
+    const issues: string[] = [];
+    for (const col of appCollections) {
+      if (!hasArOrFn(col.labels?.singular)) issues.push(`${col.slug}.$col [singular]`);
+      if (!hasArOrFn(col.labels?.plural)) issues.push(`${col.slug}.$col [plural]`);
+      if (col.admin?.description && isNonEmptyStr(col.admin.description)) issues.push(`${col.slug}.$col [desc]`);
+      const colIssues: string[] = [];
+      walkFields(col.fields, '', Boolean(col.upload), true, colIssues);
+      for (const ci of colIssues) issues.push(`${col.slug}.${ci}`);
+    }
+    for (const glob of resolvedConfig.globals) {
+      if (!hasArOrFn(glob.label)) issues.push(`global:${glob.slug} [label]`);
+      if (glob.admin?.description && isNonEmptyStr(glob.admin.description)) issues.push(`global:${glob.slug} [desc]`);
+      const globIssues: string[] = [];
+      walkFields(glob.fields, '', false, true, globIssues);
+      for (const gi of globIssues) issues.push(`global:${glob.slug}.${gi}`);
+    }
+
+    expect(issues).toEqual([]);
   });
 });

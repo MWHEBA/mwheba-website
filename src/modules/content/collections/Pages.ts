@@ -42,13 +42,6 @@ export const Pages: CollectionConfig = {
   },
   fields: [
     {
-      name: 'title',
-      type: 'text',
-      required: true,
-      localized: true,
-      label: { ar: 'عنوان الصفحة', en: 'Page Title' },
-    },
-    {
       name: 'slug',
       type: 'text',
       required: true,
@@ -56,6 +49,7 @@ export const Pages: CollectionConfig = {
       index: true,
       label: { ar: 'مسار الصفحة (Slug)', en: 'URL Slug (e.g. "home", "about", "services")' },
       admin: {
+        position: 'sidebar',
         description: {
           ar: 'معرّف الرابط الخاص بالصفحة. استخدم "home" للصفحة الرئيسية.',
           en: 'URL identifier for this page. Use "home" for the landing page.',
@@ -72,6 +66,7 @@ export const Pages: CollectionConfig = {
         { label: { ar: 'مسودة صفحة جديدة قيد المراجعة', en: 'New Draft Page' }, value: 'new_draft_page' },
       ],
       admin: {
+        position: 'sidebar',
         description: {
           ar: 'مصدر محتوى الصفحة ومرجعية التدقيق.',
           en: 'Page content origin and audit reference.',
@@ -83,6 +78,7 @@ export const Pages: CollectionConfig = {
       type: 'text',
       label: { ar: 'مرجع التوثيق', en: 'Source Reference' },
       admin: {
+        position: 'sidebar',
         description: {
           ar: 'مرجع التوثيق من تقرير تدقيق المحتوى.',
           en: 'Documentation reference from the content audit report.',
@@ -99,6 +95,7 @@ export const Pages: CollectionConfig = {
         { label: { ar: 'قيد مراجعة المالك', en: 'Pending Owner Review' }, value: 'pending_owner_review' },
       ],
       admin: {
+        position: 'sidebar',
         description: {
           ar: 'حالة الاعتماد التحريري للمحتوى.',
           en: 'Editorial approval status.',
@@ -106,43 +103,65 @@ export const Pages: CollectionConfig = {
       },
     },
     {
-      name: 'layout',
-      type: 'blocks',
-      localized: true,
-      label: { ar: 'أقسام ومحتوى الصفحة', en: 'Page Content Blocks' },
-      blocks: pageBlocks,
-      admin: {
-        initCollapsed: true,
-      },
-    },
-    {
-      name: 'meta',
-      type: 'group',
-      label: { ar: 'تحسين محركات البحث (SEO)', en: 'SEO & Search Engine Metadata' },
-      fields: [
+      type: 'tabs',
+      tabs: [
         {
-          name: 'title',
-          type: 'text',
-          localized: true,
-          label: { ar: 'عنوان الميتا', en: 'Meta Title' },
+          label: { ar: 'محتوى الصفحة', en: 'Page Content' },
+          fields: [
+            {
+              name: 'title',
+              type: 'text',
+              required: true,
+              localized: true,
+              label: { ar: 'عنوان الصفحة', en: 'Page Title' },
+            },
+            {
+              name: 'layout',
+              type: 'blocks',
+              localized: true,
+              label: { ar: 'أقسام ومحتوى الصفحة', en: 'Page Content Blocks' },
+              blocks: pageBlocks,
+              admin: {
+                initCollapsed: true,
+              },
+            },
+          ],
         },
         {
-          name: 'description',
-          type: 'textarea',
-          localized: true,
-          label: { ar: 'وصف الميتا', en: 'Meta Description' },
-        },
-        {
-          name: 'image',
-          type: 'upload',
-          relationTo: 'media',
-          label: { ar: 'صورة المشاركة (OpenGraph)', en: 'OpenGraph Share Image' },
-        },
-        {
-          name: 'noIndex',
-          type: 'checkbox',
-          defaultValue: false,
-          label: { ar: 'منع الأرشفة (noindex)', en: 'Prevent Search Engines from Indexing (noindex)' },
+          label: { ar: 'تحسين محركات البحث (SEO)', en: 'SEO' },
+          fields: [
+            {
+              name: 'meta',
+              type: 'group',
+              label: { ar: 'تحسين محركات البحث (SEO)', en: 'SEO & Search Engine Metadata' },
+              fields: [
+                {
+                  name: 'title',
+                  type: 'text',
+                  localized: true,
+                  label: { ar: 'عنوان الميتا', en: 'Meta Title' },
+                },
+                {
+                  name: 'description',
+                  type: 'textarea',
+                  localized: true,
+                  label: { ar: 'وصف الميتا', en: 'Meta Description' },
+                },
+                {
+                  name: 'image',
+                  type: 'upload',
+                  relationTo: 'media',
+                  label: { ar: 'صورة المشاركة (OpenGraph)', en: 'OpenGraph Share Image' },
+                },
+                {
+                  name: 'noIndex',
+                  type: 'checkbox',
+                  defaultValue: false,
+                  label: { ar: 'منع الأرشفة (noindex)', en: 'Prevent Search Engines from Indexing (noindex)' },
+                },
+              ],
+            },
+          ],
         },
       ],
     },

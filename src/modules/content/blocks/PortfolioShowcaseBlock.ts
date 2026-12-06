@@ -3,64 +3,68 @@ import type { Block } from 'payload';
 export const PortfolioShowcaseBlock: Block = {
   slug: 'portfolioShowcase',
   labels: {
-    singular: 'Portfolio Showcase',
-    plural: 'Portfolio Showcases',
+    singular: { ar: 'معرض الأعمال المميز', en: 'Portfolio Showcase' },
+    plural: { ar: 'معارض الأعمال المميزة', en: 'Portfolio Showcases' },
   },
   fields: [
     {
       name: 'eyebrow',
       type: 'text',
-      label: 'Section Eyebrow',
+      label: { ar: 'العنوان التمهيدي', en: 'Section Eyebrow' },
     },
     {
       name: 'title',
       type: 'text',
       required: true,
-      label: 'Section Title',
+      label: { ar: 'عنوان القسم', en: 'Section Title' },
     },
     {
       name: 'description',
       type: 'textarea',
-      label: 'Section Narrative',
+      label: { ar: 'وصف القسم', en: 'Section Narrative' },
     },
     {
       name: 'projects',
       type: 'array',
-      label: 'Featured Projects',
+      label: { ar: 'المشاريع المميزة', en: 'Featured Projects' },
+      labels: {
+        singular: { ar: 'مشروع', en: 'Featured Project' },
+        plural: { ar: 'المشاريع المميزة', en: 'Featured Projects' },
+      },
       minRows: 1,
       fields: [
         {
           name: 'title',
           type: 'text',
           required: true,
-          label: 'Project Title',
+          label: { ar: 'عنوان المشروع', en: 'Project Title' },
         },
         {
           name: 'clientName',
           type: 'text',
           required: true,
-          label: 'Client Name',
+          label: { ar: 'اسم العميل', en: 'Client Name' },
         },
         {
           name: 'category',
           type: 'text',
-          label: 'Service Category (e.g. هوية تجارية / B2B Branding)',
+          label: { ar: 'تصنيف الخدمة (مثال: هوية تجارية)', en: 'Service Category' },
         },
         {
           name: 'summary',
           type: 'textarea',
-          label: 'Deliverables / Scope Summary',
+          label: { ar: 'ملخص المخرجات والنطاق', en: 'Deliverables / Scope Summary' },
         },
         {
           name: 'image',
           type: 'upload',
           relationTo: 'media',
-          label: 'Showcase Visual',
+          label: { ar: 'صورة المشروع', en: 'Showcase Visual' },
         },
         {
           name: 'linkUrl',
           type: 'text',
-          label: 'Case Study URL',
+          label: { ar: 'رابط دراسة الحالة', en: 'Case Study URL' },
         },
       ],
     },

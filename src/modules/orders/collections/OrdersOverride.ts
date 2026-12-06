@@ -4,6 +4,7 @@ import { validateCartMoq } from '@/modules/cart-checkout/logic/moqEngine';
 import { resolveCatalogSku, resolveCatalogUnitPrice } from '@/modules/catalog/services/catalogPrice';
 import { catalogSelectionError } from '@/modules/catalog/services/catalogProduct';
 import { hasRole } from '@/modules/identity/access/roles';
+import { localizeEgpCurrencyOptions } from '@/modules/admin/lib/formatters';
 import { codAuditEntries } from '@/modules/payments/services/codAudit';
 import { validateCodEligibility } from '@/modules/payments/services/codEngine';
 import { getOrderLifecycleEndpoint, postOrderLifecycle } from '../endpoints/orderLifecycle';
@@ -25,65 +26,107 @@ export const ordersCollectionOverride = ({
       {
         name: 'productTitle',
         type: 'text',
-        admin: { description: 'Frozen product title at order placement' },
+        label: { ar: 'اسم المنتج (مثبّت)', en: 'Product Title' },
+        admin: {
+          readOnly: true,
+          description: { ar: 'اسم المنتج المثبّت لحظة تأكيد الطلب.', en: 'Frozen product title at order placement' },
+        },
       },
       {
         name: 'variantTitle',
         type: 'text',
-        admin: { description: 'Frozen variant title at order placement' },
+        label: { ar: 'اسم المتغير (مثبّت)', en: 'Variant Title' },
+        admin: {
+          readOnly: true,
+          description: { ar: 'اسم المتغير المثبّت لحظة تأكيد الطلب.', en: 'Frozen variant title at order placement' },
+        },
       },
       {
         name: 'sku',
         type: 'text',
-        admin: { description: 'Frozen SKU at order placement' },
+        label: { ar: 'رمز SKU (مثبّت)', en: 'SKU' },
+        admin: {
+          readOnly: true,
+          description: { ar: 'رمز المخزون المثبّت لحظة تأكيد الطلب.', en: 'Frozen SKU at order placement' },
+        },
       },
       {
         name: 'artworkAssetId',
         type: 'text',
-        admin: { description: 'Attached customer vector logo / artwork reference (D-016)' },
+        label: { ar: 'مرجع ملف التصميم', en: 'Artwork Asset ID' },
+        admin: {
+          readOnly: true,
+          description: { ar: 'مرجع ملف التصميم أو الشعار المرفق من العميل.', en: 'Attached customer vector logo / artwork reference (D-016)' },
+        },
       },
       {
         name: 'artworkStorageKey',
         type: 'text',
-        admin: { description: 'Frozen private storage key of the artwork at order placement' },
+        label: { ar: 'مفتاح تخزين التصميم (مثبّت)', en: 'Artwork Storage Key' },
+        admin: {
+          readOnly: true,
+          description: { ar: 'مفتاح التخزين الخاص لملف التصميم وقت إنشاء الطلب.', en: 'Frozen private storage key of the artwork at order placement' },
+        },
       },
       {
         name: 'artworkOriginalFilename',
         type: 'text',
-        admin: { description: 'Frozen original filename of the artwork at order placement' },
+        label: { ar: 'اسم ملف التصميم الأصلي', en: 'Artwork Original Filename' },
+        admin: {
+          readOnly: true,
+          description: { ar: 'الاسم الأصلي لملف التصميم المثبّت لحظة الطلب.', en: 'Frozen original filename of the artwork at order placement' },
+        },
       },
       {
         name: 'printingNotes',
         type: 'textarea',
-        admin: { description: 'Specific customization notes for this line' },
+        label: { ar: 'ملاحظات الطباعة والتخصيص', en: 'Printing Notes' },
+        admin: {
+          description: { ar: 'تعليمات التخصيص والطباعة الخاصة بهذا البند.', en: 'Specific customization notes for this line' },
+        },
       },
       {
         name: 'unitPrice',
         type: 'number',
-        admin: { description: 'Frozen catalog unit price at checkout snapshot' },
+        label: { ar: 'سعر الوحدة (ج.م)', en: 'Unit Price (EGP)' },
+        admin: {
+          readOnly: true,
+          description: { ar: 'سعر الوحدة المثبّت لحظة إتمام الشراء.', en: 'Frozen catalog unit price at checkout snapshot' },
+        },
       },
       {
         name: 'customizationFee',
         type: 'number',
+        label: { ar: 'رسوم التخصيص للوحدة (ج.م)', en: 'Customization Fee (EGP)' },
         defaultValue: 0,
-        admin: { description: 'Frozen printing fee per unit at checkout snapshot (D-017)' },
+        admin: {
+          readOnly: true,
+          description: { ar: 'رسوم الطباعة لكل وحدة المثبّتة لحظة الشراء.', en: 'Frozen printing fee per unit at checkout snapshot (D-017)' },
+        },
       },
       {
         name: 'lineTotal',
         type: 'number',
-        admin: { description: 'Frozen penny-perfect total for this line' },
+        label: { ar: 'إجمالي البند (ج.م)', en: 'Line Total (EGP)' },
+        admin: {
+          readOnly: true,
+          description: { ar: 'الإجمالي الدقيق للبند المثبّت في الفاتورة.', en: 'Frozen penny-perfect total for this line' },
+        },
       },
       {
         name: 'fulfillmentType',
         type: 'select',
+        label: { ar: 'نوع التنفيذ', en: 'Fulfillment Type' },
         options: [
-          { label: 'Physical Delivery', value: 'physical' },
-          { label: 'Digital Service Intake', value: 'service' },
+          { label: { ar: 'تسليم منتج مادي', en: 'Physical Delivery' }, value: 'physical' },
+          { label: { ar: 'استلام خدمة رقمية', en: 'Digital Service Intake' }, value: 'service' },
         ],
         defaultValue: 'physical',
       }
     );
   }
+
+  defaultCollection.fields = localizeEgpCurrencyOptions(defaultCollection.fields);
 
   return {
     ...defaultCollection,
@@ -153,18 +196,28 @@ export const ordersCollectionOverride = ({
       {
         name: 'cart',
         type: 'relationship',
+        label: { ar: 'سلة التسوق', en: 'Cart' },
         relationTo: 'carts',
         index: true,
         admin: {
-          description: 'Active cart session linked to this placed order for ambiguous recovery',
+          readOnly: true,
+          description: {
+            ar: 'جلسة سلة التسوق المرتبطة بهذا الطلب.',
+            en: 'Active cart session linked to this placed order for ambiguous recovery',
+          },
         },
       },
       {
         name: 'idempotencyKey',
         type: 'text',
+        label: { ar: 'مفتاح منع التكرار (Idempotency Key)', en: 'Idempotency Key' },
         index: true,
         admin: {
-          description: 'Checkout idempotency key for network retry deduplication',
+          readOnly: true,
+          description: {
+            ar: 'مفتاح إتمام الطلب لمنع تكرار العملية عند انقطاع الشبكة.',
+            en: 'Checkout idempotency key for network retry deduplication',
+          },
         },
       },
       {
@@ -321,36 +374,54 @@ export const ordersCollectionOverride = ({
       {
         name: 'proofApprovedAt',
         type: 'date',
+        label: { ar: 'تاريخ اعتماد التصميم', en: 'Proof Approved At' },
         admin: {
           position: 'sidebar',
+          readOnly: true,
         },
       },
       {
         name: 'codDetails',
         type: 'group',
+        label: { ar: 'تفاصيل الدفع عند الاستلام (COD)', en: 'COD Details' },
         fields: [
-          { name: 'requiredAmount', type: 'number' },
-          { name: 'collectedAmount', type: 'number' },
-          { name: 'collectorType', type: 'select', options: [{ label: 'Courier', value: 'courier' }, { label: 'Office Staff', value: 'office_staff' }] },
-          { name: 'collectorName', type: 'text' },
-          { name: 'collectedAt', type: 'date' },
-          { name: 'collectionReference', type: 'text' },
-          { name: 'courierRemittanceBatchId', type: 'text' },
-          { name: 'refusalReason', type: 'text' },
-          { name: 'refusalRecordedAt', type: 'date' },
+          { name: 'requiredAmount', type: 'number', label: { ar: 'المبلغ المطلوب (ج.م)', en: 'Required Amount' }, admin: { readOnly: true } },
+          { name: 'collectedAmount', type: 'number', label: { ar: 'المبلغ المحصّل (ج.م)', en: 'Collected Amount' }, admin: { readOnly: true } },
+          {
+            name: 'collectorType',
+            type: 'select',
+            label: { ar: 'جهة التحصيل', en: 'Collector Type' },
+            options: [
+              { label: { ar: 'مندوب الشحن', en: 'Courier' }, value: 'courier' },
+              { label: { ar: 'موظف المكتب', en: 'Office Staff' }, value: 'office_staff' },
+            ],
+            admin: { readOnly: true },
+          },
+          { name: 'collectorName', type: 'text', label: { ar: 'اسم المحصّل', en: 'Collector Name' }, admin: { readOnly: true } },
+          { name: 'collectedAt', type: 'date', label: { ar: 'تاريخ التحصيل', en: 'Collected At' }, admin: { readOnly: true } },
+          { name: 'collectionReference', type: 'text', label: { ar: 'مرجع إيصال التحصيل', en: 'Collection Reference' }, admin: { readOnly: true } },
+          { name: 'courierRemittanceBatchId', type: 'text', label: { ar: 'مرجع دفعة التوريد', en: 'Courier Remittance Batch ID' }, admin: { readOnly: true } },
+          { name: 'refusalReason', type: 'text', label: { ar: 'سبب رفض الاستلام', en: 'Refusal Reason' }, admin: { readOnly: true } },
+          { name: 'refusalRecordedAt', type: 'date', label: { ar: 'تاريخ تسجيل الرفض', en: 'Refusal Recorded At' }, admin: { readOnly: true } },
         ],
       },
       {
         name: 'shippingFee',
         type: 'number',
+        label: { ar: 'رسوم الشحن (ج.م)', en: 'Shipping Fee (EGP)' },
         defaultValue: 0,
         admin: {
-          description: 'Calculated shipping fee or office pickup charge.',
+          readOnly: true,
+          description: {
+            ar: 'رسوم الشحن أو التجهيز المحتسبة للطلب.',
+            en: 'Calculated shipping fee or office pickup charge.',
+          },
         },
       },
       {
         name: 'paidAt',
         type: 'date',
+        label: { ar: 'تاريخ السداد', en: 'Paid At' },
         admin: {
           position: 'sidebar',
           readOnly: true,
@@ -359,90 +430,135 @@ export const ordersCollectionOverride = ({
       {
         name: 'subtotal',
         type: 'number',
+        label: { ar: 'المجموع الفرعي (ج.م)', en: 'Subtotal (EGP)' },
         admin: {
-          description: 'Subtotal before separate customization and printing charges.',
+          readOnly: true,
+          description: {
+            ar: 'المجموع الفرعي قبل رسوم الطباعة والتخصيص والشحن.',
+            en: 'Subtotal before separate customization and printing charges.',
+          },
         },
       },
       {
         name: 'totalCustomizationFees',
         type: 'number',
+        label: { ar: 'إجمالي رسوم التخصيص (ج.م)', en: 'Total Customization Fees (EGP)' },
         defaultValue: 0,
         admin: {
-          description: 'Total itemized customization/printing fees across all lines (D-017).',
+          readOnly: true,
+          description: {
+            ar: 'مجموع رسوم التخصيص والطباعة عبر كل بنود الطلب.',
+            en: 'Total itemized customization/printing fees across all lines (D-017).',
+          },
         },
       },
       {
         name: 'taxAmount',
         type: 'number',
+        label: { ar: 'قيمة الضريبة (ج.م)', en: 'Tax Amount (EGP)' },
         defaultValue: 0,
         admin: {
-          description: 'Statutory VAT / sales tax (default 0 until formally reviewed with agency tax counsel per PAY-05).',
+          readOnly: true,
+          description: {
+            ar: 'ضريبة القيمة المضافة (تبقى 0 حتى المراجعة المحاسبية والقانونية).',
+            en: 'Statutory VAT / sales tax (default 0 until formally reviewed with agency tax counsel per PAY-05).',
+          },
         },
       },
       {
         name: 'taxReviewStatus',
         type: 'select',
+        label: { ar: 'حالة المراجعة الضريبية', en: 'Tax Review Status' },
         defaultValue: 'pending_accountant_review',
         options: [
-          { label: 'Pending Accountant Legal & Tax Review', value: 'pending_accountant_review' },
-          { label: 'Tax Exempt', value: 'tax_exempt' },
-          { label: 'Tax Applied', value: 'tax_applied' },
+          { label: { ar: 'بانتظار مراجعة المحاسب والمستشار الضريبي', en: 'Pending Accountant Legal & Tax Review' }, value: 'pending_accountant_review' },
+          { label: { ar: 'معفى من الضريبة', en: 'Tax Exempt' }, value: 'tax_exempt' },
+          { label: { ar: 'تم تطبيق الضريبة', en: 'Tax Applied' }, value: 'tax_applied' },
         ],
         admin: {
           position: 'sidebar',
-          description: 'Legal tax boundary review status (PAY-05).',
+          description: {
+            ar: 'حالة مراجعة المعاملة الضريبية للطلب.',
+            en: 'Legal tax boundary review status (PAY-05).',
+          },
         },
       },
       {
         name: 'grandTotalPiastres',
         type: 'number',
+        label: { ar: 'الإجمالي النهائي بالقروش', en: 'Grand Total (Piastres)' },
         admin: {
           readOnly: true,
-          description: 'Integer piastres (100 piastres = 1 EGP) for gateway and audit ledger precision.',
+          description: {
+            ar: 'الإجمالي بوحدة القرش الصحيح (100 قرش = 1 جنيه) لدقة البوابة والسجل المالي.',
+            en: 'Integer piastres (100 piastres = 1 EGP) for gateway and audit ledger precision.',
+          },
         },
       },
       {
         name: 'reconciliationReference',
         type: 'text',
+        label: { ar: 'مرجع المطابقة المالية', en: 'Reconciliation Reference' },
         admin: {
-          description: 'Reconciled bank statement transaction code or courier remittance reference.',
+          readOnly: true,
+          description: {
+            ar: 'كود المطابقة في كشف الحساب البنكي أو مرجع توريد المندوب.',
+            en: 'Reconciled bank statement transaction code or courier remittance reference.',
+          },
         },
       },
       {
         name: 'auditLog',
         type: 'array',
+        label: { ar: 'سجل التدقيق المالي والتنفيذي', en: 'Audit Log' },
+        labels: {
+          singular: { ar: 'قيد سجل', en: 'Audit Entry' },
+          plural: { ar: 'سجل التدقيق', en: 'Audit Log Entries' },
+        },
         access: { read: ({ req }) => hasRole(req.user, ['super_admin', 'operations', 'finance']) },
         fields: [
           {
             name: 'entry',
             type: 'text',
+            label: { ar: 'تفاصيل القيد', en: 'Entry' },
           },
         ],
         admin: {
           readOnly: true,
-          description: 'Server-recorded append-only audit trail of financial and fulfillment status changes.',
+          description: {
+            ar: 'سجل آلي غير قابل للتعديل لتغييرات الحالة المالية والتنفيذية.',
+            en: 'Server-recorded append-only audit trail of financial and fulfillment status changes.',
+          },
         },
       },
       {
         name: 'appliedTariff',
         type: 'json',
+        label: { ar: 'التعريفة المطبّقة (مثبّتة)', en: 'Applied Tariff' },
         admin: {
           readOnly: true,
-          description: 'Frozen delivery tariff schedule snapshot applied at order placement (D-015).',
+          description: {
+            ar: 'لقطة جدول تعريفة التوصيل المطبّقة لحظة إنشاء الطلب.',
+            en: 'Frozen delivery tariff schedule snapshot applied at order placement (D-015).',
+          },
         },
       },
       {
         name: 'appliedProductionPolicy',
         type: 'select',
+        label: { ar: 'سياسة بدء الإنتاج المطبّقة', en: 'Applied Production Policy' },
         defaultValue: 'require_payment_clearance',
         options: [
-          { label: 'Require Payment Clearance Before Production', value: 'require_payment_clearance' },
-          { label: 'Allow Immediate Production', value: 'allow_immediate_production' },
+          { label: { ar: 'اشتراط تأكيد الدفع قبل الإنتاج', en: 'Require Payment Clearance Before Production' }, value: 'require_payment_clearance' },
+          { label: { ar: 'السماح بالإنتاج الفوري', en: 'Allow Immediate Production' }, value: 'allow_immediate_production' },
         ],
         admin: {
           readOnly: true,
           position: 'sidebar',
-          description: 'Frozen production policy snapshot applied at order placement.',
+          description: {
+            ar: 'نسخة سياسة الإنتاج المثبّتة لحظة تقديم الطلب.',
+            en: 'Frozen production policy snapshot applied at order placement.',
+          },
         },
       },
     ],
@@ -956,3 +1072,16 @@ export const ordersCollectionOverride = ({
     },
   };
 };
+
+export const transactionsCollectionOverride = ({
+  defaultCollection,
+}: {
+  defaultCollection: CollectionConfig;
+}): CollectionConfig => ({
+  ...defaultCollection,
+  fields: localizeEgpCurrencyOptions(
+    defaultCollection.fields.map((field: any) =>
+      field.name === 'cart' ? { ...field, label: { ar: 'سلة التسوق', en: 'Cart' } } : field
+    )
+  ),
+});

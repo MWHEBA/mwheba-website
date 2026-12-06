@@ -844,7 +844,7 @@
 .mwheba-adm-drawer-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(15, 23, 42, 0.45);
+  background-color: var(--adm-backdrop);
   z-index: 120;
   display: flex;
   justify-content: flex-end;

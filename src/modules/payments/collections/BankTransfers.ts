@@ -68,8 +68,13 @@ export const BankTransfers: CollectionConfig = {
     {
       name: 'receiptStorageKey',
       type: 'text',
+      label: { ar: 'مفتاح تخزين الإيصال', en: 'Receipt Storage Key' },
       admin: {
-        description: 'Object storage key for uploaded bank deposit receipt slip.',
+        readOnly: true,
+        description: {
+          ar: 'مفتاح التخزين الخاص لملف إيصال الإيداع البنكي المرفوع.',
+          en: 'Object storage key for uploaded bank deposit receipt slip.',
+        },
       },
     },
     {
@@ -150,6 +155,7 @@ export const BankTransfers: CollectionConfig = {
     {
       name: 'rejectionReason',
       type: 'textarea',
+      label: { ar: 'سبب الرفض', en: 'Rejection Reason' },
     },
   ],
   hooks: {
