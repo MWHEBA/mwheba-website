@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import type { AdminViewServerProps } from 'payload';
 import React from 'react';
 import { hasRole } from '@/modules/identity/access/roles';
+import { AdminStepNav } from '../components/AdminStepNav';
 import { ServiceJobsOpsClient } from '../components/fulfillment/ServiceJobsOpsClient';
 import { AdminPageHeader } from '../components/ui';
 import { queryServiceJobsOpsPage } from '../services/ordersOps';
@@ -41,11 +42,13 @@ export async function ServiceJobsOpsView({
       collections: visibleEntities?.collections,
       globals: visibleEntities?.globals,
     },
+    viewActions: payload.config.admin.components?.actions,
   };
 
   if (!hasRole(user, ['super_admin', 'creative_director'])) {
     return (
       <DefaultTemplate {...templateProps}>
+        <AdminStepNav label="غير مصرح بالوصول" />
         <div className="mwheba-adm-page">
           <AdminPageHeader title="غير مصرح بالوصول" />
           <div className="mwheba-adm-alert-error" role="alert">
@@ -60,6 +63,7 @@ export async function ServiceJobsOpsView({
 
   return (
     <DefaultTemplate {...templateProps}>
+      <AdminStepNav label="مهام الخدمات والـ Briefs" />
       <ServiceJobsOpsClient data={data} />
     </DefaultTemplate>
   );

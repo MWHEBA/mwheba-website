@@ -2,12 +2,76 @@
 
 import { useAuth, useConfig, useNav } from '@payloadcms/ui';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import React, { Suspense, useEffect, useState } from 'react';
 import type { User } from '@/payload-types';
-import { filterNavGroupsForUser } from '../config/navigation';
+import {
+  filterNavGroupsForUser,
+  getPrimaryRoleLabelAr,
+  type AdminNavGroup,
+} from '../config/navigation';
 import type { AdminNavBadges } from '../endpoints/navBadges';
 import { AdminIcon } from './AdminIcon';
+
+interface AdminNavGroupsListProps {
+  groups: AdminNavGroup[];
+  badges: AdminNavBadges;
+  pathname: string;
+  onItemClick: () => void;
+}
+
+function AdminNavGroupsList({ groups, badges, pathname, onItemClick }: AdminNavGroupsListProps) {
+  const searchParams = useSearchParams();
+  const currentSection = searchParams?.get('section');
+
+  return (
+    <nav className="mwheba-adm-nav__scroll">
+      {groups.map((group) => (
+        <div key={group.id}>
+          <p className="mwheba-adm-nav__group-title">{group.title}</p>
+          <ul className="mwheba-adm-nav__list">
+            {group.items.map((item) => {
+              const [itemPath, itemQuery] = item.href.split('?');
+              let isActive = false;
+              if (itemQuery) {
+                const expectedSection = new URLSearchParams(itemQuery).get('section');
+                isActive =
+                  pathname === itemPath &&
+                  (currentSection === expectedSection ||
+                    (!currentSection && expectedSection === 'bank'));
+              } else {
+                isActive =
+                  item.href === '/admin'
+                    ? pathname === '/admin'
+                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              }
+
+              const badgeCount = item.badgeKey ? badges[item.badgeKey] : undefined;
+
+              return (
+                <li key={item.id}>
+                  <Link
+                    href={item.href}
+                    onClick={onItemClick}
+                    className={`mwheba-adm-nav__link${isActive ? ' mwheba-adm-nav__link--active' : ''}`}
+                  >
+                    <span className="mwheba-adm-nav__link-main">
+                      <AdminIcon name={item.icon} size={16} />
+                      <span>{item.label}</span>
+                    </span>
+                    {typeof badgeCount === 'number' && badgeCount > 0 ? (
+                      <span className="mwheba-adm-nav__badge">{badgeCount}</span>
+                    ) : null}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
 
 /**
  * Custom WordPress-style Arabic RTL sidebar replacing Payload's default Nav
@@ -51,13 +115,17 @@ export function AdminNav() {
     }
   }
 
+  const displayName = user?.name?.trim() || user?.email?.split('@')[0] || 'مستخدم';
+  const roleLabel = getPrimaryRoleLabelAr(user);
+  const avatarLetter = displayName.charAt(0).toUpperCase();
+
   return (
     <aside
       ref={navRef as React.RefObject<HTMLElement>}
       className={navClasses}
       aria-label="القائمة الرئيسية للوحة الإدارة"
     >
-      <div className="mwheba-adm-nav__inner nav__scroll">
+      <div className="mwheba-adm-nav__inner">
         <div className="mwheba-adm-nav__brand">
           <Link href="/admin" className="mwheba-adm-nav__logo" onClick={handleNavItemClick}>
             <span className="mwheba-adm-nav__logo-title">MWHEBA</span>
@@ -73,49 +141,28 @@ export function AdminNav() {
           </button>
         </div>
 
-        <nav className="mwheba-adm-nav__scroll">
-          {groups.map((group) => (
-            <div key={group.id}>
-              <p className="mwheba-adm-nav__group-title">{group.title}</p>
-              <ul className="mwheba-adm-nav__list">
-                {group.items.map((item) => {
-                  const isActive =
-                    item.href === '/admin'
-                      ? pathname === '/admin'
-                      : pathname === item.href || pathname.startsWith(`${item.href}/`);
-                  const badgeCount = item.badgeKey ? badges[item.badgeKey] : undefined;
+        <Suspense fallback={<nav className="mwheba-adm-nav__scroll" />}>
+          <AdminNavGroupsList
+            groups={groups}
+            badges={badges}
+            pathname={pathname}
+            onItemClick={handleNavItemClick}
+          />
+        </Suspense>
 
-                  return (
-                    <li key={item.id}>
-                      <Link
-                        href={item.href}
-                        onClick={handleNavItemClick}
-                        className={`mwheba-adm-nav__link${isActive ? ' mwheba-adm-nav__link--active' : ''}`}
-                      >
-                        <span className="mwheba-adm-nav__link-main">
-                          <AdminIcon name={item.icon} size={16} />
-                          <span>{item.label}</span>
-                        </span>
-                        {typeof badgeCount === 'number' && badgeCount > 0 ? (
-                          <span className="mwheba-adm-nav__badge">{badgeCount}</span>
-                        ) : null}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </nav>
-
-        <div className="mwheba-adm-nav__footer">
-          <Link href="/ar" className="mwheba-adm-nav__storefront-link" target="_blank" rel="noreferrer">
-            <span>عرض الموقع</span>
+        {user ? (
+          <Link
+            href="/admin/account"
+            className="mwheba-adm-nav__user"
+            onClick={handleNavItemClick}
+          >
+            <span className="mwheba-adm-nav__user-avatar">{avatarLetter}</span>
+            <span className="mwheba-adm-nav__user-meta">
+              <span className="mwheba-adm-nav__user-name">{displayName}</span>
+              <span className="mwheba-adm-nav__user-role">{roleLabel}</span>
+            </span>
           </Link>
-          <Link href="/admin/logout" className="mwheba-adm-nav__storefront-link">
-            <span>تسجيل الخروج</span>
-          </Link>
-        </div>
+        ) : null}
       </div>
     </aside>
   );

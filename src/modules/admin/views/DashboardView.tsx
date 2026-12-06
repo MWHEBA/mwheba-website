@@ -4,6 +4,7 @@ import React from 'react';
 import { hasRole } from '@/modules/identity/access/roles';
 import { InventoryControls } from '@/modules/inventory/admin/InventoryControls';
 import { AdminIcon } from '../components/AdminIcon';
+import { AdminStepNav } from '../components/AdminStepNav';
 import {
   AdminPageHeader,
   DataTable,
@@ -141,6 +142,7 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
 
   return (
     <div className="mwheba-adm-page mwheba-adm-page--dashboard">
+      <AdminStepNav label="الرئيسية" />
       <AdminPageHeader
         title={`مرحباً بعودتك، ${displayName}`}
         subtitle="إليك نظرة شاملة على أداء متجرك وموقعك اليوم."
@@ -158,7 +160,7 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
                 : 'تعذر تحميل بيانات الطلبات'
             }
             icon={<AdminIcon name="orders" size={18} />}
-            href="/admin/collections/orders"
+            href="/admin/ops-orders"
           />
         ) : null}
 
@@ -168,7 +170,7 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
             value={collections && !collections.unavailable ? formatEgpCurrency(collections.totalEgp) : 'غير متاح'}
             subtitle="قبل تسويات الاسترداد (آخر 30 يوم)"
             icon={<AdminIcon name="bank" size={18} />}
-            href="/admin/ops-finance"
+            href="/admin/ops-finance?section=bank"
           />
         ) : null}
 
@@ -332,7 +334,7 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
               icon={<AdminIcon name="bank" size={16} />}
               footerLink={
                 canReadFinance
-                  ? { label: 'مراجعة التحويلات البنكية', href: '/admin/ops-finance' }
+                  ? { label: 'مراجعة التحويلات البنكية', href: '/admin/ops-finance?section=bank' }
                   : {
                       label: 'عرض مهام التنفيذ',
                       href: hasRole(user, ['super_admin', 'creative_director'])

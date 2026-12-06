@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CodQueues } from '@/modules/payments/admin/CodQueues';
 import { FinanceVerificationPanel } from '@/modules/payments/ui/FinanceVerificationPanel';
 import { AdminPageHeader, PaginationBar, SectionCard } from '../ui';
@@ -9,20 +9,29 @@ import type { FinanceTransfersPageResult, FinanceTransfersTab } from '../../serv
 
 interface FinanceOpsClientProps {
   canVerifyBankTransfers: boolean;
+  initialSection: 'bank' | 'cod';
   bankData: FinanceTransfersPageResult | null;
 }
 
 export function FinanceOpsClient({
   canVerifyBankTransfers,
+  initialSection,
   bankData,
 }: FinanceOpsClientProps) {
   const router = useRouter();
-  const [section, setSection] = useState<'bank' | 'cod'>(
-    canVerifyBankTransfers ? 'bank' : 'cod'
-  );
+  const [section, setSection] = useState<'bank' | 'cod'>(initialSection);
+
+  useEffect(() => {
+    setSection(initialSection);
+  }, [initialSection]);
+
+  function handleSectionSelect(next: 'bank' | 'cod') {
+    setSection(next);
+    router.push(`/admin/ops-finance?section=${next}`);
+  }
 
   function pushBankQuery(tab: FinanceTransfersTab, page: number) {
-    const qs = new URLSearchParams({ tab, page: String(page) });
+    const qs = new URLSearchParams({ section: 'bank', tab, page: String(page) });
     router.push(`/admin/ops-finance?${qs.toString()}`);
   }
 
@@ -48,7 +57,7 @@ export function FinanceOpsClient({
             role="tab"
             aria-selected={section === 'bank'}
             className={`mwheba-adm-tab${section === 'bank' ? ' mwheba-adm-tab--active' : ''}`}
-            onClick={() => setSection('bank')}
+            onClick={() => handleSectionSelect('bank')}
           >
             التحويلات البنكية
           </button>
@@ -58,7 +67,7 @@ export function FinanceOpsClient({
           role="tab"
           aria-selected={section === 'cod'}
           className={`mwheba-adm-tab${section === 'cod' ? ' mwheba-adm-tab--active' : ''}`}
-          onClick={() => setSection('cod')}
+          onClick={() => handleSectionSelect('cod')}
         >
           تسويات المناديب (COD)
         </button>

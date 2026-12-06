@@ -76,21 +76,64 @@
   --adm-font-sans: var(--font-primary);
 }
 
-/* Preserve Cairo font across Payload Admin surfaces */
-html[lang='ar'] body,
-.template-default,
-.mwheba-adm-nav,
-.mwheba-adm-header,
-.mwheba-adm-page {
-  font-family: var(--adm-font-sans);
+/* Phase 3: Payload Core Theme Tokens & Rhythm Alignment (Light Mode) */
+:root,
+html[data-theme='light'] {
+  --theme-bg: var(--bg-primary);
+  --theme-input-bg: var(--bg-surface);
+  --theme-text: var(--text-primary);
+  --theme-border-color: var(--border-default);
+
+  --theme-elevation-0: var(--bg-surface);
+  --theme-elevation-50: var(--bg-muted);
+  --theme-elevation-100: var(--bg-secondary);
+  --theme-elevation-150: var(--border-default);
+  --theme-elevation-200: var(--border-strong);
+  --theme-elevation-250: var(--border-strong);
+  --theme-elevation-300: var(--text-muted);
+  --theme-elevation-400: var(--text-muted);
+  --theme-elevation-500: var(--text-muted);
+  --theme-elevation-600: var(--text-secondary);
+  --theme-elevation-700: var(--text-secondary);
+  --theme-elevation-800: var(--text-primary);
+  --theme-elevation-900: var(--text-primary);
+  --theme-elevation-950: var(--text-primary);
+  --theme-elevation-1000: var(--text-primary);
+
+  --theme-success-50: var(--status-success-bg);
+  --theme-success-100: var(--status-success-bg);
+  --theme-success-500: var(--status-success);
+  --theme-success-600: var(--status-success);
+
+  --theme-warning-50: var(--status-warning-bg);
+  --theme-warning-100: var(--status-warning-bg);
+  --theme-warning-150: var(--status-warning-bg);
+  --theme-warning-500: var(--status-warning);
+  --theme-warning-650: var(--status-warning);
+
+  --theme-error-50: var(--status-error-bg);
+  --theme-error-100: var(--status-error-bg);
+  --theme-error-500: var(--status-error);
+  --theme-error-600: var(--status-error);
+
+  --font-body: var(--font-primary);
+  --style-radius-s: var(--radius-sm);
+  --style-radius-m: var(--radius-md);
+  --style-radius-l: var(--radius-lg);
+
+  --gutter-h: 24px;
+  --app-header-height: 60px;
+  --doc-controls-height: 56px;
 }
 
-/* Suppress Payload's duplicate desktop top bar ONLY on custom dashboard/ops views;
-   keep .app-header visible on mobile (for hamburger nav toggle) and on collection/global edit views (for breadcrumbs & ar/en localizer). */
-@media (min-width: 1025px) {
-  .template-default__wrap:has(.mwheba-adm-page) > .app-header {
-    display: none;
-  }
+/* Preserve Cairo font across Payload Admin surfaces */
+html[lang='ar'] body,
+html[data-theme='light'] body,
+.template-default,
+.template-minimal,
+.mwheba-adm-nav,
+.mwheba-adm-page {
+  font-family: var(--adm-font-sans);
 }
 
 /* Custom WordPress-style Arabic RTL Sidebar integrating with Payload .nav */
@@ -101,21 +144,32 @@ html[lang='ar'] body,
   color: var(--adm-text-inverse);
   border-inline-end: 1px solid var(--adm-sidebar-border);
   padding: 0;
+  height: 100vh;
+  overflow: hidden;
+  --nav-padding-block-start: 0px;
+  --nav-padding-block-end: 0px;
   box-sizing: border-box;
 }
 
 .mwheba-adm-nav__inner {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
-  min-height: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 
 .mwheba-adm-nav__brand {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 18px 16px;
+  min-height: var(--app-header-height);
+  padding: 14px 16px;
+  padding-inline-end: 52px;
   border-bottom: 1px solid var(--adm-sidebar-border);
 }
 
@@ -160,12 +214,31 @@ html[lang='ar'] body,
 }
 
 .mwheba-adm-nav__scroll {
-  flex: 1;
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
-  padding: 14px 12px 24px;
+  overflow-x: hidden;
+  padding: 12px 10px 16px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--adm-sidebar-border) transparent;
+}
+
+.mwheba-adm-nav__scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.mwheba-adm-nav__scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.mwheba-adm-nav__scroll::-webkit-scrollbar-thumb {
+  background-color: var(--adm-sidebar-border);
+  border-radius: var(--adm-radius-full);
 }
 
 .mwheba-adm-nav__group-title {
@@ -191,12 +264,12 @@ html[lang='ar'] body,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 9px 12px;
+  gap: 8px;
+  padding: 8px 10px;
   border-radius: var(--adm-radius-sm);
   color: var(--adm-text-inverse-muted);
   text-decoration: none;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   transition: background-color 150ms ease, color 150ms ease;
 }
@@ -215,11 +288,18 @@ html[lang='ar'] body,
 .mwheba-adm-nav__link-main {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
+.mwheba-adm-nav__link-main span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .mwheba-adm-nav__badge {
+  flex-shrink: 0;
   background-color: var(--adm-brand-accent);
   color: var(--adm-text-inverse);
   font-size: 11px;
@@ -230,6 +310,7 @@ html[lang='ar'] body,
 }
 
 .mwheba-adm-nav__footer {
+  flex-shrink: 0;
   padding: 12px;
   border-top: 1px solid var(--adm-sidebar-border);
   display: flex;
@@ -427,7 +508,7 @@ html[lang='ar'] body,
   background-color: var(--adm-bg-canvas);
   color: var(--adm-text-primary);
   padding: 24px;
-  min-height: calc(100vh - 64px);
+  min-height: calc(100vh - var(--app-header-height));
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -991,4 +1072,701 @@ html[lang='ar'] body,
   color: var(--adm-status-success);
   font-size: 13px;
   font-weight: 600;
+}
+
+
+/* Phase 1: Brand Logo, Icon & Login Header/Footer */
+.mwheba-adm-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--adm-font-sans);
+  color: var(--adm-text-primary);
+}
+
+.mwheba-adm-brand-logo__mark {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--adm-radius-md);
+  background-color: var(--adm-brand-primary);
+  color: var(--adm-text-inverse);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mwheba-adm-brand-logo__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: start;
+}
+
+.mwheba-adm-brand-logo__title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  color: var(--adm-text-primary);
+}
+
+.mwheba-adm-brand-logo__sub {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--adm-text-muted);
+}
+
+.mwheba-adm-brand-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--adm-brand-primary);
+}
+
+.mwheba-adm-login-header {
+  font-family: var(--adm-font-sans);
+  margin-bottom: 18px;
+  text-align: start;
+}
+
+.mwheba-adm-login-header__title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--adm-text-primary);
+}
+
+.mwheba-adm-login-header__subtitle {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--adm-text-muted);
+}
+
+.mwheba-adm-login-footer {
+  font-family: var(--adm-font-sans);
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--adm-border-default);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mwheba-adm-login-footer__link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--adm-brand-primary);
+  text-decoration: none;
+}
+
+.mwheba-adm-login-footer__link:hover {
+  color: var(--adm-brand-primary-hover);
+  text-decoration: underline;
+}
+
+.mwheba-adm-login-footer__meta {
+  font-size: 12px;
+  color: var(--adm-text-muted);
+}
+
+/* Phase 2: Unified AppHeader Actions & Compact Account Avatar */
+.mwheba-adm-avatar-compact {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--adm-radius-full);
+  background-color: var(--adm-brand-primary);
+  color: var(--adm-text-inverse);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--adm-font-sans);
+  flex-shrink: 0;
+}
+
+.mwheba-adm-header-create-btn {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.mwheba-adm-popup-portal {
+  direction: rtl;
+  font-family: var(--adm-font-sans);
+}
+
+.mwheba-adm-popup-item__inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--adm-font-sans);
+  font-size: 13px;
+}
+
+
+.mwheba-adm-popup-portal .popup-button-list__button {
+  text-align: start;
+}
+
+/* ==========================================================================
+   Phase 3: Payload Core Surface, Table, Editor & MinimalTemplate Unification
+   ========================================================================== */
+
+/* 1. Unified AppHeader, StepNav & Localizer */
+.app-header {
+  background-color: var(--adm-bg-surface);
+  border-bottom: 1px solid var(--adm-border-default);
+  font-family: var(--adm-font-sans);
+}
+
+.app-header__bg {
+  background-color: var(--adm-bg-surface);
+  opacity: 1;
+}
+
+.app-header__gradient-placeholder,
+.step-nav::after {
+  display: none;
+}
+
+.step-nav,
+.step-nav a,
+.step-nav span {
+  font-family: var(--adm-font-sans);
+  color: var(--adm-text-secondary);
+}
+
+.step-nav > span:last-child,
+.step-nav > a:last-child {
+  color: var(--adm-text-primary);
+  font-weight: 600;
+}
+
+.template-default__wrap:has(.mwheba-adm-page) .app-header__localizer,
+.template-default__wrap:has(.mwheba-adm-page) .app-header__localizer-spacing {
+  display: none;
+}
+
+.app-header__actions-wrapper {
+  margin-inline-end: 12px;
+  margin-right: 0;
+}
+
+.app-header__localizer-spacing {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.localizer .popup-button {
+  background-color: var(--adm-bg-muted);
+  border: 1px solid var(--adm-border-default);
+  border-radius: var(--adm-radius-sm);
+  padding: 4px 8px;
+  font-family: var(--adm-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--adm-text-primary);
+}
+
+.localizer .popup-button:hover {
+  background-color: var(--adm-bg-subtle);
+  border-color: var(--border-strong);
+}
+
+/* 2. Native Payload Buttons (flat corporate styling) */
+.btn {
+  font-family: var(--adm-font-sans);
+  border-radius: var(--adm-radius-sm);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.btn--style-primary {
+  --bg-color: var(--adm-brand-primary);
+  --hover-bg: var(--adm-brand-primary-hover);
+  --color: var(--adm-text-inverse);
+  --hover-color: var(--adm-text-inverse);
+  --btn-border: 1px solid var(--adm-brand-primary);
+  --hover-btn-border: 1px solid var(--adm-brand-primary-hover);
+  font-weight: 600;
+}
+
+.btn--style-secondary,
+.btn--style-pill {
+  --bg-color: var(--adm-bg-surface);
+  --hover-bg: var(--adm-bg-muted);
+  --color: var(--adm-text-primary);
+  --hover-color: var(--adm-text-primary);
+  --btn-border: 1px solid var(--adm-border-default);
+  --hover-btn-border: 1px solid var(--border-strong);
+  font-weight: 600;
+}
+
+/* 3. Collection List, Filter Controls & Tables */
+.collection-list {
+  font-family: var(--adm-font-sans);
+}
+
+.collection-list__header {
+  margin-bottom: 16px;
+}
+
+.collection-list__header h1 {
+  font-family: var(--adm-font-sans);
+  font-weight: 700;
+  color: var(--adm-text-primary);
+}
+
+.list-controls {
+  background-color: var(--adm-bg-surface);
+  border: 1px solid var(--adm-border-default);
+  border-radius: var(--adm-radius-md);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  box-shadow: var(--adm-shadow-card);
+}
+
+.search-filter__input,
+.list-controls input {
+  background-color: var(--adm-bg-surface);
+  border: 1px solid var(--adm-border-default);
+  border-radius: var(--adm-radius-sm);
+  font-family: var(--adm-font-sans);
+  color: var(--adm-text-primary);
+}
+
+.search-filter__input:focus,
+.list-controls input:focus {
+  border-color: var(--adm-brand-primary);
+  outline: none;
+}
+
+.collection-list .table {
+  background-color: var(--adm-bg-surface);
+  border: 1px solid var(--adm-border-default);
+  border-radius: var(--adm-radius-md);
+  overflow-x: auto;
+  box-shadow: var(--adm-shadow-card);
+}
+
+.collection-list .table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.collection-list .table thead th {
+  background-color: var(--adm-bg-muted);
+  color: var(--adm-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--adm-border-default);
+}
+
+.collection-list .table tbody tr {
+  border-bottom: 1px solid var(--adm-border-subtle);
+  transition: background-color 120ms ease;
+}
+
+.collection-list .table tbody tr:hover {
+  background-color: var(--adm-bg-muted);
+}
+
+/* 4. Document Edit, Globals & Form Controls */
+.doc-header,
+.doc-controls {
+  background-color: var(--adm-bg-surface);
+  border-bottom: 1px solid var(--adm-border-default);
+  font-family: var(--adm-font-sans);
+}
+
+.doc-header__title {
+  font-family: var(--adm-font-sans);
+  font-weight: 700;
+  color: var(--adm-text-primary);
+}
+
+.collection-edit__main--is-live-previewing::after {
+  display: none;
+}
+
+.field-type input:not([type='checkbox']):not([type='radio']),
+.field-type textarea,
+.rs__control {
+  background-color: var(--adm-bg-surface);
+  border-color: var(--adm-border-default);
+  border-radius: var(--adm-radius-sm);
+  font-family: var(--adm-font-sans);
+  color: var(--adm-text-primary);
+  box-shadow: none;
+}
+
+.field-type input:not([type='checkbox']):not([type='radio']):focus,
+.field-type textarea:focus,
+.rs__control--is-focused {
+  border-color: var(--adm-brand-primary);
+  box-shadow: none;
+}
+
+/* 5. Drawers, Modals, Popups & Lexical Rich Text Editor */
+.drawer__content,
+.payload__modal-container,
+.popup__content {
+  background-color: var(--adm-bg-surface);
+  border: 1px solid var(--adm-border-default);
+  border-radius: var(--adm-radius-md);
+  font-family: var(--adm-font-sans);
+  box-shadow: var(--adm-shadow-card);
+}
+
+.rich-text-lexical .editor-container,
+.lexical-toolbar {
+  background-color: var(--adm-bg-surface);
+  border-color: var(--adm-border-default);
+  border-radius: var(--adm-radius-sm);
+  font-family: var(--adm-font-sans);
+}
+
+/* 6. MinimalTemplate Auth Screens (Login, Forgot, Reset, Create First User, Logout) */
+.template-minimal {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  background-color: var(--adm-bg-canvas);
+  font-family: var(--adm-font-sans);
+}
+
+.template-minimal__wrap {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  background-color: var(--adm-bg-surface);
+  border: 1px solid var(--adm-border-default);
+  border-radius: var(--adm-radius-lg);
+  padding: 32px 28px;
+  box-shadow: var(--adm-shadow-card);
+}
+
+.login__brand {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.login .form-submit {
+  margin-top: 18px;
+}
+
+.login .form-submit .btn {
+  width: 100%;
+  justify-content: center;
+  padding-block: 10px;
+}
+
+
+/* Phase 4: Sidebar User Identity Footer Block & Toggler Alignment */
+.mwheba-adm-nav__user {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 10px 12px;
+  padding: 9px 10px;
+  border-radius: var(--adm-radius-sm);
+  border: 1px solid var(--adm-sidebar-border);
+  background-color: var(--adm-sidebar-hover);
+  text-decoration: none;
+  color: var(--adm-text-inverse);
+  transition: background-color 150ms ease;
+}
+
+.template-default__nav-toggler-wrapper {
+  width: 48px;
+}
+
+.template-default__nav-toggler-wrapper:has(.nav-toggler--is-open) {
+  right: calc(var(--nav-width) - 48px);
+}
+
+.template-default__nav-toggler.nav-toggler--is-open {
+  opacity: 1;
+}
+
+.template-default__nav-toggler.nav-toggler--is-open .hamburger__close-icon {
+  transform: scaleX(-1);
+}
+
+.template-default__nav-toggler.nav-toggler--is-open .hamburger {
+  background-color: var(--adm-sidebar-hover);
+  color: var(--adm-text-inverse);
+  box-shadow: 0 0 0 1px var(--adm-sidebar-border);
+  border-radius: var(--adm-radius-sm);
+  padding: 5px;
+}
+
+.template-default__nav-toggler.nav-toggler--is-open .hamburger:hover {
+  background-color: var(--adm-sidebar-active);
+  box-shadow: 0 0 0 1px var(--adm-brand-ice);
+}
+
+.template-default__nav-toggler:not(.nav-toggler--is-open) .hamburger {
+  background-color: var(--adm-bg-surface);
+  color: var(--adm-text-primary);
+  box-shadow: 0 0 0 1px var(--adm-border-default);
+  border-radius: var(--adm-radius-sm);
+  padding: 5px;
+}
+
+.template-default__nav-toggler .hamburger svg {
+  color: currentColor;
+}
+
+.mwheba-adm-nav__user:hover {
+  background-color: var(--adm-sidebar-active);
+}
+
+.mwheba-adm-nav__user-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--adm-radius-full);
+  background-color: var(--adm-brand-primary);
+  color: var(--adm-text-inverse);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.mwheba-adm-nav__user-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.mwheba-adm-nav__user-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--adm-text-inverse);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mwheba-adm-nav__user-role {
+  font-size: 11px;
+  color: var(--adm-brand-ice);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* Header Live Notifications Bell & Panel */
+.mwheba-adm-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 2px;
+}
+
+.mwheba-adm-notif-btn {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--adm-radius-sm);
+  background-color: var(--adm-bg-muted);
+  border: 1px solid var(--adm-border-default);
+  color: var(--adm-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.mwheba-adm-notif-btn:hover {
+  background-color: var(--adm-bg-subtle);
+  border-color: var(--border-strong);
+  color: var(--adm-text-primary);
+}
+
+.mwheba-adm-notif-badge {
+  position: absolute;
+  top: -4px;
+  inset-inline-end: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: var(--adm-radius-full);
+  background-color: var(--adm-brand-accent);
+  color: var(--adm-text-inverse);
+  font-family: var(--adm-font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.mwheba-adm-notif-panel {
+  min-width: 260px;
+  font-family: var(--adm-font-sans);
+}
+
+.mwheba-adm-notif-panel__header {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--adm-border-default);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--adm-text-primary);
+}
+
+.mwheba-adm-notif-list {
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  gap: 2px;
+}
+
+.mwheba-adm-notif-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: var(--adm-radius-sm);
+  text-decoration: none;
+  color: var(--adm-text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 120ms ease;
+}
+
+.mwheba-adm-notif-row:hover {
+  background-color: var(--adm-bg-muted);
+}
+
+.mwheba-adm-notif-row__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--adm-text-secondary);
+}
+
+.mwheba-adm-notif-row__count {
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: var(--adm-radius-full);
+  background-color: var(--adm-bg-muted);
+  color: var(--adm-text-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mwheba-adm-notif-row__count--active {
+  background-color: var(--adm-status-error-bg);
+  color: var(--adm-brand-accent);
+}
+
+.mwheba-adm-notif-empty {
+  margin: 0;
+  padding: 16px 14px;
+  font-size: 12.5px;
+  color: var(--adm-text-muted);
+  text-align: center;
+}
+
+
+/* Header Storefront & Logout Action Buttons */
+@media (min-width: 769px) {
+  .app-header__actions {
+    max-width: none;
+  }
+}
+
+.mwheba-adm-header-link-btn {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--adm-radius-sm);
+  background-color: var(--adm-bg-surface);
+  border: 1px solid var(--adm-border-default);
+  color: var(--adm-text-secondary);
+  font-family: var(--adm-font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.mwheba-adm-header-link-btn:hover {
+  background-color: var(--adm-bg-muted);
+  border-color: var(--border-strong);
+  color: var(--adm-text-primary);
+}
+
+.mwheba-adm-header-link-btn--danger:hover {
+  background-color: var(--adm-status-error-bg);
+  border-color: var(--adm-brand-accent);
+  color: var(--adm-brand-accent);
+}
+
+@media (max-width: 768px) {
+  .mwheba-adm-header-link-btn {
+    padding: 0 8px;
+  }
+
+  .mwheba-adm-header-link-btn__label {
+    display: none;
+  }
+}
+
+
+/* Curved Inner Border Between Sidebar and Main Content Shell (Desktop) */
+@media (min-width: 1025px) {
+  .template-default:has(.nav--nav-open) {
+    height: 100vh;
+    overflow: hidden;
+    background-color: var(--adm-sidebar-bg);
+  }
+
+  .template-default:has(.nav--nav-open) .nav.mwheba-adm-nav {
+    border-inline-end: none;
+  }
+
+  .template-default:has(.nav--nav-open) .template-default__wrap {
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background-color: var(--adm-bg-canvas);
+    border-start-start-radius: 22px;
+    border-end-start-radius: 22px;
+  }
+
+  .template-default:has(.nav--nav-open) .template-default__wrap > .app-header {
+    position: sticky;
+    top: 0;
+    border-start-start-radius: 22px;
+  }
+
+  .template-default:has(.nav--nav-open) .template-default__wrap > .app-header .app-header__bg {
+    border-start-start-radius: 22px;
+  }
 }

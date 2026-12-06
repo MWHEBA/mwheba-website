@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import type { AdminViewServerProps } from 'payload';
 import React from 'react';
 import { hasRole } from '@/modules/identity/access/roles';
+import { AdminStepNav } from '../components/AdminStepNav';
 import { FinanceOpsClient } from '../components/finance/FinanceOpsClient';
 import { AdminPageHeader } from '../components/ui';
 import { CAN_READ_FINANCE_METRICS_ROLES } from '../config/navigation';
@@ -42,11 +43,13 @@ export async function FinanceOpsView({
       collections: visibleEntities?.collections,
       globals: visibleEntities?.globals,
     },
+    viewActions: payload.config.admin.components?.actions,
   };
 
   if (!hasRole(user, ['super_admin', 'finance', 'operations'])) {
     return (
       <DefaultTemplate {...templateProps}>
+        <AdminStepNav label="غير مصرح بالوصول" />
         <div className="mwheba-adm-page">
           <AdminPageHeader title="غير مصرح بالوصول" />
           <div className="mwheba-adm-alert-error" role="alert">
@@ -58,14 +61,21 @@ export async function FinanceOpsView({
   }
 
   const canVerifyBankTransfers = hasRole(user, CAN_READ_FINANCE_METRICS_ROLES);
+  const rawSection = Array.isArray(searchParams?.section)
+    ? searchParams.section[0]
+    : searchParams?.section;
+  const initialSection: 'bank' | 'cod' =
+    rawSection === 'cod' || !canVerifyBankTransfers ? 'cod' : 'bank';
   const bankData = canVerifyBankTransfers
     ? await queryFinanceTransfersPage({ payload, user, searchParams })
     : null;
 
   return (
     <DefaultTemplate {...templateProps}>
+      <AdminStepNav label="المالية والتحصيل" />
       <FinanceOpsClient
         canVerifyBankTransfers={canVerifyBankTransfers}
+        initialSection={initialSection}
         bankData={bankData}
       />
     </DefaultTemplate>

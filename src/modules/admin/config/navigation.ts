@@ -202,7 +202,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       {
         id: 'bank-transfers',
         label: 'التحويلات البنكية',
-        href: '/admin/ops-finance',
+        href: '/admin/ops-finance?section=bank',
         icon: 'bank',
         roles: CAN_READ_FINANCE_METRICS_ROLES,
         badgeKey: 'pendingTransfers',
@@ -210,7 +210,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       {
         id: 'courier-remittances',
         label: 'تسويات المناديب (COD)',
-        href: '/admin/ops-finance',
+        href: '/admin/ops-finance?section=cod',
         icon: 'remittance',
         roles: CAN_READ_FINANCE_METRICS_ROLES,
       },

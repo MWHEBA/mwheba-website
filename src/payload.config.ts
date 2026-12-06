@@ -63,9 +63,23 @@ export default buildConfig({
   secret: resolvePayloadSecret(),
   admin: {
     user: Users.slug,
+    theme: 'light',
+    avatar: {
+      Component: '@/modules/admin/components/AdminAccountAvatar#AdminAccountAvatar',
+    },
+    meta: {
+      titleSuffix: ' — MWHEBA',
+      icons: [{ rel: 'icon', type: 'image/png', url: '/icon.png' }],
+    },
     components: {
       Nav: '@/modules/admin/components/AdminNav#AdminNav',
-      header: ['@/modules/admin/components/AdminHeader#AdminHeader'],
+      actions: ['@/modules/admin/components/AdminHeaderActions#AdminHeaderActions'],
+      graphics: {
+        Logo: '@/modules/admin/components/AdminBrandLogo#AdminBrandLogo',
+        Icon: '@/modules/admin/components/AdminBrandIcon#AdminBrandIcon',
+      },
+      beforeLogin: ['@/modules/admin/components/AdminLoginHeader#AdminLoginHeader'],
+      afterLogin: ['@/modules/admin/components/AdminLoginFooter#AdminLoginFooter'],
       views: {
         dashboard: {
           Component: '@/modules/admin/views/DashboardView#DashboardView',

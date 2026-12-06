@@ -4,8 +4,13 @@ import { PriceInput as PriceInput_b91672ccd6e8b071c11142ab941fedfb } from '@payl
 import { OrderLifecycleControls as OrderLifecycleControls_087b0f4fd53887f23fd9abac3f9bfa53 } from '@/modules/orders/admin/OrderLifecycleControls'
 import { CodOrderControls as CodOrderControls_e5394e83f393073866cbe304838ae714 } from '@/modules/payments/admin/CodOrderControls'
 import { CodQueues as CodQueues_93a3a00b526882101acf76850f49c146 } from '@/modules/payments/admin/CodQueues'
+import { AdminAccountAvatar as AdminAccountAvatar_dd1f54c3173f86551b2349a2fe852d36 } from '@/modules/admin/components/AdminAccountAvatar'
 import { AdminNav as AdminNav_986d3372cdfaa6a751642b32b7c35d5d } from '@/modules/admin/components/AdminNav'
-import { AdminHeader as AdminHeader_c4ab38d941624cbaf83e7fb1314bc89e } from '@/modules/admin/components/AdminHeader'
+import { AdminBrandIcon as AdminBrandIcon_aac1388494482fb758df7d8bb7126171 } from '@/modules/admin/components/AdminBrandIcon'
+import { AdminBrandLogo as AdminBrandLogo_7c097948e04bc5234ba59424f8e95053 } from '@/modules/admin/components/AdminBrandLogo'
+import { AdminHeaderActions as AdminHeaderActions_1c98b8f574d7dd025e2885eab1bfb285 } from '@/modules/admin/components/AdminHeaderActions'
+import { AdminLoginFooter as AdminLoginFooter_3091d240e261c5c30630e1b20a0b04b9 } from '@/modules/admin/components/AdminLoginFooter'
+import { AdminLoginHeader as AdminLoginHeader_a41385d5a7a8c75680f832747204eb18 } from '@/modules/admin/components/AdminLoginHeader'
 import { DashboardView as DashboardView_b9b4a7dc4363bdc4e8eab44fd4abfac2 } from '@/modules/admin/views/DashboardView'
 import { OrdersOpsView as OrdersOpsView_c1fe219c5b37e8a3b7d298a794ecc924 } from '@/modules/admin/views/OrdersOpsView'
 import { ServiceJobsOpsView as ServiceJobsOpsView_c16009cdc6fc3e5bf1d6e2fef9157ef9 } from '@/modules/admin/views/ServiceJobsOpsView'
@@ -22,8 +27,13 @@ export const importMap = {
   "@/modules/orders/admin/OrderLifecycleControls#OrderLifecycleControls": OrderLifecycleControls_087b0f4fd53887f23fd9abac3f9bfa53,
   "@/modules/payments/admin/CodOrderControls#CodOrderControls": CodOrderControls_e5394e83f393073866cbe304838ae714,
   "@/modules/payments/admin/CodQueues#CodQueues": CodQueues_93a3a00b526882101acf76850f49c146,
+  "@/modules/admin/components/AdminAccountAvatar#AdminAccountAvatar": AdminAccountAvatar_dd1f54c3173f86551b2349a2fe852d36,
   "@/modules/admin/components/AdminNav#AdminNav": AdminNav_986d3372cdfaa6a751642b32b7c35d5d,
-  "@/modules/admin/components/AdminHeader#AdminHeader": AdminHeader_c4ab38d941624cbaf83e7fb1314bc89e,
+  "@/modules/admin/components/AdminBrandIcon#AdminBrandIcon": AdminBrandIcon_aac1388494482fb758df7d8bb7126171,
+  "@/modules/admin/components/AdminBrandLogo#AdminBrandLogo": AdminBrandLogo_7c097948e04bc5234ba59424f8e95053,
+  "@/modules/admin/components/AdminHeaderActions#AdminHeaderActions": AdminHeaderActions_1c98b8f574d7dd025e2885eab1bfb285,
+  "@/modules/admin/components/AdminLoginFooter#AdminLoginFooter": AdminLoginFooter_3091d240e261c5c30630e1b20a0b04b9,
+  "@/modules/admin/components/AdminLoginHeader#AdminLoginHeader": AdminLoginHeader_a41385d5a7a8c75680f832747204eb18,
   "@/modules/admin/views/DashboardView#DashboardView": DashboardView_b9b4a7dc4363bdc4e8eab44fd4abfac2,
   "@/modules/admin/views/OrdersOpsView#OrdersOpsView": OrdersOpsView_c1fe219c5b37e8a3b7d298a794ecc924,
   "@/modules/admin/views/ServiceJobsOpsView#ServiceJobsOpsView": ServiceJobsOpsView_c16009cdc6fc3e5bf1d6e2fef9157ef9,

@@ -874,4 +874,35 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
       }
     }
   });
+
+  it('enforces unified Payload admin theme, single header, branded login, flat CSS tokens, and distinct finance nav links', async () => {
+    const resolvedConfig = await configPromise;
+    expect(resolvedConfig.admin.theme).toBe('light');
+    expect(JSON.stringify(resolvedConfig.admin.components?.graphics?.Logo)).toContain('AdminBrandLogo');
+    expect(JSON.stringify(resolvedConfig.admin.components?.graphics?.Icon)).toContain('AdminBrandIcon');
+    expect(JSON.stringify(resolvedConfig.admin.components?.beforeLogin)).toContain('AdminLoginHeader');
+    expect(JSON.stringify(resolvedConfig.admin.components?.afterLogin)).toContain('AdminLoginFooter');
+    expect(resolvedConfig.admin.components?.header ?? []).toHaveLength(0);
+    expect(JSON.stringify(resolvedConfig.admin.components?.actions)).toContain('AdminHeaderActions');
+    expect(JSON.stringify(resolvedConfig.admin.avatar)).toContain('AdminAccountAvatar');
+
+    const adminCss = fs.readFileSync(
+      path.join(process.cwd(), 'src', 'modules', 'admin', 'styles', 'admin.css'),
+      'utf8'
+    );
+    expect(adminCss).not.toMatch(/(linear|radial)-gradient\s*\(/i);
+    expect(adminCss).toContain('--theme-bg: var(--bg-primary);');
+    expect(adminCss).toContain('--theme-elevation-0: var(--bg-surface);');
+    expect(adminCss).toContain('--theme-text: var(--text-primary);');
+    expect(adminCss).toContain('--font-body: var(--font-primary);');
+    expect(adminCss).toContain('--gutter-h: 24px;');
+    expect(adminCss).toContain('.template-minimal__wrap');
+
+    const superAdminItems = filterNavGroupsForUser({ roles: ['super_admin'] }).flatMap((g) => g.items);
+    const bankItem = superAdminItems.find((i) => i.id === 'bank-transfers');
+    const codItem = superAdminItems.find((i) => i.id === 'courier-remittances');
+    expect(bankItem?.href).toBe('/admin/ops-finance?section=bank');
+    expect(codItem?.href).toBe('/admin/ops-finance?section=cod');
+    expect(bankItem?.href).not.toBe(codItem?.href);
+  });
 });
