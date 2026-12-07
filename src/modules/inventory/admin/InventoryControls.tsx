@@ -4,6 +4,7 @@ import { Button, useAuth, useConfig, useTranslation } from '@payloadcms/ui';
 import { useRef, useState, type FormEvent } from 'react';
 import { hasRole } from '@/modules/identity/access/roles';
 import type { User } from '@/payload-types';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 type Movement = {
   id: number;
@@ -106,24 +107,24 @@ export function InventoryControls() {
   }
 
   return (
-    <section className="mwheba-adm-card">
-      <header className="mwheba-adm-card__header">
-        <h2 className="mwheba-adm-card__title">{label('SKU stock', 'مخزون وحدات البيع')}</h2>
+    <section className={styles.card}>
+      <header className={styles.cardHeader}>
+        <h2 className={styles.cardTitle}>{label('SKU stock', 'مخزون وحدات البيع')}</h2>
       </header>
-      <div className="mwheba-adm-card__body mwheba-adm-form">
+      <div className={`${styles.cardBody} ${styles.form}`}>
         {notice ? (
           <p
-            className={notice.error ? 'mwheba-adm-alert-error' : 'mwheba-adm-alert-success'}
+            className={notice.error ? styles.alertError : styles.alertSuccess}
             role={notice.error ? 'alert' : 'status'}
           >
             {notice.text}
           </p>
         ) : null}
-        <form className="mwheba-adm-filter-bar" onSubmit={(event) => void lookup(event)}>
-          <label className="mwheba-adm-field">
-            <span className="mwheba-adm-field__label">{label('SKU', 'رمز وحدة البيع')}</span>
+        <form className={styles.filterBar} onSubmit={(event) => void lookup(event)}>
+          <label className={styles.field}>
+            <span className={styles.fieldLabel}>{label('SKU', 'رمز وحدة البيع')}</span>
             <input
-              className="mwheba-adm-input"
+              className={styles.input}
               required
               type="search"
               value={sku}
@@ -135,23 +136,23 @@ export function InventoryControls() {
           </Button>
         </form>
         {stock && (
-          <div className="mwheba-adm-form">
+          <div className={styles.form}>
             <h3>{stock.sku}</h3>
-            <p className="mwheba-adm-field__hint">
+            <p className={styles.fieldHint}>
               {stock.available === null
                 ? label('Opening balance required', 'يلزم تسجيل الرصيد الافتتاحي')
                 : `${label('Available', 'المتاح')}: ${stock.available}`}
             </p>
             {canWrite && (
-              <form className="mwheba-adm-filter-bar" onSubmit={(event) => void save(event)}>
-                <label className="mwheba-adm-field">
-                  <span className="mwheba-adm-field__label">
+              <form className={styles.filterBar} onSubmit={(event) => void save(event)}>
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>
                     {stock.available === null
                       ? label('Opening units', 'وحدات الرصيد الافتتاحي')
                       : label('Units to add or subtract', 'عدد الوحدات للإضافة أو الخصم')}
                   </span>
                   <input
-                    className="mwheba-adm-input"
+                    className={styles.input}
                     type="number"
                     step={1}
                     required
@@ -160,10 +161,10 @@ export function InventoryControls() {
                     onChange={(event) => setUnits(event.target.value)}
                   />
                 </label>
-                <label className="mwheba-adm-field">
-                  <span className="mwheba-adm-field__label">{label('Reason', 'السبب')}</span>
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>{label('Reason', 'السبب')}</span>
                   <input
-                    className="mwheba-adm-input"
+                    className={styles.input}
                     required
                     value={reason}
                     maxLength={500}
@@ -176,8 +177,8 @@ export function InventoryControls() {
               </form>
             )}
             {stock.movements.length > 0 && (
-              <div className="mwheba-adm-table-wrap">
-                <table className="mwheba-adm-table">
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
                   <caption>{label('Stock movements', 'حركات المخزون')}</caption>
                   <thead>
                     <tr>
@@ -200,7 +201,7 @@ export function InventoryControls() {
                       <tr key={movement.id}>
                         <td>{new Date(movement.created_at).toLocaleString(ar ? 'ar-EG-u-nu-latn' : 'en-GB')}</td>
                         <td>{movementNames[movement.kind][ar ? 1 : 0]}</td>
-                        <td className="mwheba-adm-num">
+                        <td className={styles.num}>
                           {movement.quantity > 0 ? '+' : ''}
                           {movement.quantity}
                         </td>

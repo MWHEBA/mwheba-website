@@ -4,6 +4,7 @@ import { useAuth } from '@payloadcms/ui';
 import React from 'react';
 import type { User } from '@/payload-types';
 import { getPrimaryRoleLabelAr } from '../config/navigation';
+import styles from '@/modules/admin/styles/adminShell.module.css';
 
 /**
  * Compact 32px circular MWHEBA avatar rendered inside Payload's native .app-header__account link.
@@ -17,7 +18,7 @@ export function AdminAccountAvatar() {
   const label = `${displayName} — ${roleLabel}`;
 
   return (
-    <span className="mwheba-adm-avatar-compact" title={label} aria-label={label}>
+    <span className={styles.avatarCompact} title={label} aria-label={label}>
       {avatarLetter}
     </span>
   );

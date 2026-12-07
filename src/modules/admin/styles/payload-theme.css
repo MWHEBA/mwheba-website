@@ -53,8 +53,6 @@ html[data-theme='light'] {
 html[lang='ar'] body,
 html[data-theme='light'] body,
 .template-default,
-.template-minimal,
-.mwheba-adm-nav,
-.mwheba-adm-page {
+.template-minimal {
   font-family: var(--adm-font-sans);
 }

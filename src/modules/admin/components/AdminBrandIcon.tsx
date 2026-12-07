@@ -1,4 +1,5 @@
 import React from 'react';
+import styles from '@/modules/admin/styles/adminShell.module.css';
 
 /**
  * Compact 18x18 MWHEBA monogram matching Payload's .step-nav__home box.
@@ -6,7 +7,7 @@ import React from 'react';
 export function AdminBrandIcon() {
   return (
     <svg
-      className="mwheba-adm-brand-icon"
+      className={styles.brandIcon}
       width="18"
       height="18"
       viewBox="0 0 24 24"

@@ -20,6 +20,7 @@ import {
   type ProductOpsRow,
   type ProductsOpsPageResult,
 } from '../../services/productsOps';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 interface MovementRow {
   id: number;
@@ -186,8 +187,8 @@ export function ProductsOpsClient({
       header: 'المنتج / SKU',
       render: (row) => (
         <div>
-          <div className="mwheba-adm-item-row__title">{row.storefrontTitle || row.title}</div>
-          <div className="mwheba-adm-item-row__meta">
+          <div className={styles.itemRowTitle}>{row.storefrontTitle || row.title}</div>
+          <div className={styles.itemRowMeta}>
             {row.hasVariants ? `${row.variants.length} متغيرات` : row.sku || 'بدون SKU'}
           </div>
         </div>
@@ -246,11 +247,11 @@ export function ProductsOpsClient({
       key: 'actions',
       header: 'إجراء',
       render: (row) => (
-        <div className="mwheba-adm-pagination__actions">
+        <div className={styles.paginationActions}>
           {row.productType === 'physical' && row.hasVariants ? (
             <button
               type="button"
-              className="mwheba-adm-btn mwheba-adm-btn--primary"
+              className={`${styles.btn} ${styles.btnPrimary}`}
               onClick={() => setVariantProduct(row)}
             >
               المتغيرات والمخزون
@@ -260,7 +261,7 @@ export function ProductsOpsClient({
           {row.productType === 'physical' && !row.hasVariants && row.stockTrackable ? (
             <button
               type="button"
-              className="mwheba-adm-btn mwheba-adm-btn--primary"
+              className={`${styles.btn} ${styles.btnPrimary}`}
               onClick={() => openSkuDrawer(row.sku, row.storefrontTitle || row.title)}
             >
               {canWriteInventory ? 'إدارة المخزون' : 'عرض المخزون'}
@@ -270,7 +271,7 @@ export function ProductsOpsClient({
           {canEditCatalog ? (
             <Link
               href={`/admin/collections/products/${row.id}`}
-              className="mwheba-adm-btn mwheba-adm-btn--secondary"
+              className={`${styles.btn} ${styles.btnSecondary}`}
             >
               تعديل
             </Link>
@@ -281,13 +282,13 @@ export function ProductsOpsClient({
   ];
 
   return (
-    <div className="mwheba-adm-page">
+    <div className={styles.page}>
       <AdminPageHeader
         title="المنتجات والمخزون (D-018)"
         subtitle="استعراض الكتالوج والأسعار، والرصيد الحي لكل SKU قابل للبيع مع سجل الحركات الموثق."
         rightSlot={
           canEditCatalog ? (
-            <Link href="/admin/collections/products/create" className="mwheba-adm-btn mwheba-adm-btn--primary">
+            <Link href="/admin/collections/products/create" className={`${styles.btn} ${styles.btnPrimary}`}>
               + إضافة منتج جديد
             </Link>
           ) : undefined
@@ -310,7 +311,7 @@ export function ProductsOpsClient({
 
       <SectionCard title="قائمة المنتجات والـ SKUs" noPadding>
         {data.unavailable ? (
-          <div className="mwheba-adm-table-empty">تعذر تحميل المنتجات حالياً.</div>
+          <div className={styles.tableEmpty}>تعذر تحميل المنتجات حالياً.</div>
         ) : (
           <>
             <DataTable
@@ -345,25 +346,25 @@ export function ProductsOpsClient({
       >
         {variantProduct ? (
           variantProduct.variants.length === 0 ? (
-            <div className="mwheba-adm-table-empty">لم يتم إضافة متغيرات لهذا المنتج بعد.</div>
+            <div className={styles.tableEmpty}>لم يتم إضافة متغيرات لهذا المنتج بعد.</div>
           ) : (
-            <ul className="mwheba-adm-item-list">
+            <ul className={styles.itemList}>
               {variantProduct.variants.map((v) => {
                 const badge = formatStockStateAr(v.available, v.stockTrackable);
                 return (
-                  <li key={v.id} className="mwheba-adm-item-row">
+                  <li key={v.id} className={styles.itemRow}>
                     <div>
-                      <p className="mwheba-adm-item-row__title">{v.title}</p>
-                      <p className="mwheba-adm-item-row__meta">
+                      <p className={styles.itemRowTitle}>{v.title}</p>
+                      <p className={styles.itemRowMeta}>
                         {`SKU: ${v.sku || 'غير محدد'} — ${formatEgpCurrency(v.priceEgp)}`}
                       </p>
                     </div>
-                    <div className="mwheba-adm-pagination__actions">
+                    <div className={styles.paginationActions}>
                       <StatusBadge label={badge.label} tone={badge.tone} />
                       {v.stockTrackable ? (
                         <button
                           type="button"
-                          className="mwheba-adm-btn mwheba-adm-btn--secondary"
+                          className={`${styles.btn} ${styles.btnSecondary}`}
                           onClick={() => openSkuDrawer(v.sku, `${variantProduct.title} — ${v.title}`)}
                         >
                           {canWriteInventory ? 'إدارة' : 'سجل'}
@@ -389,31 +390,31 @@ export function ProductsOpsClient({
           <>
             {notice ? (
               <div
-                className={notice.error ? 'mwheba-adm-alert-error' : 'mwheba-adm-alert-success'}
+                className={notice.error ? styles.alertError : styles.alertSuccess}
                 role={notice.error ? 'alert' : 'status'}
               >
                 {notice.text}
               </div>
             ) : null}
 
-            <div className="mwheba-adm-kv-grid">
+            <div className={styles.kvGrid}>
               <div>
-                <p className="mwheba-adm-kv-label">الرصيد المتاح حالياً</p>
+                <p className={styles.kvLabel}>الرصيد المتاح حالياً</p>
                 {loadingStock ? (
-                  <p className="mwheba-adm-kv-value">جاري التحميل...</p>
+                  <p className={styles.kvValue}>جاري التحميل...</p>
                 ) : (
                   <StatusBadge {...formatStockStateAr(stockState.available, true)} />
                 )}
               </div>
               <div>
-                <p className="mwheba-adm-kv-label">كود الـ SKU</p>
-                <p className="mwheba-adm-kv-value">{stockState.sku}</p>
+                <p className={styles.kvLabel}>كود الـ SKU</p>
+                <p className={styles.kvValue}>{stockState.sku}</p>
               </div>
             </div>
 
             {canWriteInventory ? (
-              <form className="mwheba-adm-drawer-section" onSubmit={handleSaveStock}>
-                <h3 className="mwheba-adm-drawer-section__title">
+              <form className={styles.drawerSection} onSubmit={handleSaveStock}>
+                <h3 className={styles.drawerSectionTitle}>
                   {stockState.available === null ? 'تهيئة الرصيد الافتتاحي' : 'تسجيل تسوية مخزون (+/-)'}
                 </h3>
                 <input
@@ -421,7 +422,7 @@ export function ProductsOpsClient({
                   step={1}
                   min={stockState.available === null ? 0 : undefined}
                   required
-                  className="mwheba-adm-input"
+                  className={styles.input}
                   placeholder={stockState.available === null ? 'الكمية الافتتاحية (0 فأكثر)' : 'فرق الكمية (مثلاً 20 أو -5)'}
                   value={units}
                   onChange={(e) => setUnits(e.target.value)}
@@ -430,39 +431,39 @@ export function ProductsOpsClient({
                   type="text"
                   required
                   maxLength={250}
-                  className="mwheba-adm-input"
+                  className={styles.input}
                   placeholder="سبب الحركة (إلزامي للتدقيق)"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                 />
                 <button
                   type="submit"
-                  className="mwheba-adm-btn mwheba-adm-btn--primary"
+                  className={`${styles.btn} ${styles.btnPrimary}`}
                   disabled={saving || !units.trim() || !reason.trim()}
                 >
                   {saving ? 'جاري الحفظ...' : 'حفظ حركة المخزون'}
                 </button>
               </form>
             ) : (
-              <div className="mwheba-adm-notice-warn">
+              <div className={styles.noticeWarn}>
                 صلاحية عرض فقط — تعديل المخزون متاح للتشغيل ومدير النظام فقط.
               </div>
             )}
 
-            <div className="mwheba-adm-drawer-section">
-              <h3 className="mwheba-adm-drawer-section__title">سجل حركات المخزون</h3>
+            <div className={styles.drawerSection}>
+              <h3 className={styles.drawerSectionTitle}>سجل حركات المخزون</h3>
               {stockState.movements.length === 0 ? (
-                <p className="mwheba-adm-item-row__meta">لا توجد حركات مسجلة لهذا الـ SKU.</p>
+                <p className={styles.itemRowMeta}>لا توجد حركات مسجلة لهذا الـ SKU.</p>
               ) : (
                 <>
-                  <ul className="mwheba-adm-item-list">
+                  <ul className={styles.itemList}>
                     {stockState.movements.map((m) => (
-                      <li key={m.id} className="mwheba-adm-item-row">
+                      <li key={m.id} className={styles.itemRow}>
                         <div>
-                          <p className="mwheba-adm-item-row__title">
+                          <p className={styles.itemRowTitle}>
                             {`${MOVEMENT_NAMES_AR[m.kind] ?? m.kind} (${m.quantity >= 0 ? `+${m.quantity}` : m.quantity})`}
                           </p>
-                          <p className="mwheba-adm-item-row__meta">
+                          <p className={styles.itemRowMeta}>
                             {`${m.reason} — ${formatArabicDate(m.created_at)}`}
                           </p>
                         </div>
@@ -473,7 +474,7 @@ export function ProductsOpsClient({
                   {stockState.nextBefore ? (
                     <button
                       type="button"
-                      className="mwheba-adm-btn mwheba-adm-btn--secondary"
+                      className={`${styles.btn} ${styles.btnSecondary}`}
                       disabled={loadingStock}
                       onClick={() => void loadSkuStock(stockState.sku, stockState.label, stockState.nextBefore)}
                     >

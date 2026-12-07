@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import React from 'react';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 export interface QuickActionTileProps {
   label: string;
@@ -12,7 +13,7 @@ export interface QuickActionTileProps {
  */
 export function QuickActionTile({ label, href, icon }: QuickActionTileProps) {
   return (
-    <Link href={href} className="mwheba-adm-quick-tile">
+    <Link href={href} className={styles.quickTile}>
       {icon}
       <span>{label}</span>
     </Link>

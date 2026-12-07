@@ -1,4 +1,5 @@
 import React from 'react';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 export interface FormFieldProps {
   id?: string;
@@ -10,22 +11,22 @@ export interface FormFieldProps {
 
 /**
  * Shared form field wrapper for custom admin views, pairing labels, hints, and errors
- * using unified admin-primitives.css classes.
+ * using unified admin CSS Module classes.
  */
 export function FormField({ id, label, hint, error, children }: FormFieldProps) {
   return (
-    <div className="mwheba-adm-field">
+    <div className={styles.field}>
       {id ? (
-        <label className="mwheba-adm-field__label" htmlFor={id}>
+        <label className={styles.fieldLabel} htmlFor={id}>
           {label}
         </label>
       ) : (
-        <span className="mwheba-adm-field__label">{label}</span>
+        <span className={styles.fieldLabel}>{label}</span>
       )}
       {children}
-      {hint ? <span className="mwheba-adm-field__hint">{hint}</span> : null}
+      {hint ? <span className={styles.fieldHint}>{hint}</span> : null}
       {error ? (
-        <span className="mwheba-adm-field__error" role="alert">
+        <span className={styles.fieldError} role="alert">
           {error}
         </span>
       ) : null}

@@ -13,6 +13,7 @@ import {
 } from '../config/navigation';
 import type { AdminNavBadges } from '../endpoints/navBadges';
 import { AdminIcon } from './AdminIcon';
+import styles from '@/modules/admin/styles/adminShell.module.css';
 
 interface AdminNavGroupsListProps {
   groups: AdminNavGroup[];
@@ -60,25 +61,25 @@ function AdminNavGroupsList({ groups, badges, pathname, onItemClick }: AdminNavG
   }, [activeGroupId]);
 
   return (
-    <nav className="mwheba-adm-nav__scroll">
+    <nav className={styles.navScroll}>
       {groups.map((group) => {
         const isCollapsible = group.id !== 'overview';
         const isOpen = !isCollapsible || openGroupId === group.id;
 
         return (
-          <div key={group.id} className="mwheba-adm-nav__group">
+          <div key={group.id} className={styles.navGroup}>
             {isCollapsible ? (
               <button
                 type="button"
-                className={`mwheba-adm-nav__group-toggle${
-                  isOpen ? ' mwheba-adm-nav__group-toggle--open' : ''
+                className={`${styles.navGroupToggle}${
+                  isOpen ? ` ${styles.navGroupToggleOpen}` : ''
                 }`}
                 aria-expanded={isOpen}
                 onClick={() => setOpenGroupId((prev) => (prev === group.id ? null : group.id))}
               >
                 <span>{group.title}</span>
                 <svg
-                  className="mwheba-adm-nav__group-chevron"
+                  className={styles.navGroupChevron}
                   width="14"
                   height="14"
                   viewBox="0 0 24 24"
@@ -95,11 +96,11 @@ function AdminNavGroupsList({ groups, badges, pathname, onItemClick }: AdminNavG
                 </svg>
               </button>
             ) : (
-              <p className="mwheba-adm-nav__group-title">{group.title}</p>
+              <p className={styles.navGroupTitle}>{group.title}</p>
             )}
 
             {isOpen ? (
-              <ul className="mwheba-adm-nav__list">
+              <ul className={styles.navList}>
                 {group.items.map((item) => {
                   const isActive = isNavItemActive(item, pathname, currentSection);
                   const badgeCount = item.badgeKey ? badges[item.badgeKey] : undefined;
@@ -109,16 +110,16 @@ function AdminNavGroupsList({ groups, badges, pathname, onItemClick }: AdminNavG
                       <Link
                         href={item.href}
                         onClick={onItemClick}
-                        className={`mwheba-adm-nav__link${
-                          isActive ? ' mwheba-adm-nav__link--active' : ''
+                        className={`${styles.navLink}${
+                          isActive ? ` ${styles.navLinkActive}` : ''
                         }`}
                       >
-                        <span className="mwheba-adm-nav__link-main">
+                        <span className={styles.navLinkMain}>
                           <AdminIcon name={item.icon} size={16} />
                           <span>{item.label}</span>
                         </span>
                         {typeof badgeCount === 'number' && badgeCount > 0 ? (
-                          <span className="mwheba-adm-nav__badge">{badgeCount}</span>
+                          <span className={styles.navBadge}>{badgeCount}</span>
                         ) : null}
                       </Link>
                     </li>
@@ -164,7 +165,7 @@ export function AdminNav() {
     navOpen && 'nav--nav-open',
     shouldAnimate && 'nav--nav-animate',
     hydrated && 'nav--nav-hydrated',
-    'mwheba-adm-nav',
+    styles.nav,
   ]
     .filter(Boolean)
     .join(' ');
@@ -185,15 +186,15 @@ export function AdminNav() {
       className={navClasses}
       aria-label="القائمة الرئيسية للوحة الإدارة"
     >
-      <div className="mwheba-adm-nav__inner">
-        <div className="mwheba-adm-nav__brand">
-          <Link href="/admin" className="mwheba-adm-nav__logo" onClick={handleNavItemClick}>
-            <span className="mwheba-adm-nav__logo-title">MWHEBA</span>
-            <span className="mwheba-adm-nav__logo-sub">لوحة الإدارة والتشغيل</span>
+      <div className={styles.navInner}>
+        <div className={styles.navBrand}>
+          <Link href="/admin" className={styles.navLogo} onClick={handleNavItemClick}>
+            <span className={styles.navLogoTitle}>MWHEBA</span>
+            <span className={styles.navLogoSub}>لوحة الإدارة والتشغيل</span>
           </Link>
           <button
             type="button"
-            className="mwheba-adm-nav__close-mobile"
+            className={styles.navCloseMobile}
             onClick={() => setNavOpen(false)}
             aria-label="إغلاق القائمة"
           >
@@ -201,7 +202,7 @@ export function AdminNav() {
           </button>
         </div>
 
-        <Suspense fallback={<nav className="mwheba-adm-nav__scroll" />}>
+        <Suspense fallback={<nav className={styles.navScroll} />}>
           <AdminNavGroupsList
             groups={groups}
             badges={badges}
@@ -213,13 +214,13 @@ export function AdminNav() {
         {user ? (
           <Link
             href="/admin/account"
-            className="mwheba-adm-nav__user"
+            className={styles.navUser}
             onClick={handleNavItemClick}
           >
-            <span className="mwheba-adm-nav__user-avatar">{avatarLetter}</span>
-            <span className="mwheba-adm-nav__user-meta">
-              <span className="mwheba-adm-nav__user-name">{displayName}</span>
-              <span className="mwheba-adm-nav__user-role">{roleLabel}</span>
+            <span className={styles.navUserAvatar}>{avatarLetter}</span>
+            <span className={styles.navUserMeta}>
+              <span className={styles.navUserName}>{displayName}</span>
+              <span className={styles.navUserRole}>{roleLabel}</span>
             </span>
           </Link>
         ) : null}

@@ -5,6 +5,8 @@
    - Preserves Cairo typography and Arabic RTL rhythm
    ========================================================================== */
 
+@layer payload-default, mwheba-admin;
+
 :root {
   /* Storefront-compatible shared :root tokens */
   --bg-primary: #f5f5f2;
@@ -79,4 +81,9 @@
   --adm-space-md: 16px;
   --adm-space-lg: 20px;
   --adm-space-xl: 28px;
+  --adm-container-max-width: 1440px;
+  --adm-page-padding-top: 24px;
+  --adm-page-padding-inline: 24px;
+  --adm-page-padding-bottom: 32px;
+  --adm-page-gap: 20px;
 }

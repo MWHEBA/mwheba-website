@@ -1,4 +1,5 @@
 import React from 'react';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 export interface AdminPageHeaderProps {
   title: string;
@@ -11,10 +12,10 @@ export interface AdminPageHeaderProps {
  */
 export function AdminPageHeader({ title, subtitle, rightSlot }: AdminPageHeaderProps) {
   return (
-    <div className="mwheba-adm-page-header">
+    <div className={styles.pageHeader}>
       <div>
-        <h1 className="mwheba-adm-page-header__title">{title}</h1>
-        {subtitle ? <p className="mwheba-adm-page-header__subtitle">{subtitle}</p> : null}
+        <h1 className={styles.pageHeaderTitle}>{title}</h1>
+        {subtitle ? <p className={styles.pageHeaderSubtitle}>{subtitle}</p> : null}
       </div>
       {rightSlot ? <div>{rightSlot}</div> : null}
     </div>

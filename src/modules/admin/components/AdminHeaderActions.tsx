@@ -8,6 +8,8 @@ import type { User } from '@/payload-types';
 import { filterQuickCreateForUser, type AdminIconName } from '../config/navigation';
 import type { AdminNavBadges } from '../endpoints/navBadges';
 import { AdminIcon } from './AdminIcon';
+import adminStyles from '@/modules/admin/styles/admin.module.css';
+import styles from '@/modules/admin/styles/adminShell.module.css';
 
 interface HeaderNotificationItem {
   id: string;
@@ -77,13 +79,13 @@ export function AdminHeaderActions() {
   const badgeText = totalAlerts > 99 ? '99+' : String(totalAlerts);
 
   return (
-    <div className="mwheba-adm-header-actions">
+    <div className={styles.headerActions}>
       {notificationItems.length > 0 ? (
         <Popup
           buttonType="custom"
           button={
             <span
-              className="mwheba-adm-notif-btn"
+              className={styles.notifBtn}
               aria-label={
                 totalAlerts > 0 ? `الإشعارات (${totalAlerts})` : 'الإشعارات والتنبيهات'
               }
@@ -106,35 +108,35 @@ export function AdminHeaderActions() {
                 />
               </svg>
               {totalAlerts > 0 ? (
-                <span className="mwheba-adm-notif-badge">{badgeText}</span>
+                <span className={styles.notifBadge}>{badgeText}</span>
               ) : null}
             </span>
           }
           horizontalAlign="left"
           verticalAlign="bottom"
           caret={false}
-          portalClassName="mwheba-adm-popup-portal mwheba-adm-notif-portal"
+          portalClassName={styles.popupPortal}
           render={({ close }) => (
-            <div className="mwheba-adm-notif-panel" dir="rtl">
-              <div className="mwheba-adm-notif-panel__header">الإشعارات والتنبيهات</div>
+            <div className={styles.notifPanel} dir="rtl">
+              <div className={styles.notifPanelHeader}>الإشعارات والتنبيهات</div>
               {totalAlerts === 0 ? (
-                <p className="mwheba-adm-notif-empty">لا توجد تنبيهات معلّقة حالياً.</p>
+                <p className={styles.notifEmpty}>لا توجد تنبيهات معلّقة حالياً.</p>
               ) : (
-                <div className="mwheba-adm-notif-list">
+                <div className={styles.notifList}>
                   {notificationItems.map((item) => (
                     <Link
                       key={item.id}
                       href={item.href}
                       onClick={close}
-                      className="mwheba-adm-notif-row"
+                      className={styles.notifRow}
                     >
-                      <span className="mwheba-adm-notif-row__label">
+                      <span className={styles.notifRowLabel}>
                         <AdminIcon name={item.icon} size={15} />
                         <span>{item.label}</span>
                       </span>
                       <span
-                        className={`mwheba-adm-notif-row__count${
-                          item.count > 0 ? ' mwheba-adm-notif-row__count--active' : ''
+                        className={`${styles.notifRowCount}${
+                          item.count > 0 ? ` ${styles.notifRowCountActive}` : ''
                         }`}
                       >
                         {item.count}
@@ -152,14 +154,14 @@ export function AdminHeaderActions() {
         <Popup
           buttonType="custom"
           button={
-            <span className="mwheba-adm-btn mwheba-adm-btn--primary mwheba-adm-header-create-btn">
+            <span className={`${adminStyles.btn} ${adminStyles.btnPrimary} ${styles.headerCreateBtn}`}>
               + إضافة جديد
             </span>
           }
           horizontalAlign="left"
           verticalAlign="bottom"
           caret={false}
-          portalClassName="mwheba-adm-popup-portal"
+          portalClassName={styles.popupPortal}
           render={({ close }) => (
             <PopupList.ButtonGroup textAlign="left">
               {quickItems.map((item) => (
@@ -167,9 +169,8 @@ export function AdminHeaderActions() {
                   key={item.id}
                   href={item.href}
                   onClick={close}
-                  className="mwheba-adm-popup-item"
                 >
-                  <span className="mwheba-adm-popup-item__inner">
+                  <span className={styles.popupItemInner}>
                     <AdminIcon name={item.icon} size={15} />
                     <span>{item.label}</span>
                   </span>
@@ -184,7 +185,7 @@ export function AdminHeaderActions() {
         href="/ar"
         target="_blank"
         rel="noreferrer"
-        className="mwheba-adm-header-link-btn"
+        className={styles.headerLinkBtn}
         title="عرض الموقع"
         aria-label="عرض الموقع"
       >
@@ -214,12 +215,12 @@ export function AdminHeaderActions() {
             strokeLinejoin="round"
           />
         </svg>
-        <span className="mwheba-adm-header-link-btn__label">عرض الموقع</span>
+        <span>عرض الموقع</span>
       </Link>
 
       <Link
         href="/admin/logout"
-        className="mwheba-adm-header-link-btn mwheba-adm-header-link-btn--danger"
+        className={`${styles.headerLinkBtn} ${styles.headerLinkBtnDanger}`}
         title="تسجيل الخروج"
         aria-label="تسجيل الخروج"
       >
@@ -249,7 +250,7 @@ export function AdminHeaderActions() {
             strokeLinejoin="round"
           />
         </svg>
-        <span className="mwheba-adm-header-link-btn__label">تسجيل الخروج</span>
+        <span>تسجيل الخروج</span>
       </Link>
     </div>
   );

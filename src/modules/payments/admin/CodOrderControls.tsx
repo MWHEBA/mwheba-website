@@ -7,6 +7,7 @@ import { hasRole } from '@/modules/identity/access/roles';
 import { orderLifecycleUpdatedEvent } from '@/modules/orders/admin/OrderLifecycleControls';
 import type { User } from '@/payload-types';
 import { CodNotice, codError, fetchCod, postCod, useCodLocale, type CodOrderState } from './codAdmin';
+import adminStyles from '@/modules/admin/styles/admin.module.css';
 import styles from './codAdmin.module.css';
 
 const collectPath = '/api/payments/cod/collect';
@@ -91,7 +92,7 @@ export function CodOrderPanel({ orderId, canManageReturns }: { orderId: string |
   const canRecord = Number.isFinite(Number(collectedAmount)) && Number(collectedAmount) > 0
     && /^\d+(\.\d{1,2})?$/.test(collectedAmount) && collectorName.trim() && receiptReference.trim();
   return (
-    <section className={styles.panel} lang={locale} dir={direction} aria-label={label('Cash on delivery', 'الدفع عند الاستلام')}>
+    <section className={`${styles.panel} ${adminStyles.card}`} lang={locale} dir={direction} aria-label={label('Cash on delivery', 'الدفع عند الاستلام')}>
       <header className={styles.heading}>
         <h3>{label('Cash on delivery', 'الدفع عند الاستلام')}</h3>
         {toggle}
@@ -154,18 +155,18 @@ export function CodOrderPanel({ orderId, canManageReturns }: { orderId: string |
               <legend>{label('Record cash collection', 'تسجيل التحصيل النقدي')}</legend>
               <p>{label('Collection channel', 'قناة التحصيل')}{' · '}{status(state.collectorType)}</p>
               <label>{label('Cash received (EGP)', 'النقد المحصّل (ج.م.)')}
-                <input type="number" min="0.01" step="0.01" required inputMode="decimal" value={collectedAmount}
+                <input className={adminStyles.input} type="number" min="0.01" step="0.01" required inputMode="decimal" value={collectedAmount}
                   onChange={(event) => setCollectedAmount(event.target.value)} />
               </label>
               <label>{label('Collected by', 'القائم بالتحصيل')}
-                <input required value={collectorName} maxLength={120} onChange={(event) => setCollectorName(event.target.value)} />
+                <input className={adminStyles.input} required value={collectorName} maxLength={120} onChange={(event) => setCollectorName(event.target.value)} />
               </label>
               <label>{label('Unique receipt reference', 'المرجع الفريد لإيصال التحصيل')}
-                <input required dir="auto" value={receiptReference} maxLength={120}
+                <input className={adminStyles.input} required dir="auto" value={receiptReference} maxLength={120}
                   onChange={(event) => setReceiptReference(event.target.value)} />
               </label>
               <label>{label('Collection date and time (optional)', 'تاريخ ووقت التحصيل (اختياري)')}
-                <input type="datetime-local" value={collectionTime} onChange={(event) => setCollectionTime(event.target.value)} />
+                <input className={adminStyles.input} type="datetime-local" value={collectionTime} onChange={(event) => setCollectionTime(event.target.value)} />
               </label>
               <div className={styles.actions}>
                 <Button type="button" size="small" margin={false} disabled={!canRecord || saving || loading || loadFailed}

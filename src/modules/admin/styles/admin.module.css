@@ -1,0 +1,681 @@
+/* ==========================================================================
+   MWHEBA 2.0 Admin Design System Primitives (Typed CSS Module)
+   - Scoped to custom React components inside @layer mwheba-admin
+   - Flat :root tokens only; zero Payload DOM selectors
+   ========================================================================== */
+
+@layer mwheba-admin {
+  .page {
+    direction: rtl;
+    font-family: var(--adm-font-sans);
+    background-color: var(--adm-bg-canvas);
+    color: var(--adm-text-primary);
+    width: 100%;
+    max-width: var(--adm-container-max-width);
+    margin-inline: auto;
+    padding: var(--adm-page-padding-top) var(--adm-page-padding-inline) var(--adm-page-padding-bottom);
+    gap: var(--adm-page-gap);
+    box-sizing: border-box;
+    min-height: calc(100vh - var(--app-header-height));
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pageDashboard .table td:nth-last-child(1),
+  .pageDashboard .table td:nth-last-child(2) {
+    white-space: nowrap;
+  }
+
+  .pageHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--adm-border-default);
+  }
+
+  .pageHeaderTitle {
+    margin: 0;
+    font-family: var(--adm-font-sans);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--adm-text-primary);
+    border-inline-start: 3px solid var(--adm-brand-accent);
+    padding-inline-start: 10px;
+  }
+
+  .pageHeaderSubtitle {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    color: var(--adm-text-muted);
+  }
+
+  .pageHeaderDate {
+    font-size: 13px;
+    color: var(--adm-text-secondary);
+    background-color: var(--adm-bg-surface);
+    border: 1px solid var(--adm-border-default);
+    padding: 6px 12px;
+    border-radius: var(--adm-radius-sm);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--adm-radius-sm);
+    font-family: var(--adm-font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .btnPrimary {
+    background-color: var(--adm-brand-primary);
+    color: var(--adm-text-inverse);
+  }
+
+  .btnPrimary:hover {
+    background-color: var(--adm-brand-primary-hover);
+  }
+
+  .btnSecondary {
+    background-color: var(--adm-bg-surface);
+    color: var(--adm-text-primary);
+    border-color: var(--adm-border-default);
+  }
+
+  .btnSecondary:hover {
+    background-color: var(--adm-bg-muted);
+  }
+
+  /* Cards & Grids */
+  .card {
+    background-color: var(--adm-bg-surface);
+    border: 1px solid var(--adm-border-default);
+    border-radius: var(--adm-radius-md);
+    box-shadow: var(--adm-shadow-card);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cardHeader {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--adm-border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .cardTitleWrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cardTitle {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--adm-text-primary);
+  }
+
+  .cardSubtitle {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--adm-text-muted);
+  }
+
+  .cardBody {
+    padding: 16px 18px;
+  }
+
+  .cardFooter {
+    padding: 10px 18px;
+    border-top: 1px solid var(--adm-border-subtle);
+    background-color: var(--adm-bg-muted);
+    display: flex;
+    justify-content: center;
+  }
+
+  .cardFooterLink {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--adm-brand-primary);
+    text-decoration: none;
+  }
+
+  .cardFooterLink:hover {
+    text-decoration: underline;
+  }
+
+  .kpiGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+  }
+
+  .kpiCard {
+    background-color: var(--adm-bg-surface);
+    border: 1px solid var(--adm-border-default);
+    border-radius: var(--adm-radius-md);
+    padding: 16px 18px;
+    box-shadow: var(--adm-shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 150ms ease;
+  }
+
+  .kpiCard:hover {
+    border-color: var(--adm-brand-primary);
+  }
+
+  .kpiCardTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .kpiCardTitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--adm-text-secondary);
+  }
+
+  .kpiCardIcon {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--adm-radius-sm);
+    background-color: var(--adm-bg-muted);
+    color: var(--adm-brand-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .kpiCardValue {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--adm-text-primary);
+    line-height: 1.2;
+  }
+
+  .kpiCardMeta {
+    font-size: 12px;
+    color: var(--adm-text-muted);
+  }
+
+  .mainGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 1100px) {
+    .mainGrid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .colStack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .twoCol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .twoCol {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .accountGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: var(--adm-space-lg);
+    align-items: start;
+  }
+
+  /* Data Tables */
+  .tableWrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: start;
+  }
+
+  .table th {
+    padding: 10px 14px;
+    background-color: var(--adm-bg-muted);
+    color: var(--adm-text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--adm-border-default);
+    white-space: nowrap;
+  }
+
+  .table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--adm-border-subtle);
+    color: var(--adm-text-primary);
+    vertical-align: middle;
+  }
+
+  .table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .tableEmpty {
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--adm-text-muted);
+    font-size: 13.5px;
+  }
+
+  .orderLink {
+    color: var(--adm-brand-primary);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .orderLink:hover {
+    text-decoration: underline;
+  }
+
+  /* Status Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: var(--adm-radius-full);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .badgeSuccess {
+    background-color: var(--adm-status-success-bg);
+    color: var(--adm-status-success);
+  }
+
+  .badgeWarning {
+    background-color: var(--adm-status-warning-bg);
+    color: var(--adm-status-warning);
+  }
+
+  .badgeError {
+    background-color: var(--adm-status-error-bg);
+    color: var(--adm-status-error);
+  }
+
+  .badgeInfo {
+    background-color: var(--adm-status-info-bg);
+    color: var(--adm-status-info);
+  }
+
+  .badgeNeutral {
+    background-color: var(--adm-bg-muted);
+    color: var(--adm-text-secondary);
+  }
+
+  .badgeRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Quick Actions, Lists, Charts & Notices */
+  .quickGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .quickTile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 10px;
+    background-color: var(--adm-bg-muted);
+    border: 1px solid var(--adm-border-default);
+    border-radius: var(--adm-radius-sm);
+    color: var(--adm-text-primary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .quickTile:hover {
+    border-color: var(--adm-brand-primary);
+    background-color: var(--adm-status-info-bg);
+    color: var(--adm-brand-primary);
+  }
+
+  .itemList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .itemRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--adm-border-subtle);
+  }
+
+  .itemRow:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .itemRowTitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--adm-text-primary);
+    margin: 0;
+  }
+
+  .itemRowMeta {
+    font-size: 11.5px;
+    color: var(--adm-text-muted);
+    margin: 2px 0 0;
+  }
+
+  .noticeWarn {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: var(--adm-radius-sm);
+    background-color: var(--adm-status-warning-bg);
+    color: var(--adm-status-warning);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .chartAxis {
+    stroke: var(--adm-border-default);
+    stroke-width: 1;
+  }
+
+  .chartGrid {
+    stroke: var(--adm-border-subtle);
+    stroke-width: 1;
+  }
+
+  .chartLine {
+    fill: none;
+    stroke: var(--adm-brand-primary);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  /* Tabs, Filter Bar, Forms & Pagination */
+  .tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--adm-border-default);
+    padding-bottom: 10px;
+  }
+
+  .tab {
+    background-color: var(--adm-bg-surface);
+    border: 1px solid var(--adm-border-default);
+    color: var(--adm-text-secondary);
+    border-radius: var(--adm-radius-sm);
+    padding: 8px 14px;
+    font-family: var(--adm-font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .tabActive {
+    background-color: var(--adm-brand-primary);
+    border-color: var(--adm-brand-primary);
+    color: var(--adm-text-inverse);
+  }
+
+  .filterBar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .filterBarSearch {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .input,
+  .select {
+    background-color: var(--adm-bg-surface);
+    border: 1px solid var(--adm-border-default);
+    border-radius: var(--adm-radius-sm);
+    padding: 8px 12px;
+    font-family: var(--adm-font-sans);
+    font-size: 13px;
+    color: var(--adm-text-primary);
+    box-shadow: none;
+    outline: none;
+  }
+
+  .input:focus,
+  .select:focus {
+    border-color: var(--adm-brand-primary);
+    box-shadow: none;
+  }
+
+  .input[readonly] {
+    background-color: var(--adm-bg-muted);
+    color: var(--adm-text-secondary);
+    cursor: not-allowed;
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--adm-space-md);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .fieldLabel {
+    font-family: var(--adm-font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--adm-text-primary);
+  }
+
+  .fieldHint {
+    font-family: var(--adm-font-sans);
+    font-size: 12px;
+    color: var(--adm-text-muted);
+  }
+
+  .fieldError {
+    font-size: 12px;
+    color: var(--adm-status-error);
+    font-weight: 500;
+  }
+
+  .alertError {
+    padding: 12px 16px;
+    border-radius: var(--adm-radius-sm);
+    background-color: var(--adm-status-error-bg);
+    color: var(--adm-status-error);
+    border: 1px solid var(--adm-status-error);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .alertSuccess {
+    padding: 10px 14px;
+    border-radius: var(--adm-radius-sm);
+    background-color: var(--adm-status-success-bg);
+    color: var(--adm-status-success);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--adm-border-subtle);
+    background-color: var(--adm-bg-muted);
+    flex-wrap: wrap;
+  }
+
+  .paginationInfo {
+    font-size: 12.5px;
+    color: var(--adm-text-muted);
+  }
+
+  .paginationActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Slide-Over Action Drawer & Numerals */
+  .drawerBackdrop {
+    position: fixed;
+    inset: 0;
+    background-color: var(--adm-backdrop);
+    z-index: 120;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .drawer {
+    direction: rtl;
+    font-family: var(--adm-font-sans);
+    width: min(560px, 100vw);
+    height: 100vh;
+    background-color: var(--adm-bg-surface);
+    border-inline-start: 1px solid var(--adm-border-default);
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--adm-shadow-card);
+  }
+
+  .drawerHeader {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--adm-border-default);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .drawerTitle {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--adm-text-primary);
+  }
+
+  .drawerSubtitle {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    color: var(--adm-text-muted);
+  }
+
+  .drawerBody {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .kvGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    background-color: var(--adm-bg-muted);
+    padding: 14px;
+    border-radius: var(--adm-radius-sm);
+    border: 1px solid var(--adm-border-default);
+  }
+
+  .kvLabel {
+    font-size: 11.5px;
+    color: var(--adm-text-muted);
+    margin: 0 0 4px;
+  }
+
+  .kvValue {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--adm-text-primary);
+    margin: 0;
+  }
+
+  .drawerSection {
+    border: 1px solid var(--adm-border-default);
+    border-radius: var(--adm-radius-sm);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .drawerSectionTitle {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--adm-text-primary);
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import React from 'react';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 export interface KpiCardProps {
   title: string;
@@ -15,22 +16,22 @@ export interface KpiCardProps {
 export function KpiCard({ title, value, subtitle, icon, href }: KpiCardProps) {
   const content = (
     <>
-      <div className="mwheba-adm-kpi-card__top">
-        <span className="mwheba-adm-kpi-card__title">{title}</span>
-        {icon ? <span className="mwheba-adm-kpi-card__icon">{icon}</span> : null}
+      <div className={styles.kpiCardTop}>
+        <span className={styles.kpiCardTitle}>{title}</span>
+        {icon ? <span className={styles.kpiCardIcon}>{icon}</span> : null}
       </div>
-      <div className="mwheba-adm-kpi-card__value">{value}</div>
-      {subtitle ? <div className="mwheba-adm-kpi-card__meta">{subtitle}</div> : null}
+      <div className={styles.kpiCardValue}>{value}</div>
+      {subtitle ? <div className={styles.kpiCardMeta}>{subtitle}</div> : null}
     </>
   );
 
   if (href) {
     return (
-      <Link href={href} className="mwheba-adm-kpi-card">
+      <Link href={href} className={styles.kpiCard}>
         {content}
       </Link>
     );
   }
 
-  return <div className="mwheba-adm-kpi-card">{content}</div>;
+  return <div className={styles.kpiCard}>{content}</div>;
 }

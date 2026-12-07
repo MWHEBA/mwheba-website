@@ -1,6 +1,7 @@
 import type { DefaultServerCellComponentProps } from 'payload';
 import React from 'react';
 import { formatEgpCurrency } from '../../lib/formatters';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 /**
  * Shared server cell rendering monetary numbers formatted in EGP with tabular numerals.
@@ -14,5 +15,5 @@ export function EgpCurrencyCell({ cellData, field, customCellProps }: DefaultSer
   const inPiastres = fieldName === 'amountCents' || Boolean(customCellProps?.inPiastres);
   const amount = inPiastres ? cellData / 100 : cellData;
 
-  return <span className="mwheba-adm-num">{formatEgpCurrency(amount)}</span>;
+  return <span className={styles.num}>{formatEgpCurrency(amount)}</span>;
 }

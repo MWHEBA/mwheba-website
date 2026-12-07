@@ -5,6 +5,7 @@ import React, { useState, type FormEvent } from 'react';
 import { normalizeCustomerUsername, validCustomerUsername } from '@/modules/identity/logic/accountPaths';
 import { AdminIcon } from '../AdminIcon';
 import { AdminPageHeader, FormField, SectionCard, StatusBadge } from '../ui';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 const ROLE_LABELS_AR: Record<string, string> = {
   super_admin: 'مدير النظام',
@@ -128,24 +129,24 @@ export function AdminAccountClient({
   }
 
   return (
-    <div className="mwheba-adm-page">
+    <div className={styles.page}>
       <AdminPageHeader
         title="حسابي"
         subtitle="إدارة بيانات الحساب، اسم المستخدم، وكلمة المرور"
         rightSlot={<StatusBadge label={primaryRoleLabel} tone="info" />}
       />
 
-      <div className="mwheba-adm-account-grid">
+      <div className={styles.accountGrid}>
         <SectionCard
           title="بيانات الحساب"
           subtitle="يمكنك تسجيل الدخول بالبريد الإلكتروني أو باسم المستخدم"
           icon={<AdminIcon name="users" size={18} />}
         >
-          <form className="mwheba-adm-form" onSubmit={handleProfileSubmit}>
+          <form className={styles.form} onSubmit={handleProfileSubmit}>
             {profileStatus ? (
               <div
                 className={
-                  profileStatus.type === 'success' ? 'mwheba-adm-alert-success' : 'mwheba-adm-alert-error'
+                  profileStatus.type === 'success' ? styles.alertSuccess : styles.alertError
                 }
                 role="status"
               >
@@ -156,7 +157,7 @@ export function AdminAccountClient({
             <FormField id="adm-account-email" label="البريد الإلكتروني">
               <input
                 id="adm-account-email"
-                className="mwheba-adm-input"
+                className={styles.input}
                 type="email"
                 value={initialUser.email}
                 dir="ltr"
@@ -171,7 +172,7 @@ export function AdminAccountClient({
             >
               <input
                 id="adm-account-username"
-                className="mwheba-adm-input"
+                className={styles.input}
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -184,7 +185,7 @@ export function AdminAccountClient({
             <FormField id="adm-account-name" label="الاسم">
               <input
                 id="adm-account-name"
-                className="mwheba-adm-input"
+                className={styles.input}
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -193,7 +194,7 @@ export function AdminAccountClient({
             </FormField>
 
             <FormField label="الصلاحيات">
-              <div className="mwheba-adm-badge-row">
+              <div className={styles.badgeRow}>
                 {initialUser.roles.map((role) => (
                   <StatusBadge key={role} label={ROLE_LABELS_AR[role] ?? role} tone="neutral" />
                 ))}
@@ -203,7 +204,7 @@ export function AdminAccountClient({
             <div>
               <button
                 type="submit"
-                className="mwheba-adm-btn mwheba-adm-btn--primary"
+                className={`${styles.btn} ${styles.btnPrimary}`}
                 disabled={profileBusy}
               >
                 {profileBusy ? 'جارٍ الحفظ…' : 'حفظ البيانات'}
@@ -217,11 +218,11 @@ export function AdminAccountClient({
           subtitle="اختر كلمة مرور قوية لا تقل عن 8 أحرف"
           icon={<AdminIcon name="users" size={18} />}
         >
-          <form className="mwheba-adm-form" onSubmit={handlePasswordSubmit}>
+          <form className={styles.form} onSubmit={handlePasswordSubmit}>
             {passwordStatus ? (
               <div
                 className={
-                  passwordStatus.type === 'success' ? 'mwheba-adm-alert-success' : 'mwheba-adm-alert-error'
+                  passwordStatus.type === 'success' ? styles.alertSuccess : styles.alertError
                 }
                 role="status"
               >
@@ -232,7 +233,7 @@ export function AdminAccountClient({
             <FormField id="adm-new-password" label="كلمة المرور الجديدة">
               <input
                 id="adm-new-password"
-                className="mwheba-adm-input"
+                className={styles.input}
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -247,7 +248,7 @@ export function AdminAccountClient({
             <FormField id="adm-confirm-password" label="تأكيد كلمة المرور">
               <input
                 id="adm-confirm-password"
-                className="mwheba-adm-input"
+                className={styles.input}
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -262,7 +263,7 @@ export function AdminAccountClient({
             <div>
               <button
                 type="submit"
-                className="mwheba-adm-btn mwheba-adm-btn--secondary"
+                className={`${styles.btn} ${styles.btnSecondary}`}
                 disabled={passwordBusy}
               >
                 {passwordBusy ? 'جارٍ التحديث…' : 'تحديث كلمة المرور'}

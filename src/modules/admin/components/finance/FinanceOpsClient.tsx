@@ -6,6 +6,7 @@ import { CodQueues } from '@/modules/payments/admin/CodQueues';
 import { FinanceVerificationPanel } from '@/modules/payments/ui/FinanceVerificationPanel';
 import { AdminPageHeader, PaginationBar, SectionCard } from '../ui';
 import type { FinanceTransfersPageResult, FinanceTransfersTab } from '../../services/financeOps';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 interface FinanceOpsClientProps {
   canVerifyBankTransfers: boolean;
@@ -44,19 +45,19 @@ export function FinanceOpsClient({
   }
 
   return (
-    <div className="mwheba-adm-page">
+    <div className={styles.page}>
       <AdminPageHeader
         title="المالية والتحصيل"
         subtitle="مراجعة إيصالات التحويلات البنكية المعلقة ومطابقة توريدات المناديب (COD)."
       />
 
-      <div className="mwheba-adm-tabs" role="tablist" aria-label="تبويبات الإدارة المالية">
+      <div className={styles.tabs} role="tablist" aria-label="تبويبات الإدارة المالية">
         {canVerifyBankTransfers ? (
           <button
             type="button"
             role="tab"
             aria-selected={section === 'bank'}
-            className={`mwheba-adm-tab${section === 'bank' ? ' mwheba-adm-tab--active' : ''}`}
+            className={`${styles.tab}${section === 'bank' ? ` ${styles.tabActive}` : ''}`}
             onClick={() => handleSectionSelect('bank')}
           >
             التحويلات البنكية
@@ -66,7 +67,7 @@ export function FinanceOpsClient({
           type="button"
           role="tab"
           aria-selected={section === 'cod'}
-          className={`mwheba-adm-tab${section === 'cod' ? ' mwheba-adm-tab--active' : ''}`}
+          className={`${styles.tab}${section === 'cod' ? ` ${styles.tabActive}` : ''}`}
           onClick={() => handleSectionSelect('cod')}
         >
           تسويات المناديب (COD)
@@ -78,17 +79,17 @@ export function FinanceOpsClient({
           title="مراجعة ومطابقة التحويلات البنكية"
           subtitle="الفلترة والترقيم يتمّان من الخادم لضمان ظهور جميع التحويلات المعلقة مهما كان عدد السجلات السابقة."
           headerAction={
-            <div className="mwheba-adm-pagination__actions">
+            <div className={styles.paginationActions}>
               <button
                 type="button"
-                className={`mwheba-adm-btn ${bankData.tab === 'pending' ? 'mwheba-adm-btn--primary' : 'mwheba-adm-btn--secondary'}`}
+                className={`${styles.btn} ${bankData.tab === 'pending' ? styles.btnPrimary : styles.btnSecondary}`}
                 onClick={() => pushBankQuery('pending', 1)}
               >
                 بانتظار المراجعة
               </button>
               <button
                 type="button"
-                className={`mwheba-adm-btn ${bankData.tab === 'history' ? 'mwheba-adm-btn--primary' : 'mwheba-adm-btn--secondary'}`}
+                className={`${styles.btn} ${bankData.tab === 'history' ? styles.btnPrimary : styles.btnSecondary}`}
                 onClick={() => pushBankQuery('history', 1)}
               >
                 سجل المراجعات
@@ -98,10 +99,10 @@ export function FinanceOpsClient({
           noPadding
         >
           {bankData.unavailable ? (
-            <div className="mwheba-adm-table-empty">تعذر تحميل التحويلات البنكية حالياً.</div>
+            <div className={styles.tableEmpty}>تعذر تحميل التحويلات البنكية حالياً.</div>
           ) : (
             <>
-              <div className="mwheba-adm-card__body">
+              <div className={styles.cardBody}>
                 <FinanceVerificationPanel
                   key={`${bankData.tab}-${bankData.page}-${bankData.docs.map((d) => d.id).join(',')}`}
                   transfers={bankData.docs}

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, type FormEvent } from 'react';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 export interface FilterSelectOption {
   label: string;
@@ -48,10 +49,10 @@ export function FilterBar({
   }
 
   return (
-    <form className="mwheba-adm-filter-bar" onSubmit={handleSubmit}>
+    <form className={styles.filterBar} onSubmit={handleSubmit}>
       <input
         type="search"
-        className="mwheba-adm-input mwheba-adm-filter-bar__search"
+        className={`${styles.input} ${styles.filterBarSearch}`}
         placeholder={searchPlaceholder}
         value={search}
         onChange={(e) => setSearch(e.target.value)}
@@ -61,7 +62,7 @@ export function FilterBar({
       {fields.map((field) => (
         <select
           key={field.key}
-          className="mwheba-adm-select"
+          className={styles.select}
           value={values[field.key] ?? ''}
           onChange={(e) => setValues((prev) => ({ ...prev, [field.key]: e.target.value }))}
           aria-label={field.label}
@@ -75,10 +76,10 @@ export function FilterBar({
         </select>
       ))}
 
-      <button type="submit" className="mwheba-adm-btn mwheba-adm-btn--primary">
+      <button type="submit" className={`${styles.btn} ${styles.btnPrimary}`}>
         تطبيق الفلتر
       </button>
-      <button type="button" className="mwheba-adm-btn mwheba-adm-btn--secondary" onClick={handleReset}>
+      <button type="button" className={`${styles.btn} ${styles.btnSecondary}`} onClick={handleReset}>
         إعادة ضبط
       </button>
     </form>

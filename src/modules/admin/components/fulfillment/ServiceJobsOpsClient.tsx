@@ -15,6 +15,7 @@ import {
 } from '../ui';
 import { formatArabicDate, formatFulfillmentStatusAr } from '../../lib/formatters';
 import type { ServiceJobOpsRow, ServiceJobsOpsPageResult } from '../../services/ordersOps';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 const SERVICE_FILTER_FIELDS: FilterField[] = [
   {
@@ -139,12 +140,12 @@ export function ServiceJobsOpsClient({ data }: { data: ServiceJobsOpsPageResult 
       key: 'actions',
       header: 'الانتقال والإدارة',
       render: (row) => (
-        <div className="mwheba-adm-pagination__actions">
+        <div className={styles.paginationActions}>
           {row.nextStatuses.map((next) => (
             <button
               key={next}
               type="button"
-              className="mwheba-adm-btn mwheba-adm-btn--primary"
+              className={`${styles.btn} ${styles.btnPrimary}`}
               disabled={busyJobId === row.id}
               onClick={() => void handleTransition(row.id, next)}
             >
@@ -153,7 +154,7 @@ export function ServiceJobsOpsClient({ data }: { data: ServiceJobsOpsPageResult 
           ))}
           <button
             type="button"
-            className="mwheba-adm-btn mwheba-adm-btn--secondary"
+            className={`${styles.btn} ${styles.btnSecondary}`}
             onClick={() => setSelectedJob(row)}
           >
             تفاصيل الـ Brief
@@ -164,7 +165,7 @@ export function ServiceJobsOpsClient({ data }: { data: ServiceJobsOpsPageResult 
   ];
 
   return (
-    <div className="mwheba-adm-page">
+    <div className={styles.page}>
       <AdminPageHeader
         title="مهام الخدمات والـ Briefs"
         subtitle="متابعة تنفيذ باقات الخدمات الإبداعية، مراجعة الـ Briefs ومرفقاتها، وتحديث مراحل الإنجاز."
@@ -172,7 +173,7 @@ export function ServiceJobsOpsClient({ data }: { data: ServiceJobsOpsPageResult 
 
       {notice ? (
         <div
-          className={notice.error ? 'mwheba-adm-alert-error' : 'mwheba-adm-alert-success'}
+          className={notice.error ? styles.alertError : styles.alertSuccess}
           role={notice.error ? 'alert' : 'status'}
         >
           {notice.text}
@@ -192,7 +193,7 @@ export function ServiceJobsOpsClient({ data }: { data: ServiceJobsOpsPageResult 
 
       <SectionCard title="قائمة مهام الخدمات" noPadding>
         {data.unavailable ? (
-          <div className="mwheba-adm-table-empty">تعذر تحميل مهام الخدمات حالياً.</div>
+          <div className={styles.tableEmpty}>تعذر تحميل مهام الخدمات حالياً.</div>
         ) : (
           <>
             <DataTable
@@ -221,26 +222,26 @@ export function ServiceJobsOpsClient({ data }: { data: ServiceJobsOpsPageResult 
       >
         {selectedJob ? (
           <>
-            <div className="mwheba-adm-kv-grid">
+            <div className={styles.kvGrid}>
               <div>
-                <p className="mwheba-adm-kv-label">الحالة</p>
+                <p className={styles.kvLabel}>الحالة</p>
                 <StatusBadge {...formatFulfillmentStatusAr(selectedJob.status)} />
               </div>
               <div>
-                <p className="mwheba-adm-kv-label">الكمية</p>
-                <p className="mwheba-adm-kv-value">{selectedJob.quantity}</p>
+                <p className={styles.kvLabel}>الكمية</p>
+                <p className={styles.kvValue}>{selectedJob.quantity}</p>
               </div>
             </div>
 
             {selectedJob.nextStatuses.length > 0 ? (
-              <div className="mwheba-adm-drawer-section">
-                <h3 className="mwheba-adm-drawer-section__title">نقل مرحلة التنفيذ</h3>
-                <div className="mwheba-adm-pagination__actions">
+              <div className={styles.drawerSection}>
+                <h3 className={styles.drawerSectionTitle}>نقل مرحلة التنفيذ</h3>
+                <div className={styles.paginationActions}>
                   {selectedJob.nextStatuses.map((next) => (
                     <button
                       key={next}
                       type="button"
-                      className="mwheba-adm-btn mwheba-adm-btn--primary"
+                      className={`${styles.btn} ${styles.btnPrimary}`}
                       disabled={busyJobId === selectedJob.id}
                       onClick={() => void handleTransition(selectedJob.id, next)}
                     >
@@ -251,31 +252,31 @@ export function ServiceJobsOpsClient({ data }: { data: ServiceJobsOpsPageResult 
               </div>
             ) : null}
 
-            <div className="mwheba-adm-drawer-section">
-              <h3 className="mwheba-adm-drawer-section__title">بيانات الـ Creative Brief</h3>
+            <div className={styles.drawerSection}>
+              <h3 className={styles.drawerSectionTitle}>بيانات الـ Creative Brief</h3>
               {!selectedJob.brief ? (
-                <p className="mwheba-adm-item-row__meta">لم يقم العميل بإرسال الـ Brief بعد.</p>
+                <p className={styles.itemRowMeta}>لم يقم العميل بإرسال الـ Brief بعد.</p>
               ) : (
                 <>
-                  <ul className="mwheba-adm-item-list">
+                  <ul className={styles.itemList}>
                     {Object.entries(selectedJob.brief.answers).map(([k, v]) => (
-                      <li key={k} className="mwheba-adm-item-row">
+                      <li key={k} className={styles.itemRow}>
                         <div>
-                          <p className="mwheba-adm-item-row__title">{BRIEF_ANSWER_LABELS[k] ?? k}</p>
-                          <p className="mwheba-adm-item-row__meta">{String(v ?? '—')}</p>
+                          <p className={styles.itemRowTitle}>{BRIEF_ANSWER_LABELS[k] ?? k}</p>
+                          <p className={styles.itemRowMeta}>{String(v ?? '—')}</p>
                         </div>
                       </li>
                     ))}
                   </ul>
                   {selectedJob.brief.attachmentAssetIds.length > 0 ? (
                     <div>
-                      <p className="mwheba-adm-kv-label">مرفقات الـ Brief</p>
-                      <div className="mwheba-adm-pagination__actions">
+                      <p className={styles.kvLabel}>مرفقات الـ Brief</p>
+                      <div className={styles.paginationActions}>
                         {selectedJob.brief.attachmentAssetIds.map((assetId) => (
                           <button
                             key={String(assetId)}
                             type="button"
-                            className="mwheba-adm-btn mwheba-adm-btn--secondary"
+                            className={`${styles.btn} ${styles.btnSecondary}`}
                             disabled={downloadingAssetId === assetId}
                             onClick={() => void handleDownloadBriefAttachment(selectedJob.brief!.id, assetId)}
                           >

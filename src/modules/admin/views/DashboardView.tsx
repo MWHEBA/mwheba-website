@@ -32,6 +32,7 @@ import {
   formatPaymentStatusAr,
 } from '../lib/formatters';
 import { getDashboardMetrics, type OrderSummaryRow } from '../services/dashboardMetrics';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 function buildChartPolylinePoints(totals: number[]): string {
   if (totals.length === 0) return '16,96';
@@ -82,7 +83,7 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
       key: 'id',
       header: 'رقم الطلب',
       render: (row) => (
-        <Link href={`/admin/collections/orders/${row.id}`} className="mwheba-adm-order-link">
+        <Link href={`/admin/collections/orders/${row.id}`} className={styles.orderLink}>
           {row.orderNumber}
         </Link>
       ),
@@ -141,15 +142,15 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
   const countLabel = (val: number | null | undefined) => (val == null ? 'غير متاح' : val);
 
   return (
-    <div className="mwheba-adm-page mwheba-adm-page--dashboard">
+    <div className={`${styles.page} ${styles.pageDashboard}`}>
       <AdminStepNav label="الرئيسية" />
       <AdminPageHeader
         title={`مرحباً بعودتك، ${displayName}`}
         subtitle="إليك نظرة شاملة على أداء متجرك وموقعك اليوم."
-        rightSlot={<span className="mwheba-adm-page-header__date">{todayFormatted}</span>}
+        rightSlot={<span className={styles.pageHeaderDate}>{todayFormatted}</span>}
       />
 
-      <div className="mwheba-adm-kpi-grid">
+      <div className={styles.kpiGrid}>
         {canReadOrders ? (
           <KpiCard
             title="قيمة الطلبات المؤكدة (30 يوم)"
@@ -206,16 +207,16 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
       </div>
 
       {canReadFinance && collections && !collections.unavailable && collections.incompleteBankTransferCount > 0 ? (
-        <div className="mwheba-adm-notice-warn" role="status">
+        <div className={styles.noticeWarn} role="status">
           {`تنبيه مالي: يوجد ${collections.incompleteBankTransferCount} تحويل بنكي معتمد بدون مبلغ مؤكد (confirmedAmount) — لم يتم احتسابه تلقائياً، يرجى استكماله.`}
         </div>
       ) : null}
 
-      <div className="mwheba-adm-main-grid">
-        <div className="mwheba-adm-col-stack">
+      <div className={styles.mainGrid}>
+        <div className={styles.colStack}>
           {canReadOrders ? (
             <>
-              <div className="mwheba-adm-two-col">
+              <div className={styles.twoCol}>
                 <SectionCard
                   title="قيمة الطلبات المؤكدة (آخر 30 يوم)"
                   subtitle="تجميع يومي بالجنيه المصري"
@@ -223,13 +224,13 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
                 >
                   {confirmed && !confirmed.unavailable ? (
                     <svg viewBox="0 0 320 110" width="100%" height="120" aria-label="مخطط الطلبات المؤكدة">
-                      <line x1="16" y1="96" x2="304" y2="96" className="mwheba-adm-chart-axis" />
-                      <line x1="16" y1="58" x2="304" y2="58" className="mwheba-adm-chart-grid" />
-                      <line x1="16" y1="20" x2="304" y2="20" className="mwheba-adm-chart-grid" />
-                      <polyline className="mwheba-adm-chart-line" points={svgPoints} />
+                      <line x1="16" y1="96" x2="304" y2="96" className={styles.chartAxis} />
+                      <line x1="16" y1="58" x2="304" y2="58" className={styles.chartGrid} />
+                      <line x1="16" y1="20" x2="304" y2="20" className={styles.chartGrid} />
+                      <polyline className={styles.chartLine} points={svgPoints} />
                     </svg>
                   ) : (
-                    <p className="mwheba-adm-item-row__meta">بيانات المخطط غير متاحة حالياً.</p>
+                    <p className={styles.itemRowMeta}>بيانات المخطط غير متاحة حالياً.</p>
                   )}
                 </SectionCard>
 
@@ -239,20 +240,20 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
                   icon={<AdminIcon name="fulfillment" size={16} />}
                 >
                   {confirmed && !confirmed.unavailable ? (
-                    <ul className="mwheba-adm-item-list">
+                    <ul className={styles.itemList}>
                       {(['confirmed', 'processing', 'completed', 'pending', 'cancelled'] as const).map((key) => {
                         const badge = formatOrderStatusAr(key);
                         const count = confirmed.statusBreakdown[key] ?? 0;
                         return (
-                          <li key={key} className="mwheba-adm-item-row">
-                            <span className="mwheba-adm-item-row__title">{badge.label}</span>
+                          <li key={key} className={styles.itemRow}>
+                            <span className={styles.itemRowTitle}>{badge.label}</span>
                             <StatusBadge label={`${count} طلب`} tone={badge.tone} />
                           </li>
                         );
                       })}
                     </ul>
                   ) : (
-                    <p className="mwheba-adm-item-row__meta">بيانات التوزيع غير متاحة حالياً.</p>
+                    <p className={styles.itemRowMeta}>بيانات التوزيع غير متاحة حالياً.</p>
                   )}
                 </SectionCard>
               </div>
@@ -271,7 +272,7 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
                     emptyMessage="لا توجد طلبات مسجلة حتى الآن."
                   />
                 ) : (
-                  <div className="mwheba-adm-table-empty">تعذر تحميل أحدث الطلبات حالياً.</div>
+                  <div className={styles.tableEmpty}>تعذر تحميل أحدث الطلبات حالياً.</div>
                 )}
               </SectionCard>
             </>
@@ -288,14 +289,14 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
           ) : null}
         </div>
 
-        <div className="mwheba-adm-col-stack">
+        <div className={styles.colStack}>
           {canReadPosts || canAccessMedia || canAccessPortfolio ? (
             <SectionCard
               title="إدارة الموقع والمحتوى"
               subtitle="وصول سريع لأهم أدوات المحتوى"
               icon={<AdminIcon name="pages" size={16} />}
             >
-              <div className="mwheba-adm-quick-grid">
+              <div className={styles.quickGrid}>
                 {canReadPosts ? (
                   <QuickActionTile
                     label="إضافة صفحة"
@@ -343,12 +344,12 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
                     }
               }
             >
-              <ul className="mwheba-adm-item-list">
+              <ul className={styles.itemList}>
                 {canReadFinance ? (
-                  <li className="mwheba-adm-item-row">
+                  <li className={styles.itemRow}>
                     <div>
-                      <p className="mwheba-adm-item-row__title">تحويلات بنكية معلقة</p>
-                      <p className="mwheba-adm-item-row__meta">بانتظار مراجعة القسم المالي</p>
+                      <p className={styles.itemRowTitle}>تحويلات بنكية معلقة</p>
+                      <p className={styles.itemRowMeta}>بانتظار مراجعة القسم المالي</p>
                     </div>
                     {metrics.pendingBankTransfersCount == null ? (
                       <StatusBadge label="غير متاح" tone="neutral" />
@@ -361,10 +362,10 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
                   </li>
                 ) : null}
                 {canReadFulfillment ? (
-                  <li className="mwheba-adm-item-row">
+                  <li className={styles.itemRow}>
                     <div>
-                      <p className="mwheba-adm-item-row__title">مهام التنفيذ الجارية</p>
-                      <p className="mwheba-adm-item-row__meta">متابعة الطباعة والخدمات</p>
+                      <p className={styles.itemRowTitle}>مهام التنفيذ الجارية</p>
+                      <p className={styles.itemRowMeta}>متابعة الطباعة والخدمات</p>
                     </div>
                     <Link
                       href={
@@ -372,7 +373,7 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
                           ? '/admin/ops-service-jobs'
                           : '/admin/collections/fulfillment-jobs'
                       }
-                      className="mwheba-adm-btn mwheba-adm-btn--secondary"
+                      className={`${styles.btn} ${styles.btnSecondary}`}
                     >
                       فتح
                     </Link>
@@ -389,20 +390,20 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
               footerLink={{ label: 'عرض كل الاستفسارات', href: '/admin/collections/inquiries' }}
             >
               {metrics.recentInquiries?.unavailable ? (
-                <p className="mwheba-adm-item-row__meta">تعذر تحميل الاستفسارات حالياً.</p>
+                <p className={styles.itemRowMeta}>تعذر تحميل الاستفسارات حالياً.</p>
               ) : !metrics.recentInquiries || metrics.recentInquiries.items.length === 0 ? (
-                <p className="mwheba-adm-item-row__meta">لا توجد استفسارات حديثة.</p>
+                <p className={styles.itemRowMeta}>لا توجد استفسارات حديثة.</p>
               ) : (
-                <ul className="mwheba-adm-item-list">
+                <ul className={styles.itemList}>
                   {metrics.recentInquiries.items.map((inq) => (
-                    <li key={inq.id} className="mwheba-adm-item-row">
+                    <li key={inq.id} className={styles.itemRow}>
                       <div>
-                        <p className="mwheba-adm-item-row__title">{inq.label}</p>
-                        <p className="mwheba-adm-item-row__meta">{formatArabicDate(inq.createdAt)}</p>
+                        <p className={styles.itemRowTitle}>{inq.label}</p>
+                        <p className={styles.itemRowMeta}>{formatArabicDate(inq.createdAt)}</p>
                       </div>
                       <Link
                         href={`/admin/collections/inquiries/${inq.id}`}
-                        className="mwheba-adm-btn mwheba-adm-btn--secondary"
+                        className={`${styles.btn} ${styles.btnSecondary}`}
                       >
                         عرض
                       </Link>

@@ -28,6 +28,7 @@ import {
   formatRemittanceStatusAr,
 } from '../../lib/formatters';
 import type { OrdersOpsPageResult, OrdersOpsRow } from '../../services/ordersOps';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 interface OrdersOpsClientProps {
   data: OrdersOpsPageResult;
@@ -141,7 +142,7 @@ export function OrdersOpsClient({
       render: (row) => (
         <button
           type="button"
-          className="mwheba-adm-btn mwheba-adm-btn--secondary"
+          className={`${styles.btn} ${styles.btnSecondary}`}
           onClick={() => {
             setArtworkNotice(null);
             setSelectedOrder(row);
@@ -156,8 +157,8 @@ export function OrdersOpsClient({
       header: 'العميل / الشركة',
       render: (row) => (
         <div>
-          <div className="mwheba-adm-item-row__title">{row.customerName}</div>
-          <div className="mwheba-adm-item-row__meta">{row.companyName !== '—' ? row.companyName : row.customerEmail}</div>
+          <div className={styles.itemRowTitle}>{row.customerName}</div>
+          <div className={styles.itemRowMeta}>{row.companyName !== '—' ? row.companyName : row.customerEmail}</div>
         </div>
       ),
     },
@@ -214,7 +215,7 @@ export function OrdersOpsClient({
       render: (row) => (
         <button
           type="button"
-          className="mwheba-adm-btn mwheba-adm-btn--primary"
+          className={`${styles.btn} ${styles.btnPrimary}`}
           onClick={() => {
             setArtworkNotice(null);
             setSelectedOrder(row);
@@ -227,18 +228,18 @@ export function OrdersOpsClient({
   ];
 
   return (
-    <div className="mwheba-adm-page">
+    <div className={styles.page}>
       <AdminPageHeader
         title="إدارة الطلبات والأوردرات"
         subtitle="متابعة حالات الطلب، الدفع، التنفيذ المادي، وطابور الدفع عند الاستلام (COD)."
       />
 
-      <div className="mwheba-adm-tabs" role="tablist" aria-label="تبويبات إدارة الطلبات">
+      <div className={styles.tabs} role="tablist" aria-label="تبويبات إدارة الطلبات">
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === 'orders'}
-          className={`mwheba-adm-tab${activeTab === 'orders' ? ' mwheba-adm-tab--active' : ''}`}
+          className={`${styles.tab}${activeTab === 'orders' ? ` ${styles.tabActive}` : ''}`}
           onClick={() => setActiveTab('orders')}
         >
           قائمة الطلبات والأوردرات
@@ -247,7 +248,7 @@ export function OrdersOpsClient({
           type="button"
           role="tab"
           aria-selected={activeTab === 'cod_queue'}
-          className={`mwheba-adm-tab${activeTab === 'cod_queue' ? ' mwheba-adm-tab--active' : ''}`}
+          className={`${styles.tab}${activeTab === 'cod_queue' ? ` ${styles.tabActive}` : ''}`}
           onClick={() => setActiveTab('cod_queue')}
         >
           طابور طلبات COD المعلقة
@@ -273,7 +274,7 @@ export function OrdersOpsClient({
 
           <SectionCard title="جدول الطلبات" noPadding>
             {data.unavailable ? (
-              <div className="mwheba-adm-table-empty">تعذر تحميل الطلبات حالياً.</div>
+              <div className={styles.tableEmpty}>تعذر تحميل الطلبات حالياً.</div>
             ) : (
               <>
                 <DataTable
@@ -306,52 +307,52 @@ export function OrdersOpsClient({
       >
         {selectedOrder ? (
           <>
-            <div className="mwheba-adm-kv-grid">
+            <div className={styles.kvGrid}>
               <div>
-                <p className="mwheba-adm-kv-label">حالة الطلب</p>
+                <p className={styles.kvLabel}>حالة الطلب</p>
                 <StatusBadge {...formatOrderStatusAr(selectedOrder.orderStatus)} />
               </div>
               <div>
-                <p className="mwheba-adm-kv-label">حالة الدفع</p>
+                <p className={styles.kvLabel}>حالة الدفع</p>
                 <StatusBadge {...formatPaymentStatusAr(selectedOrder.paymentStatus)} />
               </div>
               <div>
-                <p className="mwheba-adm-kv-label">حالة التنفيذ</p>
+                <p className={styles.kvLabel}>حالة التنفيذ</p>
                 <StatusBadge {...formatFulfillmentStatusAr(selectedOrder.fulfillmentStatus)} />
               </div>
               <div>
-                <p className="mwheba-adm-kv-label">حالة التوريد (COD)</p>
+                <p className={styles.kvLabel}>حالة التوريد (COD)</p>
                 <StatusBadge {...formatRemittanceStatusAr(selectedOrder.remittanceStatus)} />
               </div>
               <div>
-                <p className="mwheba-adm-kv-label">اعتماد التصميم (Proof)</p>
+                <p className={styles.kvLabel}>اعتماد التصميم (Proof)</p>
                 <StatusBadge {...formatProofStatusAr(selectedOrder.proofStatus)} />
               </div>
               <div>
-                <p className="mwheba-adm-kv-label">طريقة الدفع</p>
-                <p className="mwheba-adm-kv-value">{formatPaymentMethodAr(selectedOrder.paymentMethod)}</p>
+                <p className={styles.kvLabel}>طريقة الدفع</p>
+                <p className={styles.kvValue}>{formatPaymentMethodAr(selectedOrder.paymentMethod)}</p>
               </div>
             </div>
 
             <div>
               <Link
                 href={`/admin/collections/orders/${selectedOrder.id}`}
-                className="mwheba-adm-btn mwheba-adm-btn--secondary"
+                className={`${styles.btn} ${styles.btnSecondary}`}
               >
                 فتح سجل الطلب الكامل في بايلود
               </Link>
             </div>
 
             {canLifecycle ? (
-              <div className="mwheba-adm-drawer-section">
-                <h3 className="mwheba-adm-drawer-section__title">إجراءات دورة حياة الطلب والتنفيذ المادي</h3>
+              <div className={styles.drawerSection}>
+                <h3 className={styles.drawerSectionTitle}>إجراءات دورة حياة الطلب والتنفيذ المادي</h3>
                 <OrderLifecyclePanel key={`lifecycle-${selectedOrder.id}`} orderId={selectedOrder.id} />
               </div>
             ) : null}
 
             {selectedOrder.paymentMethod === 'cod' ? (
-              <div className="mwheba-adm-drawer-section">
-                <h3 className="mwheba-adm-drawer-section__title">تحصيل ورفض الدفع عند الاستلام (COD)</h3>
+              <div className={styles.drawerSection}>
+                <h3 className={styles.drawerSectionTitle}>تحصيل ورفض الدفع عند الاستلام (COD)</h3>
                 <CodOrderPanel
                   key={`cod-${selectedOrder.id}`}
                   orderId={selectedOrder.id}
@@ -361,22 +362,22 @@ export function OrdersOpsClient({
             ) : null}
 
             {canPhysicalJobs && selectedOrder.physicalJobs.length > 0 ? (
-              <div className="mwheba-adm-drawer-section">
-                <h3 className="mwheba-adm-drawer-section__title">ملفات الطباعة للمهام المادية</h3>
-                {artworkNotice ? <div className="mwheba-adm-alert-error">{artworkNotice}</div> : null}
-                <ul className="mwheba-adm-item-list">
+              <div className={styles.drawerSection}>
+                <h3 className={styles.drawerSectionTitle}>ملفات الطباعة للمهام المادية</h3>
+                {artworkNotice ? <div className={styles.alertError}>{artworkNotice}</div> : null}
+                <ul className={styles.itemList}>
                   {selectedOrder.physicalJobs.map((job) => (
-                    <li key={job.id} className="mwheba-adm-item-row">
+                    <li key={job.id} className={styles.itemRow}>
                       <div>
-                        <p className="mwheba-adm-item-row__title">{job.productTitle}</p>
-                        <p className="mwheba-adm-item-row__meta">
+                        <p className={styles.itemRowTitle}>{job.productTitle}</p>
+                        <p className={styles.itemRowMeta}>
                           {formatFulfillmentStatusAr(job.status).label}
                         </p>
                       </div>
                       {job.artworkAssetId ? (
                         <button
                           type="button"
-                          className="mwheba-adm-btn mwheba-adm-btn--secondary"
+                          className={`${styles.btn} ${styles.btnSecondary}`}
                           disabled={downloadingJobId === job.id}
                           onClick={() => void handleDownloadArtwork(job.id)}
                         >

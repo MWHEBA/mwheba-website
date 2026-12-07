@@ -3,6 +3,7 @@ import React from 'react';
 import type { UserRole } from '@/modules/identity/access/roles';
 import { ROLE_LABELS_AR } from '../../config/navigation';
 import { StatusBadge } from '../ui/StatusBadge';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 /**
  * Shared server cell rendering a user's roles array as unified Arabic StatusBadge pills.
@@ -19,7 +20,7 @@ export function RoleBadgesCell({ cellData }: DefaultServerCellComponentProps) {
   }
 
   return (
-    <div className="mwheba-adm-badge-row">
+    <div className={styles.badgeRow}>
       {roles.map((role) => (
         <StatusBadge
           key={role}

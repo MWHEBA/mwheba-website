@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import styles from '@/modules/admin/styles/admin.module.css';
 import React from 'react';
 
 export interface SectionCardProps {
@@ -24,21 +25,21 @@ export function SectionCard({
   children,
 }: SectionCardProps) {
   return (
-    <section className="mwheba-adm-card">
-      <header className="mwheba-adm-card__header">
+    <section className={styles.card}>
+      <header className={styles.cardHeader}>
         <div>
-          <div className="mwheba-adm-card__title-wrap">
+          <div className={styles.cardTitleWrap}>
             {icon}
-            <h2 className="mwheba-adm-card__title">{title}</h2>
+            <h2 className={styles.cardTitle}>{title}</h2>
           </div>
-          {subtitle ? <p className="mwheba-adm-card__subtitle">{subtitle}</p> : null}
+          {subtitle ? <p className={styles.cardSubtitle}>{subtitle}</p> : null}
         </div>
         {headerAction ? <div>{headerAction}</div> : null}
       </header>
-      <div className={noPadding ? undefined : 'mwheba-adm-card__body'}>{children}</div>
+      <div className={noPadding ? undefined : styles.cardBody}>{children}</div>
       {footerLink ? (
-        <footer className="mwheba-adm-card__footer">
-          <Link href={footerLink.href} className="mwheba-adm-card__footer-link">
+        <footer className={styles.cardFooter}>
+          <Link href={footerLink.href} className={styles.cardFooterLink}>
             {footerLink.label}
           </Link>
         </footer>

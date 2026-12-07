@@ -1,12 +1,13 @@
 import React from 'react';
+import styles from '@/modules/admin/styles/adminShell.module.css';
 
 /**
  * Corporate MWHEBA brand lockup rendered on Payload auth screens (Login / Forgot / Reset).
  */
 export function AdminBrandLogo() {
   return (
-    <div className="mwheba-adm-brand-logo" dir="rtl">
-      <span className="mwheba-adm-brand-logo__mark" aria-hidden="true">
+    <div className={styles.brandLogo} dir="rtl">
+      <span className={styles.brandLogoMark} aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
           <path
             d="M4 19V5L12 13L20 5V19"
@@ -17,9 +18,9 @@ export function AdminBrandLogo() {
           />
         </svg>
       </span>
-      <span className="mwheba-adm-brand-logo__text">
-        <span className="mwheba-adm-brand-logo__title">MWHEBA</span>
-        <span className="mwheba-adm-brand-logo__sub">لوحة الإدارة والتشغيل</span>
+      <span className={styles.brandLogoText}>
+        <span className={styles.brandLogoTitle}>MWHEBA</span>
+        <span className={styles.brandLogoSub}>لوحة الإدارة والتشغيل</span>
       </span>
     </div>
   );

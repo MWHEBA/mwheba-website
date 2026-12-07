@@ -3,7 +3,7 @@
 import { Button, useTranslation } from '@payloadcms/ui';
 import { useState } from 'react';
 import type { Order } from '@/payload-types';
-import styles from './codAdmin.module.css';
+import adminStyles from '@/modules/admin/styles/admin.module.css';
 
 export type CodLabel = (english: string, arabic: string) => string;
 export type CollectorType = 'courier' | 'office_staff';
@@ -142,5 +142,5 @@ export function postCod<Result>(path: string, body: object) {
 }
 
 export function CodNotice({ error, children }: { error?: boolean; children: React.ReactNode }) {
-  return <p className={error ? styles.error : undefined} role={error ? 'alert' : 'status'}>{children}</p>;
+  return <p className={error ? adminStyles.fieldError : undefined} role={error ? 'alert' : 'status'}>{children}</p>;
 }

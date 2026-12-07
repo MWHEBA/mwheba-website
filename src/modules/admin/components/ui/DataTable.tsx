@@ -1,4 +1,5 @@
 import React from 'react';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 export interface DataTableColumn<T> {
   key: string;
@@ -23,12 +24,12 @@ export function DataTable<T>({
   emptyMessage = 'لا توجد بيانات لعرضها حالياً.',
 }: DataTableProps<T>) {
   if (rows.length === 0) {
-    return <div className="mwheba-adm-table-empty">{emptyMessage}</div>;
+    return <div className={styles.tableEmpty}>{emptyMessage}</div>;
   }
 
   return (
-    <div className="mwheba-adm-table-wrap">
-      <table className="mwheba-adm-table">
+    <div className={styles.tableWrap}>
+      <table className={styles.table}>
         <thead>
           <tr>
             {columns.map((col) => (

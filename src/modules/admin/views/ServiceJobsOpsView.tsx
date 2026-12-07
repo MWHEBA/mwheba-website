@@ -6,6 +6,7 @@ import { hasRole } from '@/modules/identity/access/roles';
 import { AdminStepNav } from '../components/AdminStepNav';
 import { ServiceJobsOpsClient } from '../components/fulfillment/ServiceJobsOpsClient';
 import { AdminPageHeader } from '../components/ui';
+import styles from '@/modules/admin/styles/admin.module.css';
 import { queryServiceJobsOpsPage } from '../services/ordersOps';
 
 /**
@@ -49,9 +50,9 @@ export async function ServiceJobsOpsView({
     return (
       <DefaultTemplate {...templateProps}>
         <AdminStepNav label="غير مصرح بالوصول" />
-        <div className="mwheba-adm-page">
+        <div className={styles.page}>
           <AdminPageHeader title="غير مصرح بالوصول" />
-          <div className="mwheba-adm-alert-error" role="alert">
+          <div className={styles.alertError} role="alert">
             403 — هذه الصفحة مخصصة للمدير الإبداعي ومدير النظام فقط.
           </div>
         </div>

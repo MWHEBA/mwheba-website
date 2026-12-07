@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 export interface PaginationBarProps {
   page: number;
@@ -16,14 +17,14 @@ export function PaginationBar({ page, totalPages, totalDocs, onPageChange }: Pag
   const safeTotalPages = Math.max(1, totalPages);
 
   return (
-    <div className="mwheba-adm-pagination">
-      <span className="mwheba-adm-pagination__info">
+    <div className={styles.pagination}>
+      <span className={styles.paginationInfo}>
         {`صفحة ${page} من ${safeTotalPages} — إجمالي ${totalDocs} سجل`}
       </span>
-      <div className="mwheba-adm-pagination__actions">
+      <div className={styles.paginationActions}>
         <button
           type="button"
-          className="mwheba-adm-btn mwheba-adm-btn--secondary"
+          className={`${styles.btn} ${styles.btnSecondary}`}
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
@@ -31,7 +32,7 @@ export function PaginationBar({ page, totalPages, totalDocs, onPageChange }: Pag
         </button>
         <button
           type="button"
-          className="mwheba-adm-btn mwheba-adm-btn--secondary"
+          className={`${styles.btn} ${styles.btnSecondary}`}
           disabled={page >= safeTotalPages}
           onClick={() => onPageChange(page + 1)}
         >

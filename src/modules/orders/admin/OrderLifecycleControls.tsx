@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import type { User } from '@/payload-types';
 import { hasRole } from '@/modules/identity/access/roles';
 import { formatFulfillmentStatusAr } from '@/modules/admin/lib/formatters';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 type Job = { id: number; status: string; productTitle?: string; nextStatus?: string };
 type Balance = { balanceId: number; sku: string; remainingQuantity: number };
@@ -106,13 +107,13 @@ export function OrderLifecyclePanel({ orderId: id }: { orderId: string | number 
   return (
     <section
       id="order-operations"
-      className="mwheba-adm-card"
+      className={styles.card}
       lang={ar ? 'ar' : 'en'}
       dir={ar ? 'rtl' : 'ltr'}
       aria-label={label('Order operations', 'عمليات الطلب')}
     >
-      <header className="mwheba-adm-card__header">
-        <h3 className="mwheba-adm-card__title">{label('Order operations', 'عمليات الطلب')}</h3>
+      <header className={styles.cardHeader}>
+        <h3 className={styles.cardTitle}>{label('Order operations', 'عمليات الطلب')}</h3>
         <Button
           size="xsmall"
           buttonStyle="secondary"
@@ -123,19 +124,19 @@ export function OrderLifecyclePanel({ orderId: id }: { orderId: string | number 
           <span lang={ar ? 'en' : 'ar'}>{label('العربية', 'English')}</span>
         </Button>
       </header>
-      <div className="mwheba-adm-card__body mwheba-adm-form">
+      <div className={`${styles.cardBody} ${styles.form}`}>
         {notice ? (
           <p
-            className={notice.error ? 'mwheba-adm-alert-error' : 'mwheba-adm-alert-success'}
+            className={notice.error ? styles.alertError : styles.alertSuccess}
             role={notice.error ? 'alert' : 'status'}
           >
             {notice.text}
           </p>
         ) : null}
         {state?.jobs.map((job) => (
-          <div key={job.id} className="mwheba-adm-field">
+          <div key={job.id} className={styles.field}>
             <strong>{job.productTitle ?? `#${job.id}`}</strong>
-            <span className="mwheba-adm-field__hint">{statusLabel(job.status)}</span>
+            <span className={styles.fieldHint}>{statusLabel(job.status)}</span>
             {job.nextStatus && (
               <div>
                 <Button
@@ -150,7 +151,7 @@ export function OrderLifecyclePanel({ orderId: id }: { orderId: string | number 
             )}
           </div>
         ))}
-        <div className="mwheba-adm-badge-row">
+        <div className={styles.badgeRow}>
           {actions.filter(([, , enabled]) => enabled).map(([key, text]) => (
             <Button
               key={key}
@@ -164,12 +165,12 @@ export function OrderLifecyclePanel({ orderId: id }: { orderId: string | number 
           ))}
         </div>
         {action && (
-          <fieldset className="mwheba-adm-form" disabled={busy}>
-            <legend className="mwheba-adm-field__label">{actions.find(([key]) => key === action)?.[1]}</legend>
-            <label className="mwheba-adm-field">
-              <span className="mwheba-adm-field__label">{label('Reason', 'السبب')}</span>
+          <fieldset className={styles.form} disabled={busy}>
+            <legend className={styles.fieldLabel}>{actions.find(([key]) => key === action)?.[1]}</legend>
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>{label('Reason', 'السبب')}</span>
               <textarea
-                className="mwheba-adm-input"
+                className={styles.input}
                 rows={3}
                 value={reason}
                 maxLength={500}
@@ -178,10 +179,10 @@ export function OrderLifecyclePanel({ orderId: id }: { orderId: string | number 
             </label>
             {action === 'receive_return' && (
               <>
-                <label className="mwheba-adm-field">
-                  <span className="mwheba-adm-field__label">{label('Return receipt reference', 'مرجع استلام المرتجع')}</span>
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>{label('Return receipt reference', 'مرجع استلام المرتجع')}</span>
                   <input
-                    className="mwheba-adm-input"
+                    className={styles.input}
                     type="text"
                     value={receipt}
                     maxLength={100}
@@ -191,15 +192,15 @@ export function OrderLifecyclePanel({ orderId: id }: { orderId: string | number 
                 {state?.balances.filter((row) => row.remainingQuantity > 0).map((row) => {
                   const values = counts[row.balanceId] ?? { received: '', sellable: '' };
                   return (
-                    <fieldset key={row.balanceId} className="mwheba-adm-form">
-                      <legend className="mwheba-adm-field__label">{row.sku}</legend>
-                      <span className="mwheba-adm-field__hint">
+                    <fieldset key={row.balanceId} className={styles.form}>
+                      <legend className={styles.fieldLabel}>{row.sku}</legend>
+                      <span className={styles.fieldHint}>
                         {label('Remaining to inspect', 'الكمية المتبقية للفحص')} {row.remainingQuantity}
                       </span>
-                      <label className="mwheba-adm-field">
-                        <span className="mwheba-adm-field__label">{label('Physically received', 'المستلَم فعليًا')}</span>
+                      <label className={styles.field}>
+                        <span className={styles.fieldLabel}>{label('Physically received', 'المستلَم فعليًا')}</span>
                         <input
-                          className="mwheba-adm-input"
+                          className={styles.input}
                           type="number"
                           min={0}
                           max={row.remainingQuantity}
@@ -208,10 +209,10 @@ export function OrderLifecyclePanel({ orderId: id }: { orderId: string | number 
                           onChange={(event) => setCounts({ ...counts, [row.balanceId]: { ...values, received: event.target.value } })}
                         />
                       </label>
-                      <label className="mwheba-adm-field">
-                        <span className="mwheba-adm-field__label">{label('Sellable after inspection', 'الصالح للبيع بعد الفحص')}</span>
+                      <label className={styles.field}>
+                        <span className={styles.fieldLabel}>{label('Sellable after inspection', 'الصالح للبيع بعد الفحص')}</span>
                         <input
-                          className="mwheba-adm-input"
+                          className={styles.input}
                           type="number"
                           min={0}
                           max={Number(values.received)}

@@ -137,7 +137,8 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
     }
 
     const nonTokenAdminCssFiles = [
-      path.join(process.cwd(), 'src', 'modules', 'admin', 'styles', 'admin-primitives.css'),
+      path.join(process.cwd(), 'src', 'modules', 'admin', 'styles', 'admin.module.css'),
+      path.join(process.cwd(), 'src', 'modules', 'admin', 'styles', 'adminShell.module.css'),
       path.join(process.cwd(), 'src', 'modules', 'admin', 'styles', 'payload-shell.css'),
       path.join(process.cwd(), 'src', 'modules', 'admin', 'styles', 'payload-theme.css'),
       path.join(process.cwd(), 'src', 'modules', 'payments', 'admin', 'codAdmin.module.css'),
@@ -836,12 +837,32 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
 
     const stylesDir = path.join(process.cwd(), 'src', 'modules', 'admin', 'styles');
     expect(fs.existsSync(path.join(stylesDir, 'admin.css'))).toBe(false);
+    expect(fs.existsSync(path.join(stylesDir, 'admin-shell.css'))).toBe(false);
+    expect(fs.existsSync(path.join(stylesDir, 'admin-primitives.css'))).toBe(false);
 
     const adminTokensCss = fs.readFileSync(path.join(stylesDir, 'admin-tokens.css'), 'utf8');
     const payloadThemeCss = fs.readFileSync(path.join(stylesDir, 'payload-theme.css'), 'utf8');
-    const adminPrimitivesCss = fs.readFileSync(path.join(stylesDir, 'admin-primitives.css'), 'utf8');
+    const adminModuleCss = fs.readFileSync(path.join(stylesDir, 'admin.module.css'), 'utf8');
+    const adminShellModuleCss = fs.readFileSync(path.join(stylesDir, 'adminShell.module.css'), 'utf8');
     const payloadShellCss = fs.readFileSync(path.join(stylesDir, 'payload-shell.css'), 'utf8');
-    const allAdminCss = [adminTokensCss, payloadThemeCss, adminPrimitivesCss, payloadShellCss].join('\n');
+    const codAdminModuleCss = fs.readFileSync(
+      path.join(process.cwd(), 'src', 'modules', 'payments', 'admin', 'codAdmin.module.css'),
+      'utf8'
+    );
+    const allAdminCss = [
+      adminTokensCss,
+      payloadThemeCss,
+      adminModuleCss,
+      adminShellModuleCss,
+      payloadShellCss,
+      codAdminModuleCss,
+    ].join('\n');
+
+    expect(adminTokensCss).toContain('@layer payload-default, mwheba-admin;');
+    expect(adminModuleCss).toContain('@layer mwheba-admin');
+    expect(adminShellModuleCss).toContain('@layer mwheba-admin');
+    expect(payloadShellCss).toContain('@layer mwheba-admin');
+    expect(codAdminModuleCss).toContain('@layer mwheba-admin');
 
     expect(allAdminCss).not.toMatch(/(linear|radial)-gradient\s*\(/i);
     expect(payloadThemeCss).toContain('--theme-bg: var(--bg-primary);');
@@ -850,6 +871,17 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
     expect(payloadThemeCss).toContain('--font-body: var(--font-primary);');
     expect(payloadThemeCss).toContain('--gutter-h: 24px;');
     expect(payloadShellCss).toContain('.template-minimal__wrap');
+
+    const srcDir = path.join(process.cwd(), 'src');
+    const allSrcFiles = [
+      ...walkTsxFiles(srcDir),
+      ...fs.readdirSync(stylesDir).map((f) => path.join(stylesDir, f)),
+      path.join(process.cwd(), 'src', 'modules', 'payments', 'admin', 'codAdmin.module.css'),
+    ];
+    for (const srcFile of allSrcFiles) {
+      const content = fs.readFileSync(srcFile, 'utf8');
+      expect(content, `Legacy .mwheba-adm-* reference found in ${srcFile}`).not.toContain('mwheba-adm-');
+    }
 
     const declaredAdmTokens = new Set(
       Array.from(adminTokensCss.matchAll(/(--adm-[a-z0-9-]+)\s*:/g), (match) => match[1])

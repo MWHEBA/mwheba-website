@@ -1,4 +1,5 @@
 import React from 'react';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 export type BadgeTone = 'success' | 'warning' | 'error' | 'info' | 'neutral';
 
@@ -8,11 +9,11 @@ export interface StatusBadgeProps {
 }
 
 const TONE_CLASS_MAP: Record<BadgeTone, string> = {
-  success: 'mwheba-adm-badge mwheba-adm-badge--success',
-  warning: 'mwheba-adm-badge mwheba-adm-badge--warning',
-  error: 'mwheba-adm-badge mwheba-adm-badge--error',
-  info: 'mwheba-adm-badge mwheba-adm-badge--info',
-  neutral: 'mwheba-adm-badge mwheba-adm-badge--neutral',
+  success: `${styles.badge} ${styles.badgeSuccess}`,
+  warning: `${styles.badge} ${styles.badgeWarning}`,
+  error: `${styles.badge} ${styles.badgeError}`,
+  info: `${styles.badge} ${styles.badgeInfo}`,
+  neutral: `${styles.badge} ${styles.badgeNeutral}`,
 };
 
 /**

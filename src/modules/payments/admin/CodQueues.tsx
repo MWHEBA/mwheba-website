@@ -6,6 +6,7 @@ import { hasRole } from '@/modules/identity/access/roles';
 import type { Order, PaymentCollection, User } from '@/payload-types';
 import { CodNotice, fetchCod, useCodLocale } from './codAdmin';
 import { CodRemittanceForm } from './CodRemittanceForm';
+import adminStyles from '@/modules/admin/styles/admin.module.css';
 import styles from './codAdmin.module.css';
 
 type PendingOrder = Pick<Order, 'id' | 'orderNumber' | 'amount' | 'currency' | 'deliveryMethod' | 'appliedTariff' | 'fulfillmentStatus'>;
@@ -110,7 +111,7 @@ function Queues({ canReconcile }: { canReconcile: boolean }) {
 
   const activePage = queue === 'cash' ? cash : remittance;
   return (
-    <section className={styles.panel} lang={locale} dir={direction} aria-label={label('Cash on delivery queues', 'قوائم الدفع عند الاستلام')}>
+    <section className={`${styles.panel} ${adminStyles.card}`} lang={locale} dir={direction} aria-label={label('Cash on delivery queues', 'قوائم الدفع عند الاستلام')}>
       <header className={styles.heading}>
         <h2>{label('Cash on delivery queues', 'قوائم الدفع عند الاستلام')}</h2>
         {toggle}
@@ -135,8 +136,8 @@ function Queues({ canReconcile }: { canReconcile: boolean }) {
         {loading && <CodNotice>{label('Loading queue…', 'جارٍ تحميل القائمة…')}</CodNotice>}
         {loadFailed && <CodNotice error>{label('Could not load the queue.', 'تعذّر تحميل القائمة.')}</CodNotice>}
         {queue === 'cash' && cash && <>
-          {cash.docs.length ? <div className={styles.tableScroll}>
-            <table className={styles.table} aria-label={label('Orders awaiting cash collection', 'طلبات بانتظار التحصيل النقدي')}>
+          {cash.docs.length ? <div className={adminStyles.tableWrap}>
+            <table className={adminStyles.table} aria-label={label('Orders awaiting cash collection', 'طلبات بانتظار التحصيل النقدي')}>
               <thead><tr>
                 <th scope="col">{label('Order', 'الطلب')}</th>
                 <th scope="col">{label('Delivery method', 'طريقة التسليم')}</th>
@@ -163,8 +164,8 @@ function Queues({ canReconcile }: { canReconcile: boolean }) {
               : <bdi>{batch.reference}</bdi>}
             {batch.variance && <> · {label('With an approved variance', 'مع فرق معتمد')}</>}
           </CodNotice>}
-          {remittance.docs.length ? <div className={styles.tableScroll}>
-            <table className={styles.table} aria-label={label('Courier collections awaiting remittance', 'عمليات تحصيل الشحن بانتظار التوريد')}>
+          {remittance.docs.length ? <div className={adminStyles.tableWrap}>
+            <table className={adminStyles.table} aria-label={label('Courier collections awaiting remittance', 'عمليات تحصيل الشحن بانتظار التوريد')}>
               <thead><tr>
                 {enabled && <th scope="col">{label('Include', 'إدراج')}</th>}
                 <th scope="col">{label('Receipt', 'الإيصال')}</th>

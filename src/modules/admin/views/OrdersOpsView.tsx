@@ -6,6 +6,7 @@ import { hasRole } from '@/modules/identity/access/roles';
 import { AdminStepNav } from '../components/AdminStepNav';
 import { OrdersOpsClient } from '../components/orders/OrdersOpsClient';
 import { AdminPageHeader } from '../components/ui';
+import styles from '@/modules/admin/styles/admin.module.css';
 import { CAN_READ_ORDERS_ROLES } from '../config/navigation';
 import { queryOrdersOpsPage } from '../services/ordersOps';
 
@@ -49,9 +50,9 @@ export async function OrdersOpsView({
     return (
       <DefaultTemplate {...templateProps}>
         <AdminStepNav label="غير مصرح بالوصول" />
-        <div className="mwheba-adm-page">
+        <div className={styles.page}>
           <AdminPageHeader title="غير مصرح بالوصول" />
-          <div className="mwheba-adm-alert-error" role="alert">
+          <div className={styles.alertError} role="alert">
             403 — هذه الصفحة مخصصة لأدوار التشغيل والمالية ومدير النظام فقط.
           </div>
         </div>

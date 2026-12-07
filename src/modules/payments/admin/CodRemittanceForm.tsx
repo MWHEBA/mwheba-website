@@ -4,6 +4,7 @@ import { Button } from '@payloadcms/ui';
 import { useState, type FormEvent } from 'react';
 import { CodNotice, codError, postCod, type useCodLocale } from './codAdmin';
 import type { CourierCollection } from './CodQueues';
+import adminStyles from '@/modules/admin/styles/admin.module.css';
 import styles from './codAdmin.module.css';
 
 type BatchResult = {
@@ -92,28 +93,28 @@ export function CodRemittanceForm({ i18n, records, saving, disabled, onSaving, o
       <fieldset className={styles.fields} disabled={disabled || saving || tooMany}>
         <legend>{label('Reconcile courier remittance', 'مطابقة توريد مبالغ الشحن')}</legend>
         <label>{label('Batch reference', 'مرجع الدفعة')}
-          <input name="batchId" dir="auto" required maxLength={120} />
+          <input className={adminStyles.input} name="batchId" dir="auto" required maxLength={120} />
         </label>
         <label>{label('Courier company', 'شركة الشحن')}
-          <input name="courierCompany" dir="auto" required maxLength={120} />
+          <input className={adminStyles.input} name="courierCompany" dir="auto" required maxLength={120} />
         </label>
         <label>{label('Reported gross (EGP)', 'الإجمالي المُبلّغ عنه (ج.م.)')}
-          <input name="grossCollectedAmount" type="number" inputMode="decimal" required min="0.01" step="0.01" />
+          <input className={adminStyles.input} name="grossCollectedAmount" type="number" inputMode="decimal" required min="0.01" step="0.01" />
         </label>
         <label>{label('Courier fees (EGP)', 'رسوم شركة الشحن (ج.م.)')}
-          <input name="courierFeeDeductions" type="number" inputMode="decimal" min="0" step="0.01" defaultValue="0" />
+          <input className={adminStyles.input} name="courierFeeDeductions" type="number" inputMode="decimal" min="0" step="0.01" defaultValue="0" />
         </label>
         <label>{label('Other deductions (EGP)', 'الخصومات الأخرى (ج.م.)')}
-          <input name="otherDeductions" type="number" inputMode="decimal" min="0" step="0.01" defaultValue="0" />
+          <input className={adminStyles.input} name="otherDeductions" type="number" inputMode="decimal" min="0" step="0.01" defaultValue="0" />
         </label>
         <label>{label('Net deposit (EGP)', 'صافي الإيداع (ج.م.)')}
-          <input name="netDepositAmount" type="number" inputMode="decimal" required min="0" step="0.01" />
+          <input className={adminStyles.input} name="netDepositAmount" type="number" inputMode="decimal" required min="0" step="0.01" />
         </label>
         <label>{label('Deposit slip reference', 'مرجع إيصال الإيداع')}
-          <input name="depositSlipReference" dir="auto" required maxLength={120} />
+          <input className={adminStyles.input} name="depositSlipReference" dir="auto" required maxLength={120} />
         </label>
         <label>{label('Deposit date', 'تاريخ الإيداع')}
-          <input name="depositDate" type="date" required />
+          <input className={adminStyles.input} name="depositDate" type="date" required />
         </label>
         <div>
           <label>
@@ -122,7 +123,7 @@ export function CodRemittanceForm({ i18n, records, saving, disabled, onSaving, o
           </label>
         </div>
         {approveVariance && <label>{label('Reason for approving the variance', 'سبب اعتماد الفرق')}
-          <textarea name="varianceNotes" dir="auto" rows={3} required maxLength={1000} />
+          <textarea className={adminStyles.input} name="varianceNotes" dir="auto" rows={3} required maxLength={1000} />
         </label>}
         <div className={styles.actions}>
           <Button type="submit" size="small" margin={false} disabled={disabled || saving || tooMany}>

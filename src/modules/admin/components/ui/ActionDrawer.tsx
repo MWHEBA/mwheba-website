@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
+import styles from '@/modules/admin/styles/admin.module.css';
 
 export interface ActionDrawerProps {
   open: boolean;
@@ -27,29 +28,29 @@ export function ActionDrawer({ open, title, subtitle, onClose, children }: Actio
   if (!open) return null;
 
   return (
-    <div className="mwheba-adm-drawer-backdrop" onClick={onClose} role="presentation">
+    <div className={styles.drawerBackdrop} onClick={onClose} role="presentation">
       <div
-        className="mwheba-adm-drawer"
+        className={styles.drawer}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         onClick={(event) => event.stopPropagation()}
       >
-        <header className="mwheba-adm-drawer__header">
+        <header className={styles.drawerHeader}>
           <div>
-            <h2 className="mwheba-adm-drawer__title">{title}</h2>
-            {subtitle ? <p className="mwheba-adm-drawer__subtitle">{subtitle}</p> : null}
+            <h2 className={styles.drawerTitle}>{title}</h2>
+            {subtitle ? <p className={styles.drawerSubtitle}>{subtitle}</p> : null}
           </div>
           <button
             type="button"
-            className="mwheba-adm-btn mwheba-adm-btn--secondary"
+            className={`${styles.btn} ${styles.btnSecondary}`}
             onClick={onClose}
             aria-label="إغلاق"
           >
             إغلاق
           </button>
         </header>
-        <div className="mwheba-adm-drawer__body">{children}</div>
+        <div className={styles.drawerBody}>{children}</div>
       </div>
     </div>
   );
