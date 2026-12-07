@@ -127,6 +127,7 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
       ...walkTsxFiles(ordersAdminDir),
       ...walkTsxFiles(paymentsAdminDir),
       ...walkTsxFiles(inventoryAdminDir),
+      path.join(process.cwd(), 'src', 'modules', 'payments', 'ui', 'FinanceVerificationPanel.tsx'),
     ];
     expect(files.length).toBeGreaterThan(0);
 
@@ -134,6 +135,7 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
       const content = fs.readFileSync(file, 'utf8');
       expect(content, `Hardcoded hex found in ${file}`).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
       expect(content, `Hardcoded rgb/rgba found in ${file}`).not.toMatch(/\brgba?\s*\(/i);
+      expect(content, `Inline style={{ found in ${file}`).not.toMatch(/\bstyle=\{\{/);
     }
 
     const nonTokenAdminCssFiles = [
@@ -142,6 +144,7 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
       path.join(process.cwd(), 'src', 'modules', 'admin', 'styles', 'payload-shell.css'),
       path.join(process.cwd(), 'src', 'modules', 'admin', 'styles', 'payload-theme.css'),
       path.join(process.cwd(), 'src', 'modules', 'payments', 'admin', 'codAdmin.module.css'),
+      path.join(process.cwd(), 'src', 'modules', 'payments', 'ui', 'financeVerification.module.css'),
     ];
     for (const cssFile of nonTokenAdminCssFiles) {
       const strippedCss = fs.readFileSync(cssFile, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -849,6 +852,10 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
       path.join(process.cwd(), 'src', 'modules', 'payments', 'admin', 'codAdmin.module.css'),
       'utf8'
     );
+    const financeVerificationCss = fs.readFileSync(
+      path.join(process.cwd(), 'src', 'modules', 'payments', 'ui', 'financeVerification.module.css'),
+      'utf8'
+    );
     const allAdminCss = [
       adminTokensCss,
       payloadThemeCss,
@@ -856,6 +863,7 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
       adminShellModuleCss,
       payloadShellCss,
       codAdminModuleCss,
+      financeVerificationCss,
     ].join('\n');
 
     expect(adminTokensCss).toContain('@layer payload-default, mwheba-admin;');
@@ -891,6 +899,17 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
     );
     for (const token of referencedAdmTokens) {
       expect(declaredAdmTokens.has(token), `Undefined admin CSS token: ${token}`).toBe(true);
+    }
+
+    const inventoryDomainDirs = ['lib', 'services', 'endpoints'].map((sub) =>
+      path.join(process.cwd(), 'src', 'modules', 'inventory', sub)
+    );
+    for (const dir of inventoryDomainDirs) {
+      if (!fs.existsSync(dir)) continue;
+      for (const invFile of walkTsxFiles(dir)) {
+        const content = fs.readFileSync(invFile, 'utf8');
+        expect(content, `Reverse dependency to admin found in ${invFile}`).not.toContain('@/modules/admin');
+      }
     }
 
     const superAdminItems = filterNavGroupsForUser({ roles: ['super_admin'] }).flatMap((g) => g.items);

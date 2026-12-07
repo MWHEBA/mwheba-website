@@ -91,22 +91,7 @@ export function AdminHeaderActions() {
               }
               title="الإشعارات والتنبيهات"
             >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"
-                  stroke="currentColor"
-                  strokeWidth="1.9"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M13.73 21a2 2 0 0 1-3.46 0"
-                  stroke="currentColor"
-                  strokeWidth="1.9"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <AdminIcon name="bell" size={17} strokeWidth={1.9} />
               {totalAlerts > 0 ? (
                 <span className={styles.notifBadge}>{badgeText}</span>
               ) : null}
@@ -189,32 +174,7 @@ export function AdminHeaderActions() {
         title="عرض الموقع"
         aria-label="عرض الموقع"
       >
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <polyline
-            points="15 3 21 3 21 9"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <line
-            x1="10"
-            y1="14"
-            x2="21"
-            y2="3"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <AdminIcon name="externalLink" size={15} strokeWidth={1.9} />
         <span>عرض الموقع</span>
       </Link>
 
@@ -224,32 +184,7 @@ export function AdminHeaderActions() {
         title="تسجيل الخروج"
         aria-label="تسجيل الخروج"
       >
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <polyline
-            points="16 17 21 12 16 7"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <line
-            x1="21"
-            y1="12"
-            x2="9"
-            y2="12"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <AdminIcon name="logout" size={15} strokeWidth={1.9} />
         <span>تسجيل الخروج</span>
       </Link>
     </div>

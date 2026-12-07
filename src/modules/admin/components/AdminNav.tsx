@@ -78,22 +78,12 @@ function AdminNavGroupsList({ groups, badges, pathname, onItemClick }: AdminNavG
                 onClick={() => setOpenGroupId((prev) => (prev === group.id ? null : group.id))}
               >
                 <span>{group.title}</span>
-                <svg
+                <AdminIcon
+                  name="chevronDown"
+                  size={14}
+                  strokeWidth={2}
                   className={styles.navGroupChevron}
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <polyline
-                    points="6 9 12 15 18 9"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                />
               </button>
             ) : (
               <p className={styles.navGroupTitle}>{group.title}</p>

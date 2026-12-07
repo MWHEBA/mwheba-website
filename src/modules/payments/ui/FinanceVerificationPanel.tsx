@@ -14,6 +14,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
+import styles from './financeVerification.module.css';
 
 export interface BankTransferItem {
   id: string | number;
@@ -183,59 +184,29 @@ export function FinanceVerificationPanel({
   const displayedList = activeTab === 'pending' ? pendingTransfers : historyTransfers;
 
   return (
-    <div
-      style={{
-        backgroundColor: 'var(--bg-primary)',
-        color: 'var(--text-primary)',
-        borderRadius: 'var(--radius-md)',
-        border: '1px solid var(--border-default)',
-        padding: '1.5rem',
-        maxWidth: '1200px',
-        margin: '0 auto',
-        fontFamily: 'inherit',
-      }}
-      dir={isArabic ? 'rtl' : 'ltr'}
-    >
+    <div className={styles.root} dir={isArabic ? 'rtl' : 'ltr'}>
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '1rem' }}>
+      <div className={styles.header}>
         <div>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--brand-primary-dark)', margin: 0 }}>
+          <h2 className={styles.title}>
             {isArabic ? 'لوحة المراجعة والمطابقة المالية للتحويلات البنكية (PAY-03)' : 'Corporate Bank Wire Finance Verification (PAY-03)'}
           </h2>
-          <p style={{ margin: '0.25rem 0 0', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+          <p className={styles.subtitle}>
             {isArabic ? 'مراجعة إشعارات الإيداع، مطابقة المبالغ بالقرش، والربط بكشف الحساب البنكي' : 'Audit deposit slips, verify exact penny totals, and reconcile with official bank statements'}
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
+        <div className={styles.tabRow}>
           <button
             type="button"
             onClick={() => setActiveTab('pending')}
-            style={{
-              padding: '0.5rem 1rem',
-              borderRadius: 'var(--radius-sm)',
-              border: '1px solid var(--border-default)',
-              backgroundColor: activeTab === 'pending' ? 'var(--brand-primary)' : 'var(--bg-secondary)',
-              color: activeTab === 'pending' ? 'var(--text-inverted)' : 'var(--text-primary)',
-              fontWeight: 600,
-              fontSize: '0.8125rem',
-              cursor: 'pointer',
-            }}
+            className={`${styles.tabBtn}${activeTab === 'pending' ? ` ${styles.tabBtnActive}` : ''}`}
           >
             {isArabic ? `في انتظار المراجعة (${pendingTransfers.length})` : `Pending Review (${pendingTransfers.length})`}
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('history')}
-            style={{
-              padding: '0.5rem 1rem',
-              borderRadius: 'var(--radius-sm)',
-              border: '1px solid var(--border-default)',
-              backgroundColor: activeTab === 'history' ? 'var(--brand-primary)' : 'var(--bg-secondary)',
-              color: activeTab === 'history' ? 'var(--text-inverted)' : 'var(--text-primary)',
-              fontWeight: 600,
-              fontSize: '0.8125rem',
-              cursor: 'pointer',
-            }}
+            className={`${styles.tabBtn}${activeTab === 'history' ? ` ${styles.tabBtnActive}` : ''}`}
           >
             {isArabic ? `سجل المعاملات السابقة (${historyTransfers.length})` : `Settled History (${historyTransfers.length})`}
           </button>
@@ -244,73 +215,46 @@ export function FinanceVerificationPanel({
 
       {feedback && (
         <div
-          style={{
-            padding: '0.85rem 1rem',
-            borderRadius: 'var(--radius-sm)',
-            marginBottom: '1.25rem',
-            fontSize: '0.875rem',
-            border: `1px solid ${feedback.type === 'success' ? 'var(--status-success)' : 'var(--status-error)'}`,
-            backgroundColor: feedback.type === 'success' ? 'var(--status-success-bg)' : 'var(--status-error-bg)',
-            color: feedback.type === 'success' ? 'var(--status-success)' : 'var(--status-error)',
-          }}
+          className={`${styles.feedback} ${
+            feedback.type === 'success' ? styles.feedbackSuccess : styles.feedbackError
+          }`}
         >
           {feedback.message}
         </div>
       )}
 
       {/* Main Grid: List on side, details/action in center */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 1fr) 2fr', gap: '1.5rem' }}>
+      <div className={styles.mainGrid}>
         {/* Transfers List */}
-        <div style={{ border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
-          <div style={{ padding: '0.75rem 1rem', backgroundColor: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-subtle)', fontWeight: 600, fontSize: '0.875rem' }}>
+        <div className={styles.listPanel}>
+          <div className={styles.listHeader}>
             {activeTab === 'pending'
               ? isArabic ? 'التحويلات المعلقة' : 'Pending Transfers'
               : isArabic ? 'التحويلات المنتهية' : 'Completed Transfers'}
           </div>
-          <div style={{ maxHeight: '560px', overflowY: 'auto' }}>
+          <div className={styles.listScroll}>
             {displayedList.length === 0 ? (
-              <div style={{ padding: '2rem 1rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+              <div className={styles.listEmpty}>
                 {isArabic ? 'لا توجد طلبات في هذا السجل حاليًا.' : 'No transfers found in this view.'}
               </div>
             ) : (
               displayedList.map((t) => {
                 const isSelected = String(t.id) === String(selectedTransferId);
+                const statusClass =
+                  t.status === 'approved'
+                    ? styles.statusApproved
+                    : t.status === 'rejected'
+                      ? styles.statusRejected
+                      : styles.statusPending;
                 return (
                   <div
                     key={t.id}
                     onClick={() => handleSelectTransfer(t)}
-                    style={{
-                      padding: '1rem',
-                      borderBottom: '1px solid var(--border-subtle)',
-                      backgroundColor: isSelected ? 'var(--status-info-bg)' : 'transparent',
-                      cursor: 'pointer',
-                      borderRight: isSelected ? '3px solid var(--brand-primary)' : '3px solid transparent',
-                    }}
+                    className={`${styles.listItem}${isSelected ? ` ${styles.listItemSelected}` : ''}`}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                      <span style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--brand-primary-dark)' }}>
-                        {t.bankReferenceCode}
-                      </span>
-                      <span
-                        style={{
-                          fontSize: '0.75rem',
-                          fontWeight: 600,
-                          padding: '0.2rem 0.5rem',
-                          borderRadius: 'var(--radius-sm)',
-                          backgroundColor:
-                            t.status === 'approved'
-                              ? 'var(--status-success-bg)'
-                              : t.status === 'rejected'
-                              ? 'var(--status-error-bg)'
-                              : 'var(--status-warning-bg)',
-                          color:
-                            t.status === 'approved'
-                              ? 'var(--status-success)'
-                              : t.status === 'rejected'
-                              ? 'var(--status-error)'
-                              : 'var(--status-warning)',
-                        }}
-                      >
+                    <div className={styles.listItemTop}>
+                      <span className={styles.refCode}>{t.bankReferenceCode}</span>
+                      <span className={`${styles.statusBadge} ${statusClass}`}>
                         {t.status === 'approved'
                           ? isArabic ? 'معتمد' : 'Approved'
                           : t.status === 'rejected'
@@ -318,12 +262,12 @@ export function FinanceVerificationPanel({
                           : isArabic ? 'قيد المراجعة' : 'Pending'}
                       </span>
                     </div>
-                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+                    <div className={styles.listItemOrder}>
                       {isArabic ? `طلب رقم: #${t.orderId}` : `Order: #${t.orderId}`}
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.35rem', fontSize: '0.8125rem' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>{isArabic ? 'المبلغ المزعوم:' : 'Claimed:'}</span>
-                      <strong style={{ color: 'var(--text-primary)' }}>{Number(t.claimedAmount).toLocaleString('en-US')} ج.م</strong>
+                    <div className={styles.listItemClaimed}>
+                      <span className={styles.claimedLabel}>{isArabic ? 'المبلغ المزعوم:' : 'Claimed:'}</span>
+                      <strong className={styles.claimedValue}>{Number(t.claimedAmount).toLocaleString('en-US')} ج.م</strong>
                     </div>
                   </div>
                 );
@@ -335,84 +279,84 @@ export function FinanceVerificationPanel({
         {/* Transfer Detail & Finance Action Card */}
         <div>
           {selectedTransfer ? (
-            <div style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-sm)', padding: '1.5rem', backgroundColor: 'var(--bg-primary)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '1rem', marginBottom: '1.25rem' }}>
+            <div className={styles.detailCard}>
+              <div className={styles.detailHeader}>
                 <div>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                  <span className={styles.detailEyebrow}>
                     {isArabic ? 'تفاصيل التحويل البنكي' : 'Bank Transfer Detail'}
                   </span>
-                  <h3 style={{ margin: '0.25rem 0', fontSize: '1.25rem', fontWeight: 700, color: 'var(--brand-primary-dark)' }}>
-                    {selectedTransfer.bankReferenceCode}
-                  </h3>
+                  <h3 className={styles.detailRefTitle}>{selectedTransfer.bankReferenceCode}</h3>
                 </div>
-                <div style={{ textAlign: isArabic ? 'left' : 'right' }}>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{isArabic ? 'رقم الطلب' : 'Order ID'}</span>
-                  <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>#{selectedTransfer.orderId}</div>
+                <div className={styles.detailOrderBox}>
+                  <span className={styles.detailOrderLabel}>{isArabic ? 'رقم الطلب' : 'Order ID'}</span>
+                  <div className={styles.detailOrderId}>#{selectedTransfer.orderId}</div>
                 </div>
               </div>
 
               {/* Data Summary Grid */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.5rem', backgroundColor: 'var(--bg-secondary)', padding: '1rem', borderRadius: 'var(--radius-sm)' }}>
+              <div className={styles.summaryGrid}>
                 <div>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block' }}>{isArabic ? 'إجمالي الطلب المجمد' : 'Frozen Order Total'}</span>
-                  <strong style={{ fontSize: '1.125rem', color: 'var(--brand-primary-dark)' }}>{Number(selectedTransfer.orderTotal).toLocaleString('en-US')} ج.م</strong>
+                  <span className={styles.summaryLabel}>{isArabic ? 'إجمالي الطلب المجمد' : 'Frozen Order Total'}</span>
+                  <strong className={styles.summaryAmount}>{Number(selectedTransfer.orderTotal).toLocaleString('en-US')} ج.م</strong>
                 </div>
                 <div>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block' }}>{isArabic ? 'المبلغ المزعوم من العميل' : 'Customer Claimed Amount'}</span>
-                  <strong style={{ fontSize: '1.125rem', color: Number(selectedTransfer.claimedAmount) === Number(selectedTransfer.orderTotal) ? 'var(--status-success)' : 'var(--status-error)' }}>
+                  <span className={styles.summaryLabel}>{isArabic ? 'المبلغ المزعوم من العميل' : 'Customer Claimed Amount'}</span>
+                  <strong
+                    className={`${styles.summaryAmount} ${
+                      Number(selectedTransfer.claimedAmount) === Number(selectedTransfer.orderTotal)
+                        ? styles.summaryAmountMatch
+                        : styles.summaryAmountMismatch
+                    }`}
+                  >
                     {Number(selectedTransfer.claimedAmount).toLocaleString('en-US')} ج.م
                   </strong>
                 </div>
                 <div>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block' }}>{isArabic ? 'إشعار الإيداع المرفوع' : 'Uploaded Receipt Slip'}</span>
+                  <span className={styles.summaryLabel}>{isArabic ? 'إشعار الإيداع المرفوع' : 'Uploaded Receipt Slip'}</span>
                   {selectedTransfer.receiptStorageKey ? (
-                    <div style={{ marginTop: '0.35rem' }}>
+                    <div className={styles.receiptWrap}>
                       <a
                         href={`/api/payments/bank-transfer/${selectedTransfer.id}/receipt`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '0.35rem',
-                          padding: '0.35rem 0.65rem',
-                          borderRadius: 'var(--radius-sm)',
-                          border: '1px solid var(--brand-primary)',
-                          backgroundColor: 'var(--bg-secondary)',
-                          color: 'var(--brand-primary-dark)',
-                          fontSize: '0.8125rem',
-                          fontWeight: 600,
-                          textDecoration: 'none',
-                        }}
+                        className={styles.receiptLink}
                       >
                         📄 {isArabic ? 'معاينة وفحص إشعار الإيداع' : 'Inspect Receipt Slip'}
                       </a>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginTop: '0.25rem', fontFamily: 'monospace' }}>
-                        {selectedTransfer.receiptStorageKey}
-                      </span>
+                      <span className={styles.receiptKey}>{selectedTransfer.receiptStorageKey}</span>
                     </div>
                   ) : (
-                    <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>{isArabic ? 'لم يُرفق ملف' : 'No file attached'}</span>
+                    <span className={styles.noReceipt}>{isArabic ? 'لم يُرفق ملف' : 'No file attached'}</span>
                   )}
                 </div>
               </div>
 
               {/* Readonly info for already settled transfers */}
               {selectedTransfer.status !== 'pending_verification' ? (
-                <div style={{ padding: '1rem', backgroundColor: selectedTransfer.status === 'approved' ? 'var(--status-success-bg)' : 'var(--status-error-bg)', borderRadius: 'var(--radius-sm)', border: `1px solid ${selectedTransfer.status === 'approved' ? 'var(--status-success)' : 'var(--status-error)'}` }}>
-                  <div style={{ fontWeight: 700, color: selectedTransfer.status === 'approved' ? 'var(--status-success)' : 'var(--status-error)', marginBottom: '0.5rem' }}>
+                <div
+                  className={`${styles.settledBox} ${
+                    selectedTransfer.status === 'approved' ? styles.settledApproved : styles.settledRejected
+                  }`}
+                >
+                  <div
+                    className={`${styles.settledHeading} ${
+                      selectedTransfer.status === 'approved'
+                        ? styles.settledHeadingApproved
+                        : styles.settledHeadingRejected
+                    }`}
+                  >
                     {selectedTransfer.status === 'approved'
                       ? isArabic ? 'تمت المطابقة والاعتماد بنجاح' : 'Transfer Approved & Reconciled'
                       : isArabic ? 'تم رفض التحويل' : 'Transfer Rejected'}
                   </div>
                   {selectedTransfer.status === 'approved' && (
-                    <div style={{ fontSize: '0.875rem' }}>
+                    <div className={styles.settledMeta}>
                       <div>{isArabic ? `المبلغ المؤكد: ${selectedTransfer.confirmedAmount} ج.م` : `Confirmed Amount: ${selectedTransfer.confirmedAmount} EGP`}</div>
                       <div>{isArabic ? `كود المطابقة البنكية: ${selectedTransfer.internalReconciliationCode}` : `Reconciliation Code: ${selectedTransfer.internalReconciliationCode}`}</div>
                     </div>
                   )}
                   {selectedTransfer.status === 'rejected' && (
-                    <div style={{ fontSize: '0.875rem' }}>
+                    <div className={styles.settledMeta}>
                       <div>{isArabic ? `سبب الرفض: ${selectedTransfer.rejectionReason}` : `Rejection Reason: ${selectedTransfer.rejectionReason}`}</div>
                     </div>
                   )}
@@ -420,36 +364,22 @@ export function FinanceVerificationPanel({
               ) : (
                 /* Finance Verification Form (Pending Only) */
                 <div>
-                  <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem' }}>
+                  <div className={styles.actionRow}>
                     <button
                       type="button"
                       onClick={() => setActiveAction('approve')}
-                      style={{
-                        padding: '0.5rem 1rem',
-                        borderRadius: 'var(--radius-sm)',
-                        border: '1px solid var(--border-default)',
-                        backgroundColor: activeAction === 'approve' ? 'var(--status-success)' : 'var(--bg-secondary)',
-                        color: activeAction === 'approve' ? 'var(--text-inverted)' : 'var(--text-primary)',
-                        fontWeight: 600,
-                        fontSize: '0.875rem',
-                        cursor: 'pointer',
-                      }}
+                      className={`${styles.actionBtn}${
+                        activeAction === 'approve' ? ` ${styles.actionBtnApproveActive}` : ''
+                      }`}
                     >
                       {isArabic ? 'اعتماد ومطابقة (Approve)' : 'Approve & Settle'}
                     </button>
                     <button
                       type="button"
                       onClick={() => setActiveAction('reject')}
-                      style={{
-                        padding: '0.5rem 1rem',
-                        borderRadius: 'var(--radius-sm)',
-                        border: '1px solid var(--border-default)',
-                        backgroundColor: activeAction === 'reject' ? 'var(--status-error)' : 'var(--bg-secondary)',
-                        color: activeAction === 'reject' ? 'var(--text-inverted)' : 'var(--text-primary)',
-                        fontWeight: 600,
-                        fontSize: '0.875rem',
-                        cursor: 'pointer',
-                      }}
+                      className={`${styles.actionBtn}${
+                        activeAction === 'reject' ? ` ${styles.actionBtnRejectActive}` : ''
+                      }`}
                     >
                       {isArabic ? 'رفض التحويل (Reject)' : 'Reject Transfer'}
                     </button>
@@ -457,31 +387,23 @@ export function FinanceVerificationPanel({
 
                   {activeAction === 'approve' ? (
                     <div>
-                      <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 600, marginBottom: '0.35rem' }}>
+                      <div className={styles.fieldGroup}>
+                        <label className={styles.fieldLabel}>
                           {isArabic ? 'المبلغ الفعلي المؤكد بكشف الحساب (ج.م) *' : 'Confirmed Deposit Amount from Statement (EGP) *'}
                         </label>
                         <input
                           type="number"
                           value={confirmedAmount}
                           onChange={(e) => setConfirmedAmount(e.target.value)}
-                          style={{
-                            width: '100%',
-                            padding: '0.65rem 0.85rem',
-                            borderRadius: 'var(--radius-sm)',
-                            border: '1px solid var(--border-default)',
-                            backgroundColor: 'var(--bg-secondary)',
-                            color: 'var(--text-primary)',
-                            fontSize: '0.9375rem',
-                          }}
+                          className={styles.input}
                         />
-                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginTop: '0.25rem' }}>
+                        <span className={styles.fieldHint}>
                           {isArabic ? 'يشترط التطابق التام بالقرش مع إجمالي الطلب.' : 'Exact integer piastre equality with order total is strictly required.'}
                         </span>
                       </div>
 
-                      <div style={{ marginBottom: '1.25rem' }}>
-                        <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 600, marginBottom: '0.35rem' }}>
+                      <div className={styles.fieldGroupLarge}>
+                        <label className={styles.fieldLabel}>
                           {isArabic ? 'كود مطابقة كشف الحساب البنكي الداخلي *' : 'Internal Bank Statement Reconciliation Code *'}
                         </label>
                         <input
@@ -489,17 +411,9 @@ export function FinanceVerificationPanel({
                           value={reconciliationCode}
                           placeholder={isArabic ? 'مثال: CIB-STMT-2026-11-04-001' : 'e.g. CIB-STMT-2026-11-04-001'}
                           onChange={(e) => setReconciliationCode(e.target.value)}
-                          style={{
-                            width: '100%',
-                            padding: '0.65rem 0.85rem',
-                            borderRadius: 'var(--radius-sm)',
-                            border: '1px solid var(--border-default)',
-                            backgroundColor: 'var(--bg-secondary)',
-                            color: 'var(--text-primary)',
-                            fontSize: '0.9375rem',
-                          }}
+                          className={styles.input}
                         />
-                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginTop: '0.25rem' }}>
+                        <span className={styles.fieldHint}>
                           {isArabic ? 'يمنع النظام تكرار نفس الكود لأي تحويل آخر لضمان عدم ازدواجية التسوية.' : 'System strictly prohibits reusing the same code across transfers.'}
                         </span>
                       </div>
@@ -508,18 +422,7 @@ export function FinanceVerificationPanel({
                         type="button"
                         disabled={isSubmitting}
                         onClick={() => handleVerify('approve')}
-                        style={{
-                          width: '100%',
-                          padding: '0.85rem',
-                          borderRadius: 'var(--radius-sm)',
-                          backgroundColor: 'var(--brand-primary)',
-                          color: 'var(--text-inverted)',
-                          fontWeight: 700,
-                          fontSize: '0.9375rem',
-                          border: 'none',
-                          cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                          opacity: isSubmitting ? 0.7 : 1,
-                        }}
+                        className={`${styles.submitBtn} ${styles.submitBtnApprove}`}
                       >
                         {isSubmitting
                           ? isArabic ? 'جارٍ تسجيل الاعتماد والتسوية...' : 'Recording Settlement...'
@@ -528,8 +431,8 @@ export function FinanceVerificationPanel({
                     </div>
                   ) : (
                     <div>
-                      <div style={{ marginBottom: '1.25rem' }}>
-                        <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 600, marginBottom: '0.35rem' }}>
+                      <div className={styles.fieldGroupLarge}>
+                        <label className={styles.fieldLabel}>
                           {isArabic ? 'سبب الرفض المالي الموثق *' : 'Documented Financial Rejection Reason *'}
                         </label>
                         <textarea
@@ -537,16 +440,7 @@ export function FinanceVerificationPanel({
                           value={rejectionReason}
                           placeholder={isArabic ? 'اذكر سبب الرفض (عدم ظهور الإيداع بكشف الحساب، اختلاف المبلغ، إلخ)' : 'State documented reason for rejection'}
                           onChange={(e) => setRejectionReason(e.target.value)}
-                          style={{
-                            width: '100%',
-                            padding: '0.65rem 0.85rem',
-                            borderRadius: 'var(--radius-sm)',
-                            border: '1px solid var(--border-default)',
-                            backgroundColor: 'var(--bg-secondary)',
-                            color: 'var(--text-primary)',
-                            fontSize: '0.875rem',
-                            resize: 'vertical',
-                          }}
+                          className={styles.textarea}
                         />
                       </div>
 
@@ -554,18 +448,7 @@ export function FinanceVerificationPanel({
                         type="button"
                         disabled={isSubmitting}
                         onClick={() => handleVerify('reject')}
-                        style={{
-                          width: '100%',
-                          padding: '0.85rem',
-                          borderRadius: 'var(--radius-sm)',
-                          backgroundColor: 'var(--status-error)',
-                          color: 'var(--text-inverted)',
-                          fontWeight: 700,
-                          fontSize: '0.9375rem',
-                          border: 'none',
-                          cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                          opacity: isSubmitting ? 0.7 : 1,
-                        }}
+                        className={`${styles.submitBtn} ${styles.submitBtnReject}`}
                       >
                         {isSubmitting
                           ? isArabic ? 'جارٍ تسجيل الرفض...' : 'Recording Rejection...'
@@ -577,7 +460,7 @@ export function FinanceVerificationPanel({
               )}
             </div>
           ) : (
-            <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)', border: '1px dashed var(--border-default)', borderRadius: 'var(--radius-sm)' }}>
+            <div className={styles.emptyDetail}>
               {isArabic ? 'يرجى اختيار تحويل بنكي من القائمة لعرض تفاصيله وإجراءات المراجعة.' : 'Please select a bank transfer to inspect and review.'}
             </div>
           )}

@@ -4,11 +4,12 @@ import { Button, useAuth, useConfig, useTranslation } from '@payloadcms/ui';
 import { useRef, useState, type FormEvent } from 'react';
 import { hasRole } from '@/modules/identity/access/roles';
 import type { User } from '@/payload-types';
+import { INVENTORY_MOVEMENT_LABELS, type InventoryMovementKind } from '../lib/movementLabels';
 import styles from '@/modules/admin/styles/admin.module.css';
 
 type Movement = {
   id: number;
-  kind: 'opening' | 'adjustment' | 'allocation' | 'cancellation' | 'return';
+  kind: InventoryMovementKind;
   quantity: number;
   reason: string;
   actor_id: number | null;
@@ -21,14 +22,6 @@ type Stock = {
   available: number | null;
   movements: Movement[];
   nextBefore: number | null;
-};
-
-const movementNames = {
-  opening: ['Opening balance', 'الرصيد الافتتاحي'],
-  adjustment: ['Adjustment', 'تسوية المخزون'],
-  allocation: ['Order allocation', 'تخصيص للطلب'],
-  cancellation: ['Cancellation', 'إلغاء الطلب'],
-  return: ['Sellable return', 'مرتجع صالح للبيع'],
 };
 
 export function InventoryControls() {
@@ -200,7 +193,7 @@ export function InventoryControls() {
                     {stock.movements.map((movement) => (
                       <tr key={movement.id}>
                         <td>{new Date(movement.created_at).toLocaleString(ar ? 'ar-EG-u-nu-latn' : 'en-GB')}</td>
-                        <td>{movementNames[movement.kind][ar ? 1 : 0]}</td>
+                        <td>{INVENTORY_MOVEMENT_LABELS[movement.kind][ar ? 'ar' : 'en']}</td>
                         <td className={styles.num}>
                           {movement.quantity > 0 ? '+' : ''}
                           {movement.quantity}

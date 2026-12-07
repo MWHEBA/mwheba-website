@@ -2,20 +2,12 @@
 
 import { useRouter } from 'next/navigation';
 import React, { useState, type FormEvent } from 'react';
+import type { UserRole } from '@/modules/identity/access/roles';
 import { normalizeCustomerUsername, validCustomerUsername } from '@/modules/identity/logic/accountPaths';
+import { ROLE_LABELS_AR } from '../../config/navigation';
 import { AdminIcon } from '../AdminIcon';
 import { AdminPageHeader, FormField, SectionCard, StatusBadge } from '../ui';
 import styles from '@/modules/admin/styles/admin.module.css';
-
-const ROLE_LABELS_AR: Record<string, string> = {
-  super_admin: 'مدير النظام',
-  operations: 'إدارة التشغيل',
-  finance: 'الإدارة المالية',
-  catalog_manager: 'إدارة الكتالوج',
-  marketer: 'التسويق والمحتوى',
-  creative_director: 'الإدارة الإبداعية',
-  customer: 'عميل',
-};
 
 export interface AdminAccountUser {
   id: number;
@@ -196,7 +188,7 @@ export function AdminAccountClient({
             <FormField label="الصلاحيات">
               <div className={styles.badgeRow}>
                 {initialUser.roles.map((role) => (
-                  <StatusBadge key={role} label={ROLE_LABELS_AR[role] ?? role} tone="neutral" />
+                  <StatusBadge key={role} label={ROLE_LABELS_AR[role as UserRole] ?? role} tone="neutral" />
                 ))}
               </div>
             </FormField>

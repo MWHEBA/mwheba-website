@@ -4,6 +4,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useRef, useState, type FormEvent } from 'react';
 import {
+  INVENTORY_MOVEMENT_LABELS,
+  type InventoryMovementKind,
+} from '@/modules/inventory/lib/movementLabels';
+import {
   ActionDrawer,
   AdminPageHeader,
   DataTable,
@@ -63,14 +67,6 @@ const PRODUCT_FILTER_FIELDS: FilterField[] = [
     ],
   },
 ];
-
-const MOVEMENT_NAMES_AR: Record<MovementRow['kind'], string> = {
-  opening: 'رصيد افتتاحي',
-  adjustment: 'تسوية مخزون',
-  allocation: 'تخصيص لطلب',
-  cancellation: 'استرجاع لإلغاء',
-  return: 'مرتجع صالح للبيع',
-};
 
 export function ProductsOpsClient({
   data,
@@ -461,7 +457,7 @@ export function ProductsOpsClient({
                       <li key={m.id} className={styles.itemRow}>
                         <div>
                           <p className={styles.itemRowTitle}>
-                            {`${MOVEMENT_NAMES_AR[m.kind] ?? m.kind} (${m.quantity >= 0 ? `+${m.quantity}` : m.quantity})`}
+                            {`${INVENTORY_MOVEMENT_LABELS[m.kind as InventoryMovementKind]?.ar ?? m.kind} (${m.quantity >= 0 ? `+${m.quantity}` : m.quantity})`}
                           </p>
                           <p className={styles.itemRowMeta}>
                             {`${m.reason} — ${formatArabicDate(m.created_at)}`}

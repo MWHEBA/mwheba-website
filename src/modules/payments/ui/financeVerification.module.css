@@ -1,0 +1,425 @@
+/* ==========================================================================
+   MWHEBA 2.0 | Bank Transfer Verification Panel CSS Module
+   - Shared across Storefront (/finance/verification) and Admin (/admin/ops-finance)
+   - Uses shared :root tokens from core.css / admin-tokens.css only
+   ========================================================================== */
+
+.root {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  padding: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  font-family: inherit;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 1rem;
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin: 0;
+}
+
+.subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.tabRow {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tabBtn {
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.tabBtnActive {
+  background-color: var(--brand-primary);
+  color: var(--text-inverted);
+}
+
+.feedback {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1.25rem;
+  font-size: 0.875rem;
+  border: 1px solid var(--border-default);
+}
+
+.feedbackSuccess {
+  border-color: var(--status-success);
+  background-color: var(--status-success-bg);
+  color: var(--status-success);
+}
+
+.feedbackError {
+  border-color: var(--status-error);
+  background-color: var(--status-error-bg);
+  color: var(--status-error);
+}
+
+.mainGrid {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) 2fr;
+  gap: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .mainGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.listPanel {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.listHeader {
+  padding: 0.75rem 1rem;
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.listScroll {
+  max-height: 560px;
+  overflow-y: auto;
+}
+
+.listEmpty {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.listItem {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: transparent;
+  cursor: pointer;
+  border-right: 3px solid transparent;
+}
+
+.listItemSelected {
+  background-color: var(--status-info-bg);
+  border-right-color: var(--brand-primary);
+}
+
+.listItemTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.35rem;
+}
+
+.refCode {
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--brand-primary-dark);
+}
+
+.statusBadge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-sm);
+}
+
+.statusApproved {
+  background-color: var(--status-success-bg);
+  color: var(--status-success);
+}
+
+.statusRejected {
+  background-color: var(--status-error-bg);
+  color: var(--status-error);
+}
+
+.statusPending {
+  background-color: var(--status-warning-bg);
+  color: var(--status-warning);
+}
+
+.listItemOrder {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.listItemClaimed {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.35rem;
+  font-size: 0.8125rem;
+}
+
+.claimedLabel {
+  color: var(--text-muted);
+}
+
+.claimedValue {
+  color: var(--text-primary);
+}
+
+.detailCard {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 1.5rem;
+  background-color: var(--bg-primary);
+}
+
+.detailHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.detailEyebrow {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.detailRefTitle {
+  margin: 0.25rem 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+}
+
+.detailOrderBox {
+  text-align: end;
+}
+
+.detailOrderLabel {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.detailOrderId {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  background-color: var(--bg-secondary);
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+}
+
+.summaryLabel {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: block;
+}
+
+.summaryAmount {
+  font-size: 1.125rem;
+  color: var(--brand-primary-dark);
+}
+
+.summaryAmountMatch {
+  color: var(--status-success);
+}
+
+.summaryAmountMismatch {
+  color: var(--status-error);
+}
+
+.receiptWrap {
+  margin-top: 0.35rem;
+}
+
+.receiptLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--brand-primary);
+  background-color: var(--bg-secondary);
+  color: var(--brand-primary-dark);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.receiptKey {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: block;
+  margin-top: 0.25rem;
+  font-family: monospace;
+}
+
+.noReceipt {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.settledBox {
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+}
+
+.settledApproved {
+  background-color: var(--status-success-bg);
+  border-color: var(--status-success);
+}
+
+.settledRejected {
+  background-color: var(--status-error-bg);
+  border-color: var(--status-error);
+}
+
+.settledHeading {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.settledHeadingApproved {
+  color: var(--status-success);
+}
+
+.settledHeadingRejected {
+  color: var(--status-error);
+}
+
+.settledMeta {
+  font-size: 0.875rem;
+}
+
+.actionRow {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.actionBtn {
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.actionBtnApproveActive {
+  background-color: var(--status-success);
+  color: var(--text-inverted);
+}
+
+.actionBtnRejectActive {
+  background-color: var(--status-error);
+  color: var(--text-inverted);
+}
+
+.fieldGroup {
+  margin-bottom: 1rem;
+}
+
+.fieldGroupLarge {
+  margin-bottom: 1.25rem;
+}
+
+.fieldLabel {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  box-sizing: border-box;
+}
+
+.input {
+  font-size: 0.9375rem;
+}
+
+.textarea {
+  font-size: 0.875rem;
+  resize: vertical;
+}
+
+.fieldHint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.submitBtn {
+  width: 100%;
+  padding: 0.85rem;
+  border-radius: var(--radius-sm);
+  color: var(--text-inverted);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  border: none;
+  cursor: pointer;
+}
+
+.submitBtn:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.submitBtnApprove {
+  background-color: var(--brand-primary);
+}
+
+.submitBtnReject {
+  background-color: var(--status-error);
+}
+
+.emptyDetail {
+  padding: 3rem;
+  text-align: center;
+  color: var(--text-muted);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-sm);
+}
