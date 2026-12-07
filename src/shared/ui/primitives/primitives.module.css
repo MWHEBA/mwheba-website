@@ -1,0 +1,29 @@
+.alertTitle {
+  font-weight: 600;
+  margin-block-end: 0.25rem;
+}
+
+.alertBody {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.buttonLoading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.buttonSpinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+.requiredMark {
+  color: var(--status-error);
+}

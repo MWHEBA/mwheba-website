@@ -4,6 +4,7 @@ import { Badge } from '@/shared/ui/primitives';
 import type { Locale } from '@/shared/lib/i18n';
 import { CATALOG_SEARCH_MAX_LENGTH, catalogHref } from '../services/catalogFilters';
 import type { PublicCatalogTerm, PublishedCatalog } from '../services/publishedCatalog';
+import styles from './catalog.module.css';
 
 interface ProductListingGridProps {
   locale: Locale;
@@ -23,8 +24,8 @@ function TaxonomyFilter({ label, allLabel, terms, selected, getHref }: TaxonomyF
 
   return (
     <nav aria-label={label}>
-      <p style={{ fontWeight: 700, marginBlock: '0 0.5rem' }}>{label}</p>
-      <ul style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', listStyle: 'none', margin: 0, padding: 0 }}>
+      <p className={styles.filterLabel}>{label}</p>
+      <ul className={styles.filterList}>
         {[{ id: 0, slug: undefined, title: allLabel }, ...terms].map(({ id, slug, title }) => (
           <li key={id}>
             <Link
@@ -50,24 +51,16 @@ export function ProductListingGrid({ locale, catalog }: ProductListingGridProps)
   const number = new Intl.NumberFormat(isArabic ? 'ar-EG-u-nu-latn' : 'en-US');
 
   return (
-    <div className="container" style={{ paddingBlock: '3.5rem 6rem' }}>
-      <header style={{ marginBottom: '2.5rem' }}>
-        <h1 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', fontWeight: 700, color: 'var(--brand-primary-dark)', marginBlock: '0 1rem' }}>
+    <div className={`container ${styles.listingContainer}`}>
+      <header className={styles.listingHeader}>
+        <h1 className={styles.listingTitle}>
           {isArabic ? 'هدايا الشركات والحلول المخصصة' : 'Corporate Merchandise & B2B Solutions'}
         </h1>
       </header>
 
       <section
         aria-label={isArabic ? 'تصفية المنتجات' : 'Filter products'}
-        style={{
-          display: 'grid',
-          gap: '1rem',
-          marginBottom: '2.5rem',
-          padding: '1rem',
-          backgroundColor: 'var(--bg-secondary)',
-          borderRadius: 'var(--radius-sm)',
-          border: '1px solid var(--border-default)',
-        }}
+        className={styles.filterBox}
       >
         <TaxonomyFilter
           label={isArabic ? 'الفئات' : 'Categories'}
@@ -86,20 +79,19 @@ export function ProductListingGrid({ locale, catalog }: ProductListingGridProps)
         <form action={catalogHref(locale)} method="get" role="search">
           {filters.category && <input type="hidden" name="category" value={filters.category} />}
           {filters.tag && <input type="hidden" name="tag" value={filters.tag} />}
-          <label htmlFor="catalog-search" style={{ display: 'block', fontWeight: 700, marginBottom: '0.5rem' }}>
+          <label htmlFor="catalog-search" className={styles.searchLabel}>
             {isArabic ? 'بحث في المنتجات' : 'Search products'}
           </label>
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className={styles.searchRow}>
             <input
               key={filters.q}
               id="catalog-search"
-              className="form-input"
+              className={`form-input ${styles.searchInput}`}
               type="search"
               name="q"
               defaultValue={filters.q}
               maxLength={CATALOG_SEARCH_MAX_LENGTH}
               required
-              style={{ width: 'min(100%, 22rem)' }}
             />
             <button type="submit" className="btn-primary btn-md">{isArabic ? 'بحث' : 'Search'}</button>
             {filters.q && (
@@ -113,10 +105,10 @@ export function ProductListingGrid({ locale, catalog }: ProductListingGridProps)
 
       {products.length > 0 ? (
         <>
-          <p style={{ color: 'var(--text-secondary)', marginBlock: '0 1rem' }}>
+          <p className={styles.resultsCount}>
             {isArabic ? `عدد النتائج: ${number.format(totalDocs)}` : `Results: ${number.format(totalDocs)}`}
           </p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 18rem), 1fr))', gap: '1.5rem' }}>
+          <div className={styles.productGrid}>
             {products.map((product) => {
               const isPhysical = product.productType === 'physical';
               const category = typeof product.category === 'number' ? categoryById.get(product.category) : undefined;
@@ -124,21 +116,11 @@ export function ProductListingGrid({ locale, catalog }: ProductListingGridProps)
               return (
                 <article
                   key={product.id}
-                  style={{
-                    borderRadius: 'var(--radius-md)',
-                    border: '1px solid var(--border-default)',
-                    backgroundColor: 'var(--bg-surface)',
-                    padding: '1.5rem',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    gap: '1rem',
-                    boxShadow: 'var(--shadow-subtle)',
-                  }}
+                  className={styles.productCard}
                 >
                   <div>
                     {image && (
-                      <div style={{ aspectRatio: '4 / 3', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--radius-sm)', overflow: 'hidden', marginBottom: '1rem' }}>
+                      <div className={styles.productThumbWrap}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={image.url}
@@ -146,11 +128,11 @@ export function ProductListingGrid({ locale, catalog }: ProductListingGridProps)
                           width={image.width ?? undefined}
                           height={image.height ?? undefined}
                           loading="lazy"
-                          style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                          className={styles.productThumb}
                         />
                       </div>
                     )}
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
+                    <div className={styles.badgeRow}>
                       {category && <Badge variant="neutral">{category.title}</Badge>}
                       {!isPhysical && <Badge variant="success">{isArabic ? 'خدمة مؤسسية' : 'Service'}</Badge>}
                       {isPhysical && product.minOrderQuantity > 1 && (
@@ -159,22 +141,22 @@ export function ProductListingGrid({ locale, catalog }: ProductListingGridProps)
                         </Badge>
                       )}
                     </div>
-                    <h2 style={{ fontSize: '1.125rem', color: 'var(--brand-primary-dark)', marginBlock: '0 0.5rem' }}>
+                    <h2 className={styles.productTitle}>
                       {product.title}
                     </h2>
                     {product.description && (
-                      <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', margin: 0 }}>
+                      <p className={styles.productDesc}>
                         {product.description}
                       </p>
                     )}
                   </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', borderTop: '1px solid var(--border-subtle)', paddingTop: '1rem' }}>
+                  <div className={styles.productFooter}>
                     {product.price !== null && (
                       <div>
                         {product.enableVariants && <span>{isArabic ? 'يبدأ من' : 'From'} </span>}
                         <strong><bdi>{currency.format(product.price)}</bdi></strong>
                         {isPhysical && !product.enableVariants && (
-                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                          <div className={styles.unitPriceNote}>
                             {isArabic ? 'سعر القطعة' : 'Unit price'}
                           </div>
                         )}
@@ -204,7 +186,7 @@ export function ProductListingGrid({ locale, catalog }: ProductListingGridProps)
         </section>
       )}
       {totalPages > 1 && page <= totalPages && (
-        <nav aria-label={isArabic ? 'صفحات المنتجات' : 'Product pages'} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center', marginTop: '2rem' }}>
+        <nav aria-label={isArabic ? 'صفحات المنتجات' : 'Product pages'} className={styles.paginationNav}>
           {page > 1 && (
             <Link href={catalogHref(locale, { ...filters, page: page - 1 })} rel="prev" className="btn-secondary btn-md">
               {isArabic ? 'السابقة' : 'Previous'}

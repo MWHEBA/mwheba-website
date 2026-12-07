@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { accountLoginHref } from '@/modules/identity/logic/accountPaths';
 import { Badge, Button } from '@/shared/ui/primitives';
+import styles from './serviceBrief.module.css';
 
 export interface BriefJobSummary {
   id: number;
@@ -19,34 +20,6 @@ interface ServiceBriefFormProps {
   jobs: BriefJobSummary[];
 }
 
-const fieldStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '0.6rem 0.75rem',
-  borderRadius: 'var(--radius-sm)',
-  border: '1px solid var(--border-default)',
-  backgroundColor: 'var(--bg-primary)',
-  color: 'var(--text-primary)',
-};
-
-const labelStyle: React.CSSProperties = {
-  display: 'block',
-  fontSize: '0.8125rem',
-  fontWeight: 600,
-  color: 'var(--brand-primary-dark)',
-  marginBottom: '0.25rem',
-};
-
-const cardStyle: React.CSSProperties = {
-  padding: '1.5rem',
-  borderRadius: 'var(--radius-md)',
-  border: '1px solid var(--border-default)',
-  backgroundColor: 'var(--bg-surface)',
-};
-
-/**
- * Customer creative-brief intake for fixed-price service packages (B2B-05, D-003).
- * Requires an authenticated customer session; the server re-verifies order ownership on every request.
- */
 export function ServiceBriefForm({ locale, orderId, orderNumber, authenticated, jobs }: ServiceBriefFormProps) {
   const isArabic = locale === 'ar';
   const pendingJobs = jobs.filter((job) => job.status === 'pending_brief');
@@ -109,39 +82,27 @@ export function ServiceBriefForm({ locale, orderId, orderNumber, authenticated, 
   };
 
   const errorBox = error && (
-    <div
-      role="alert"
-      style={{
-        marginTop: '1rem',
-        padding: '0.85rem 1rem',
-        borderRadius: 'var(--radius-sm)',
-        backgroundColor: 'var(--status-error-bg)',
-        border: '1px solid var(--status-error)',
-        color: 'var(--status-error)',
-        fontSize: '0.875rem',
-        fontWeight: 600,
-      }}
-    >
+    <div role="alert" className={styles.errorBox}>
       {error}
     </div>
   );
 
   return (
-    <div className="container" style={{ paddingBlock: '4rem 6rem', maxWidth: '760px' }} dir={isArabic ? 'rtl' : 'ltr'}>
-      <header style={{ marginBottom: '2rem' }}>
+    <div className={`container ${styles.container}`} dir={isArabic ? 'rtl' : 'ltr'}>
+      <header className={styles.header}>
         {authenticated && (
-          <div style={{ marginBlockEnd: '0.75rem' }}>
+          <div className={styles.backLinkWrap}>
             <Link href={`/${locale}/account/orders/${orderId}`}>{isArabic ? 'العودة إلى تفاصيل الطلب' : 'Back to order details'}</Link>
           </div>
         )}
-        <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--brand-primary-dark)' }}>
+        <span className={styles.eyebrow}>
           {isArabic ? 'استقبال مشروع خدمة' : 'SERVICE INTAKE'}
           {orderNumber ? ` // ${orderNumber}` : ''}
         </span>
-        <h1 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.25rem)', fontWeight: 700, color: 'var(--brand-primary-dark)', margin: '0.35rem 0 0.75rem' }}>
+        <h1 className={styles.title}>
           {isArabic ? 'بيانات الـ Brief الإبداعي' : 'Creative Brief'}
         </h1>
-        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7, margin: 0 }}>
+        <p className={styles.lead}>
           {isArabic
             ? 'ساعدنا نفهم علامتك التجارية وجمهورك قبل بدء العمل على باقة الخدمة.'
             : 'Tell us about your brand and audience before work on your service package begins.'}
@@ -149,11 +110,11 @@ export function ServiceBriefForm({ locale, orderId, orderNumber, authenticated, 
       </header>
 
       {!authenticated && (
-        <section style={cardStyle}>
-          <h2 style={{ fontSize: '1.0625rem', fontWeight: 700, color: 'var(--brand-primary-dark)', margin: '0 0 0.5rem' }}>
+        <section className={styles.card}>
+          <h2 className={styles.signInTitle}>
             {isArabic ? 'سجّل الدخول لإرسال الـ Brief' : 'Sign in to submit your brief'}
           </h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: 0 }}>
+          <p className={styles.signInText}>
             {isArabic ? 'استخدم الحساب الذي أنشأته عند تأكيد الطلب.' : 'Use the account you created when you placed the order.'}
           </p>
           <Link href={accountLoginHref(locale, `/${locale}/account/orders/${orderId}/brief`)} className="btn-primary btn-md" prefetch={false}>
@@ -163,12 +124,12 @@ export function ServiceBriefForm({ locale, orderId, orderNumber, authenticated, 
       )}
 
       {authenticated && isSubmitted && (
-        <div style={{ ...cardStyle, textAlign: 'center' }}>
+        <div className={`${styles.card} ${styles.cardCentered}`}>
           <Badge variant="success">{isArabic ? 'تم الاستلام' : 'Received'}</Badge>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--brand-primary-dark)', margin: '0.75rem 0' }}>
+          <h2 className={styles.submittedTitle}>
             {isArabic ? 'تم استلام وتسجيل الـ Brief' : 'Your brief has been received and recorded'}
           </h2>
-          <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7, margin: 0 }}>
+          <p className={styles.lead}>
             {isArabic
               ? 'تم تسجيل الـ Brief على طلبك. سيراجعه فريق الإبداع من لوحة العمليات.'
               : 'The brief is saved on your order. The creative team will review it from their operations queue.'}
@@ -177,28 +138,28 @@ export function ServiceBriefForm({ locale, orderId, orderNumber, authenticated, 
       )}
 
       {authenticated && !isSubmitted && jobs.length === 0 && (
-        <div style={cardStyle}>
-          <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
+        <div className={styles.card}>
+          <p className={styles.emptyText}>
             {isArabic ? 'لا توجد خدمات في هذا الطلب تحتاج Brief.' : 'This order has no service package that needs a brief.'}
           </p>
         </div>
       )}
 
       {authenticated && !isSubmitted && jobs.length > 0 && pendingJobs.length === 0 && (
-        <div style={cardStyle}>
+        <div className={styles.card}>
           <Badge variant="success">{isArabic ? 'تم الإرسال مسبقًا' : 'Already submitted'}</Badge>
-          <p style={{ margin: '0.75rem 0 0', color: 'var(--text-secondary)' }}>
+          <p className={styles.alreadyText}>
             {isArabic ? 'تم إرسال الـ Brief لهذا الطلب من قبل.' : 'A brief has already been submitted for this order.'}
           </p>
         </div>
       )}
 
       {authenticated && !isSubmitted && pendingJobs.length > 0 && (
-        <form onSubmit={handleSubmit} style={{ ...cardStyle, display: 'grid', gap: '1.1rem' }}>
+        <form onSubmit={handleSubmit} className={`${styles.card} ${styles.formCard}`}>
           {pendingJobs.length > 1 && (
             <div>
-              <label style={labelStyle}>{isArabic ? 'الخدمة' : 'Service package'}</label>
-              <select value={jobId ?? ''} onChange={(e) => setSelectedJobId(Number(e.target.value))} style={fieldStyle}>
+              <label className={styles.label}>{isArabic ? 'الخدمة' : 'Service package'}</label>
+              <select value={jobId ?? ''} onChange={(e) => setSelectedJobId(Number(e.target.value))} className={styles.field}>
                 {pendingJobs.map((job) => (
                   <option key={job.id} value={job.id}>{job.title}</option>
                 ))}
@@ -206,34 +167,34 @@ export function ServiceBriefForm({ locale, orderId, orderNumber, authenticated, 
             </div>
           )}
           {pendingJobs.length === 1 && (
-            <div style={{ fontWeight: 700, color: 'var(--brand-primary-dark)' }}>{pendingJobs[0].title}</div>
+            <div className={styles.singleJobTitle}>{pendingJobs[0].title}</div>
           )}
 
           <div>
-            <label style={labelStyle}>{isArabic ? 'الجمهور المستهدف *' : 'Target audience *'}</label>
-            <textarea required rows={3} maxLength={4000} value={targetAudience} onChange={(e) => setTargetAudience(e.target.value)} style={fieldStyle} />
+            <label className={styles.label}>{isArabic ? 'الجمهور المستهدف *' : 'Target audience *'}</label>
+            <textarea required rows={3} maxLength={4000} value={targetAudience} onChange={(e) => setTargetAudience(e.target.value)} className={styles.field} />
           </div>
           <div>
-            <label style={labelStyle}>{isArabic ? 'قيم العلامة التجارية *' : 'Brand values *'}</label>
-            <textarea required rows={3} maxLength={4000} value={brandValues} onChange={(e) => setBrandValues(e.target.value)} style={fieldStyle} />
+            <label className={styles.label}>{isArabic ? 'قيم العلامة التجارية *' : 'Brand values *'}</label>
+            <textarea required rows={3} maxLength={4000} value={brandValues} onChange={(e) => setBrandValues(e.target.value)} className={styles.field} />
           </div>
           <div>
-            <label style={labelStyle}>{isArabic ? 'إرشادات الهوية الحالية (اختياري)' : 'Existing guidelines (optional)'}</label>
-            <textarea rows={3} maxLength={4000} value={existingGuidelines} onChange={(e) => setExistingGuidelines(e.target.value)} style={fieldStyle} />
+            <label className={styles.label}>{isArabic ? 'إرشادات الهوية الحالية (اختياري)' : 'Existing guidelines (optional)'}</label>
+            <textarea rows={3} maxLength={4000} value={existingGuidelines} onChange={(e) => setExistingGuidelines(e.target.value)} className={styles.field} />
           </div>
           <div>
-            <label style={labelStyle}>{isArabic ? 'ملاحظات إضافية (اختياري)' : 'Additional notes (optional)'}</label>
-            <textarea rows={3} maxLength={4000} value={notes} onChange={(e) => setNotes(e.target.value)} style={fieldStyle} />
+            <label className={styles.label}>{isArabic ? 'ملاحظات إضافية (اختياري)' : 'Additional notes (optional)'}</label>
+            <textarea rows={3} maxLength={4000} value={notes} onChange={(e) => setNotes(e.target.value)} className={styles.field} />
           </div>
           <div>
-            <label style={labelStyle}>{isArabic ? 'مواد مرجعية (حتى 10 ملفات، اختياري)' : 'Reference materials (up to 10 files, optional)'}</label>
+            <label className={styles.label}>{isArabic ? 'مواد مرجعية (حتى 10 ملفات، اختياري)' : 'Reference materials (up to 10 files, optional)'}</label>
             <input
               type="file"
               multiple
               onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 10))}
-              style={fieldStyle}
+              className={styles.field}
             />
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
+            <div className={styles.filesHint}>
               {isArabic
                 ? 'الملفات تُحفظ بشكل خاص ولا تُنشر على الموقع.'
                 : 'Files are stored privately and are never published on the site.'}
@@ -249,7 +210,7 @@ export function ServiceBriefForm({ locale, orderId, orderNumber, authenticated, 
               type="submit"
               loading={isSubmitting}
               loadingText={isArabic ? 'جاري الإرسال...' : 'Submitting...'}
-              style={{ width: '100%', fontWeight: 700 }}
+              className={styles.submitBtn}
             >
               {isArabic ? 'إرسال الـ Brief' : 'Submit brief'}
             </Button>

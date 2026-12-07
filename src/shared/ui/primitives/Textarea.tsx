@@ -1,4 +1,5 @@
 import React, { forwardRef, useId, type TextareaHTMLAttributes } from 'react';
+import styles from './primitives.module.css';
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
@@ -28,7 +29,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         <label htmlFor={textareaId} className="form-label">
           <span>{label}</span>
           {required && (
-            <span style={{ color: 'var(--status-error)' }} aria-hidden="true">
+            <span className={styles.requiredMark} aria-hidden="true">
               *
             </span>
           )}

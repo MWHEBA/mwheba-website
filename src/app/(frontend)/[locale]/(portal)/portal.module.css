@@ -1,0 +1,373 @@
+/* Shared styles for Portal pages (finance verification, customer orders) */
+
+.gateWrap {
+  padding-block: 5rem;
+  max-width: 580px;
+  text-align: center;
+}
+
+.gateCard {
+  padding: 2rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-primary);
+}
+
+.gateTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin-bottom: 0.5rem;
+}
+
+.gateDesc {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.5rem;
+}
+
+.gateBtn {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.forbiddenCard {
+  padding: 2rem;
+  border: 1px solid var(--status-error);
+  border-radius: var(--radius-sm);
+  background-color: var(--status-error-bg);
+}
+
+.forbiddenIcon {
+  font-size: 2rem;
+  color: var(--status-error);
+  margin-bottom: 0.5rem;
+}
+
+.forbiddenTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--status-error);
+  margin-bottom: 0.5rem;
+}
+
+.forbiddenDesc {
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.financeWrap {
+  padding-block: 3rem 5rem;
+}
+
+/* Customer Order Detail Page */
+.orderWrap {
+  padding-block: 3rem 5rem;
+  max-width: 960px;
+}
+
+.orderBreadcrumb {
+  margin-bottom: 1.5rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.orderBreadcrumbLink {
+  color: var(--brand-primary);
+  text-decoration: none;
+}
+
+.orderHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border-default);
+  padding-bottom: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.orderEyebrow {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--brand-primary-dark);
+  text-transform: uppercase;
+}
+
+.orderNumber {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin: 0.25rem 0;
+}
+
+.orderDate {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.orderBadges {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.orderStatusBadge {
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+}
+
+.paymentBadgePaid {
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background-color: var(--status-success-bg);
+  color: var(--status-success);
+  border: 1px solid var(--status-success);
+}
+
+.paymentBadgePending {
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background-color: var(--status-warning-bg);
+  color: var(--status-warning);
+  border: 1px solid var(--status-warning);
+}
+
+.orderGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2rem;
+  margin-bottom: 2.5rem;
+}
+
+.summaryCard {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 1.5rem;
+  background-color: var(--bg-primary);
+}
+
+.summaryTitle {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin-bottom: 1rem;
+}
+
+.itemsList {
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.itemRow {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.itemMeta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.itemTotal {
+  font-weight: 600;
+}
+
+.totalsStack {
+  font-size: 0.875rem;
+  line-height: 1.8;
+}
+
+.totalRow {
+  display: flex;
+  justify-content: space-between;
+}
+
+.totalLabel {
+  color: var(--text-secondary);
+}
+
+.discountRow {
+  display: flex;
+  justify-content: space-between;
+  color: var(--status-success);
+}
+
+.grandTotalRow {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--border-default);
+  padding-top: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+}
+
+.fulfillmentSection {
+  margin-block-start: 1.5rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.fulfillmentHeading {
+  font-size: 0.9375rem;
+  color: var(--brand-primary-dark);
+  margin: 0 0 0.5rem;
+}
+
+.fulfillmentMethod {
+  margin: 0;
+}
+
+.pickupAddress {
+  margin: 0.5rem 0 0;
+  white-space: pre-line;
+}
+
+.pickupInstructions {
+  margin: 0.25rem 0 0;
+  white-space: pre-line;
+}
+
+.serviceBriefBox {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background-color: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+}
+
+.serviceBriefTitle {
+  font-weight: 600;
+  color: var(--brand-primary-dark);
+  font-size: 0.875rem;
+  margin-bottom: 0.25rem;
+}
+
+.serviceBriefDesc {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.serviceBriefBtn {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--brand-primary);
+  color: var(--text-inverted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.paidBox {
+  border: 1px solid var(--status-success);
+  border-radius: var(--radius-sm);
+  padding: 1.5rem;
+  background-color: var(--status-success-bg);
+  text-align: center;
+}
+
+.paidIcon {
+  font-size: 1.75rem;
+  color: var(--status-success);
+  margin-bottom: 0.5rem;
+}
+
+.paidTitle {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--status-success);
+  margin: 0 0 0.5rem;
+}
+
+.paidDesc {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+
+.reconciliationCode {
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-family: monospace;
+}
+
+.pendingBox {
+  border: 1px solid var(--brand-primary);
+  border-radius: var(--radius-sm);
+  padding: 1.5rem;
+  background-color: var(--status-info-bg);
+}
+
+.pendingTitle {
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  font-size: 1.125rem;
+  margin-bottom: 0.5rem;
+}
+
+.pendingDesc {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.transferDetailsCard {
+  font-size: 0.8125rem;
+  background-color: var(--bg-primary);
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+
+.receiptLinkWrap {
+  margin-top: 0.5rem;
+}
+
+.receiptLink {
+  color: var(--brand-primary);
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.codNotice {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 1.5rem;
+  background-color: var(--bg-secondary);
+}
+
+.codTitle {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin: 0 0 0.5rem;
+}
+
+.codDesc {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}

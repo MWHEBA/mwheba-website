@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { shortlistStore } from './shortlistStore';
+import styles from './studio.module.css';
 
 export interface ProductShowcaseCardProps {
   id: string;
@@ -56,14 +57,14 @@ export function ProductShowcaseCard({
         <span className="product-label studio-product-label">{category}</span>
         {isTechKit ? (
           <div className="fake-product tech">
-            MWHEBA<span style={{ color: 'var(--color-brand-red)' }}>.</span>
+            MWHEBA<span className={styles.brandDot}>.</span>
           </div>
         ) : imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={imageUrl} alt={title} loading="lazy" />
         ) : (
           <div className="fake-product tech">
-            MWHEBA<span style={{ color: 'var(--color-brand-red)' }}>.</span>
+            MWHEBA<span className={styles.brandDot}>.</span>
           </div>
         )}
       </div>

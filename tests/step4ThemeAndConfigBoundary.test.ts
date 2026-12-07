@@ -125,4 +125,42 @@ describe('Step 4: Modular payload.config.ts & Theme Boundary', () => {
 
     expect(unscoped).toEqual([]);
   });
+
+  it('enforces SSOT base tokens (tokens.css) imported by both core.css and admin-tokens.css', () => {
+    const tokensPath = path.join(rootDir, 'src', 'styles', 'tokens.css');
+    const coreCss = fs.readFileSync(path.join(rootDir, 'src', 'styles', 'core.css'), 'utf8');
+    const adminTokensCss = fs.readFileSync(
+      path.join(rootDir, 'src', 'modules', 'admin', 'styles', 'admin-tokens.css'),
+      'utf8',
+    );
+
+    expect(fs.existsSync(tokensPath)).toBe(true);
+    expect(coreCss).toMatch(/@import\s+['"]\.\/tokens\.css['"];/);
+    expect(adminTokensCss).toMatch(/@import\s+['"]\.\.\/\.\.\/\.\.\/styles\/tokens\.css['"];/);
+  });
+
+  it('eliminates static inline style={{}} across shared UI, modules, themes, and frontend routes', () => {
+    const targetDirs = [
+      path.join(rootDir, 'src', 'shared'),
+      path.join(rootDir, 'src', 'modules'),
+      path.join(rootDir, 'src', 'themes'),
+      path.join(rootDir, 'src', 'app', '(frontend)'),
+    ];
+    const dynamicAllowlist = new Set(['src/shared/ui/studio/AnimatedText.tsx']);
+    const violations: string[] = [];
+
+    for (const dir of targetDirs) {
+      for (const filePath of walkFiles(dir)) {
+        if (!/\.(ts|tsx)$/.test(filePath)) continue;
+        const rel = path.relative(rootDir, filePath).replace(/\\/g, '/');
+        if (dynamicAllowlist.has(rel)) continue;
+        const content = fs.readFileSync(filePath, 'utf8');
+        if (content.includes('style={{')) {
+          violations.push(rel);
+        }
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
 });

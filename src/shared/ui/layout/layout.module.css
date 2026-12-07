@@ -1,0 +1,52 @@
+.footerContainer {
+  max-width: 1480px;
+}
+
+.brandDot {
+  color: var(--color-brand-red);
+}
+
+.drawerLogo {
+  height: 30px;
+  width: auto;
+  display: block;
+}
+
+.drawerFooter {
+  margin-top: auto;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.drawerContact {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.drawerContactTitle {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.drawerTelLink {
+  color: var(--brand-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.drawerWhatsappBtn {
+  width: 100%;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--status-success);
+}
+
+.drawerLocaleBtn {
+  width: 100%;
+}

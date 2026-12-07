@@ -1,0 +1,54 @@
+/* ==========================================================================
+   MWHEBA 2.0 | Shared Design Tokens (Single Source of Truth)
+   - Imported by both Storefront (src/styles/core.css) and Admin (admin-tokens.css)
+   - Flat colors only, no gradients, preserves Cairo typography
+   ========================================================================== */
+
+:root {
+  /* Surfaces & Backgrounds */
+  --bg-primary: #f5f5f2;
+  --bg-secondary: #eeefed;
+  --bg-surface: #ffffff;
+  --bg-muted: #f1f5f9;
+  --bg-dark: #013b5e;
+
+  /* Content & Typography */
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-inverted: #ffffff;
+  --text-inverted-muted: #cbd5e1;
+
+  /* Corporate Brand Colors */
+  --brand-primary: #01578a;
+  --brand-primary-dark: #013b5e;
+  --brand-primary-light: #0273b5;
+  --brand-primary-hover: #01436b;
+  --brand-accent: #b91c1c;
+  --brand-ice: #b9dbe9;
+
+  /* Hairline Neutral Borders */
+  --border-subtle: #f1f5f9;
+  --border-default: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* Status & Feedback */
+  --status-success: #15803d;
+  --status-success-bg: #f0fdf4;
+  --status-warning: #b45309;
+  --status-warning-bg: #fffbeb;
+  --status-error: #b91c1c;
+  --status-error-bg: #fef2f2;
+  --status-info: #01578a;
+  --status-info-bg: #eff6ff;
+
+  /* Geometry & Elevation */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+  --shadow-card: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+
+  /* Typography */
+  --font-primary: var(--font-cairo), 'Cairo', system-ui, -apple-system, sans-serif;
+}

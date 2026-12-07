@@ -1,4 +1,5 @@
 import React from 'react';
+import styles from './studio.module.css';
 
 interface SelectedWorkSectionProps {
   locale: string;
@@ -8,7 +9,7 @@ export function SelectedWorkSection({ locale }: SelectedWorkSectionProps) {
   const isArabic = locale === 'ar';
 
   return (
-    <section className="section" id="work" style={{ backgroundColor: 'var(--bg-primary)' }}>
+    <section className={`section ${styles.workSection}`} id="work">
       <div className="container">
         <div className="section-heading reveal-on-scroll">
           <div>
@@ -19,17 +20,17 @@ export function SelectedWorkSection({ locale }: SelectedWorkSectionProps) {
               {isArabic ? (
                 <>
                   أعمال تترك<br />
-                  <span style={{ color: 'var(--brand-primary)' }}>أثراً لا يُنسى.</span>
+                  <span className={styles.workAccent}>أثراً لا يُنسى.</span>
                 </>
               ) : (
                 <>
                   WORK THAT<br />
-                  <span style={{ color: 'var(--brand-primary)' }}>FEELS DIFFERENT.</span>
+                  <span className={styles.workAccent}>FEELS DIFFERENT.</span>
                 </>
               )}
             </h2>
           </div>
-          <p className="reveal-on-scroll" style={{ transitionDelay: '0.2s' }}>
+          <p className={`reveal-on-scroll ${styles.workLead}`}>
             {isArabic
               ? 'لمحة من المساحات البصرية التي نستكشفها في أنظمة الهويات التجارية وتجارب منتجات الشركات الملموسة.'
               : 'A glimpse of the visual territories we explore across identity systems and physical brand experiences.'}
@@ -58,7 +59,7 @@ export function SelectedWorkSection({ locale }: SelectedWorkSectionProps) {
           </div>
         </div>
 
-        <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '16px' }}>
+        <p className={styles.workNote}>
           {isArabic
             ? 'الدراسات والمفاهيم البصرية هي استكشافات استوديو توضيحية لآفاق التصميم، إلى جانب مشاريع عملاء الوكالة المعتمدة.'
             : 'Concept studies are illustrative, showcasing design directions alongside completed client engagements.'}

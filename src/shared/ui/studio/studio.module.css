@@ -1,0 +1,173 @@
+.pathwayNumberDark {
+  color: var(--color-border-line);
+}
+
+.pathwayNumberLight {
+  color: var(--color-brand-blue);
+}
+
+.brandDot {
+  color: var(--color-brand-red);
+}
+
+.ctaGrid {
+  max-width: 1480px;
+}
+
+.ctaEyebrow {
+  color: var(--brand-ice);
+}
+
+.ctaCoralDot {
+  color: var(--brand-coral);
+}
+
+.ctaLocation {
+  font-size: 12px;
+  margin-top: 25px;
+  opacity: 0.85;
+}
+
+.ctaSubmitBtn {
+  width: 100%;
+  margin-top: 17px;
+  justify-content: center;
+}
+
+.workSection {
+  background-color: var(--bg-primary);
+}
+
+.workAccent {
+  color: var(--brand-primary);
+}
+
+.workLead {
+  transition-delay: 0.2s;
+}
+
+.workNote {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 16px;
+}
+
+.shortlistHeading {
+  margin: 20px 0;
+}
+
+.shortlistItemName {
+  display: block;
+  font-size: 15px;
+}
+
+.shortlistQtyRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.shortlistQty {
+  scale: 0.9;
+  transform-origin: left center;
+}
+
+:global([dir='rtl']) .shortlistQty {
+  transform-origin: right center;
+}
+
+.shortlistUnit {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.shortlistRemoveBtn {
+  align-self: center;
+}
+
+.shortlistEmpty {
+  color: var(--text-muted);
+  margin: 30px 0;
+}
+
+.shortlistContinueBtn {
+  width: 100%;
+  margin-top: 30px;
+  justify-content: center;
+}
+
+.proofCardBlue {
+  background-color: var(--color-brand-blue);
+  color: var(--color-text-inverse);
+}
+
+.proofCardCharcoal {
+  background-color: var(--color-surface-dark);
+  color: var(--color-text-inverse);
+}
+
+.proofCardSilver {
+  background-color: var(--color-border-line);
+  color: var(--color-brand-blue);
+}
+
+.proofLogo {
+  max-width: 65%;
+  max-height: 55%;
+  object-fit: contain;
+}
+
+.proofInitialText {
+  white-space: pre-line;
+  line-height: 1.1;
+}
+
+.proofTitle {
+  margin: 18px 0 20px;
+  line-height: 1.02;
+}
+
+.proofTitleAccent {
+  color: var(--blue);
+}
+
+.proofDesc {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+  max-width: 410px;
+}
+
+.proofFileInput {
+  display: none;
+}
+
+.proofFinishLabel {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 12px 0 8px;
+  font-weight: 800;
+}
+
+.swatchBlue {
+  background-color: var(--color-brand-blue);
+}
+
+.swatchCharcoal {
+  background-color: var(--color-surface-dark);
+}
+
+.swatchSilver {
+  background-color: var(--color-border-line);
+}
+
+.proofQuoteBtn {
+  margin-top: 12px;
+}
+
+.proofDisclaimer {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 14px;
+}

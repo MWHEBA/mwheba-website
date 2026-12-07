@@ -8,6 +8,7 @@ import {
   ArrowUpRightIcon,
 } from '@/shared/ui/icons';
 import type { PublicMerchantProfile } from '@/shared/types/merchantProfile';
+import styles from './layout.module.css';
 
 interface FooterProps {
   locale: string;
@@ -46,7 +47,7 @@ export function Footer({ locale, profile }: FooterProps) {
 
   return (
     <footer className="footer site-footer reveal-on-scroll" data-aos="fade-up-sm" role="contentinfo">
-      <div className="container" style={{ maxWidth: '1480px' }}>
+      <div className={`container ${styles.footerContainer}`}>
         {/* 1. Top Section: Positioning & Social Channels */}
         <div className="footer-top">
           <div>
@@ -228,7 +229,7 @@ export function Footer({ locale, profile }: FooterProps) {
 
         {/* 3. Monumental Brand Headline (From mwheba-visual-redesign-v6-smooth.html) */}
         <h2 className="display footer-brand-display">
-          {displayBrand}<span style={{ color: 'var(--color-brand-red)' }}>.</span>
+          {displayBrand}<span className={styles.brandDot}>.</span>
         </h2>
 
         {/* 4. Elegant Minimal Bottom Bar */}

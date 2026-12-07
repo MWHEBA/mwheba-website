@@ -45,7 +45,7 @@ describe('DES-02: Bilingual Layout, Token Linkage & Admin CSS Isolation', () => 
     expect(allFrontendCss).toContain('--brand-primary-dark:#013b5e');
     expect(allFrontendCss).toContain('--brand-primary-light:#0273b5');
     expect(allFrontendCss).toContain('--brand-accent:#b91c1c');
-    expect(allFrontendCss).toContain('--status-error:#ed1c24');
+    expect(allFrontendCss).toContain('--status-error:#b91c1c');
     expect(allFrontendCss).toContain('--status-warning:#b45309');
     expect(allFrontendCss).toMatch(/\[dir=["']?ltr["']?\][^}]*text-align:\s*start/);
   });
@@ -135,7 +135,7 @@ describe('DES-02: Bilingual Layout, Token Linkage & Admin CSS Isolation', () => 
       const frontendCssPaths = extractCssPathsFromHtml(arHtml);
       expect(frontendCssPaths.length).toBeGreaterThan(0);
 
-      const isPureNextFontCairoChunk = (cssPath: string): boolean => {
+      const isSharedFontOrTokenChunk = (cssPath: string): boolean => {
         const relPath = cssPath.replace(/^\/_next\//, '');
         const fullPath = path.join(rootDir, '.next', relPath);
         if (!fs.existsSync(fullPath)) return false;
@@ -146,12 +146,13 @@ describe('DES-02: Bilingual Layout, Token Linkage & Admin CSS Isolation', () => 
             /\.[A-Za-z0-9_-]+\{(?:font-family:[^;}]+;?|font-style:[^;}]+;?|--font-cairo:[^;}]+;?)+\}/g,
             '',
           )
+          .replace(/:root\{(?:--[a-z0-9-]+:[^;}]+;?)+\}/g, '')
           .trim();
         return stripped === '';
       };
 
       const storefrontCssPaths = frontendCssPaths.filter(
-        (cssPath) => !isPureNextFontCairoChunk(cssPath),
+        (cssPath) => !isSharedFontOrTokenChunk(cssPath),
       );
       expect(storefrontCssPaths.length).toBeGreaterThan(0);
 

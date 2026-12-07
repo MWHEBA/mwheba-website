@@ -121,13 +121,14 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
     const ordersAdminDir = path.join(process.cwd(), 'src', 'modules', 'orders', 'admin');
     const paymentsAdminDir = path.join(process.cwd(), 'src', 'modules', 'payments', 'admin');
     const inventoryAdminDir = path.join(process.cwd(), 'src', 'modules', 'inventory', 'admin');
+    const paymentsUiDir = path.join(process.cwd(), 'src', 'modules', 'payments', 'ui');
     const files = [
       ...walkTsxFiles(componentsDir),
       ...walkTsxFiles(viewsDir),
       ...walkTsxFiles(ordersAdminDir),
       ...walkTsxFiles(paymentsAdminDir),
       ...walkTsxFiles(inventoryAdminDir),
-      path.join(process.cwd(), 'src', 'modules', 'payments', 'ui', 'FinanceVerificationPanel.tsx'),
+      ...walkTsxFiles(paymentsUiDir),
     ];
     expect(files.length).toBeGreaterThan(0);
 
@@ -145,6 +146,8 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
       path.join(process.cwd(), 'src', 'modules', 'admin', 'styles', 'payload-theme.css'),
       path.join(process.cwd(), 'src', 'modules', 'payments', 'admin', 'codAdmin.module.css'),
       path.join(process.cwd(), 'src', 'modules', 'payments', 'ui', 'financeVerification.module.css'),
+      path.join(process.cwd(), 'src', 'modules', 'payments', 'ui', 'bankTransferReceiptUpload.module.css'),
+      path.join(process.cwd(), 'src', 'modules', 'payments', 'ui', 'paymobRetryPayment.module.css'),
     ];
     for (const cssFile of nonTokenAdminCssFiles) {
       const strippedCss = fs.readFileSync(cssFile, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');

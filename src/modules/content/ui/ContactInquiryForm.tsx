@@ -2,6 +2,7 @@
 
 import React, { useState, useTransition } from 'react';
 import { submitInquiry, type SubmitInquiryResult } from '../actions/submitInquiry';
+import styles from './content.module.css';
 
 interface ContactInquiryFormProps {
   locale: 'ar' | 'en';
@@ -72,29 +73,12 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
     <form
       onSubmit={handleSubmit}
       noValidate
-      style={{
-        backgroundColor: 'var(--bg-surface)',
-        border: '1px solid var(--border-default)',
-        borderRadius: 'var(--radius-md)',
-        padding: '2rem',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '1.5rem',
-      }}
+      className={styles.inquiryForm}
     >
       {/* Honeypot field (hidden from real users, attractive to spam bots) */}
       <div
         aria-hidden="true"
-        style={{
-          position: 'absolute',
-          opacity: 0,
-          pointerEvents: 'none',
-          height: 0,
-          width: 0,
-          overflow: 'hidden',
-          margin: 0,
-          padding: 0,
-        }}
+        className={styles.honeypot}
       >
         <label htmlFor="company_website_url">Leave this empty</label>
         <input
@@ -112,15 +96,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
       {result && result.success && (
         <div
           role="status"
-          style={{
-            padding: '1rem 1.25rem',
-            backgroundColor: 'var(--status-success-bg)',
-            border: '1px solid var(--status-success)',
-            borderRadius: 'var(--radius-sm)',
-            color: 'var(--status-success)',
-            fontSize: '0.9375rem',
-            lineHeight: 1.5,
-          }}
+          className={`${styles.formBanner} ${styles.formBannerSuccess}`}
         >
           {result.message}
         </div>
@@ -129,32 +105,18 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
       {result && !result.success && (
         <div
           role="alert"
-          style={{
-            padding: '1rem 1.25rem',
-            backgroundColor: 'var(--status-error-bg)',
-            border: '1px solid var(--status-error)',
-            borderRadius: 'var(--radius-sm)',
-            color: 'var(--status-error)',
-            fontSize: '0.9375rem',
-            lineHeight: 1.5,
-          }}
+          className={`${styles.formBanner} ${styles.formBannerError}`}
         >
           {result.message}
         </div>
       )}
 
       {/* Row 1: Full Name & Work Email */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem' }}>
+      <div className={styles.formRow}>
         <div>
           <label
             htmlFor="inquiry-fullName"
-            style={{
-              display: 'block',
-              marginBottom: '0.5rem',
-              fontSize: '0.875rem',
-              fontWeight: 600,
-              color: 'var(--text-primary)',
-            }}
+            className={styles.formLabel}
           >
             {isArabic ? 'الاسم الكامل *' : 'Full Name *'}
           </label>
@@ -166,20 +128,10 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
             value={formData.fullName}
             onChange={handleChange}
             placeholder={isArabic ? 'مثال: محمد الشريف' : 'e.g. John Doe'}
-            style={{
-              width: '100%',
-              padding: '0.75rem 1rem',
-              backgroundColor: 'var(--bg-primary)',
-              border: `1px solid ${fieldErrors.fullName ? 'var(--status-error)' : 'var(--border-default)'}`,
-              borderRadius: 'var(--radius-sm)',
-              color: 'var(--text-primary)',
-              fontSize: '0.9375rem',
-              outline: 'none',
-              boxSizing: 'border-box',
-            }}
+            className={`${styles.formControl}${fieldErrors.fullName ? ` ${styles.formControlError}` : ''}`}
           />
           {fieldErrors.fullName && (
-            <span style={{ display: 'block', marginTop: '0.35rem', fontSize: '0.75rem', color: 'var(--status-error)' }}>
+            <span className={styles.formErrorText}>
               {fieldErrors.fullName[0]}
             </span>
           )}
@@ -188,13 +140,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
         <div>
           <label
             htmlFor="inquiry-email"
-            style={{
-              display: 'block',
-              marginBottom: '0.5rem',
-              fontSize: '0.875rem',
-              fontWeight: 600,
-              color: 'var(--text-primary)',
-            }}
+            className={styles.formLabel}
           >
             {isArabic ? 'البريد الإلكتروني المهني *' : 'Work Email *'}
           </label>
@@ -206,20 +152,10 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
             value={formData.email}
             onChange={handleChange}
             placeholder={isArabic ? 'name@company.com' : 'name@company.com'}
-            style={{
-              width: '100%',
-              padding: '0.75rem 1rem',
-              backgroundColor: 'var(--bg-primary)',
-              border: `1px solid ${fieldErrors.email ? 'var(--status-error)' : 'var(--border-default)'}`,
-              borderRadius: 'var(--radius-sm)',
-              color: 'var(--text-primary)',
-              fontSize: '0.9375rem',
-              outline: 'none',
-              boxSizing: 'border-box',
-            }}
+            className={`${styles.formControl}${fieldErrors.email ? ` ${styles.formControlError}` : ''}`}
           />
           {fieldErrors.email && (
-            <span style={{ display: 'block', marginTop: '0.35rem', fontSize: '0.75rem', color: 'var(--status-error)' }}>
+            <span className={styles.formErrorText}>
               {fieldErrors.email[0]}
             </span>
           )}
@@ -227,17 +163,11 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
       </div>
 
       {/* Row 2: Phone Number & Company Name */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem' }}>
+      <div className={styles.formRow}>
         <div>
           <label
             htmlFor="inquiry-phone"
-            style={{
-              display: 'block',
-              marginBottom: '0.5rem',
-              fontSize: '0.875rem',
-              fontWeight: 600,
-              color: 'var(--text-primary)',
-            }}
+            className={styles.formLabel}
           >
             {isArabic ? 'رقم الهاتف / الواتساب *' : 'Phone / WhatsApp *'}
           </label>
@@ -250,21 +180,12 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
             onChange={handleChange}
             placeholder={isArabic ? '+20 100 000 0000' : '+20 100 000 0000'}
             dir="ltr"
-            style={{
-              width: '100%',
-              padding: '0.75rem 1rem',
-              backgroundColor: 'var(--bg-primary)',
-              border: `1px solid ${fieldErrors.phone ? 'var(--status-error)' : 'var(--border-default)'}`,
-              borderRadius: 'var(--radius-sm)',
-              color: 'var(--text-primary)',
-              fontSize: '0.9375rem',
-              outline: 'none',
-              textAlign: isArabic ? 'right' : 'left',
-              boxSizing: 'border-box',
-            }}
+            className={`${styles.formControl} ${
+              isArabic ? styles.formControlLtrRtl : styles.formControlLtrLtr
+            }${fieldErrors.phone ? ` ${styles.formControlError}` : ''}`}
           />
           {fieldErrors.phone && (
-            <span style={{ display: 'block', marginTop: '0.35rem', fontSize: '0.75rem', color: 'var(--status-error)' }}>
+            <span className={styles.formErrorText}>
               {fieldErrors.phone[0]}
             </span>
           )}
@@ -273,13 +194,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
         <div>
           <label
             htmlFor="inquiry-companyName"
-            style={{
-              display: 'block',
-              marginBottom: '0.5rem',
-              fontSize: '0.875rem',
-              fontWeight: 600,
-              color: 'var(--text-primary)',
-            }}
+            className={styles.formLabel}
           >
             {isArabic ? 'اسم الشركة أو المؤسسة' : 'Company / Organization Name'}
           </label>
@@ -290,33 +205,17 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
             value={formData.companyName}
             onChange={handleChange}
             placeholder={isArabic ? 'شركة موهبة' : 'Company Inc.'}
-            style={{
-              width: '100%',
-              padding: '0.75rem 1rem',
-              backgroundColor: 'var(--bg-primary)',
-              border: '1px solid var(--border-default)',
-              borderRadius: 'var(--radius-sm)',
-              color: 'var(--text-primary)',
-              fontSize: '0.9375rem',
-              outline: 'none',
-              boxSizing: 'border-box',
-            }}
+            className={styles.formControl}
           />
         </div>
       </div>
 
       {/* Row 3: Service Interest & Estimated Budget */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem' }}>
+      <div className={styles.formRow}>
         <div>
           <label
             htmlFor="inquiry-serviceInterest"
-            style={{
-              display: 'block',
-              marginBottom: '0.5rem',
-              fontSize: '0.875rem',
-              fontWeight: 600,
-              color: 'var(--text-primary)',
-            }}
+            className={styles.formLabel}
           >
             {isArabic ? 'الخدمة الرئيسية المطلوبة *' : 'Primary Service Needed *'}
           </label>
@@ -325,17 +224,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
             name="serviceInterest"
             value={formData.serviceInterest}
             onChange={handleChange}
-            style={{
-              width: '100%',
-              padding: '0.75rem 1rem',
-              backgroundColor: 'var(--bg-primary)',
-              border: `1px solid ${fieldErrors.serviceInterest ? 'var(--status-error)' : 'var(--border-default)'}`,
-              borderRadius: 'var(--radius-sm)',
-              color: 'var(--text-primary)',
-              fontSize: '0.9375rem',
-              outline: 'none',
-              boxSizing: 'border-box',
-            }}
+            className={`${styles.formControl}${fieldErrors.serviceInterest ? ` ${styles.formControlError}` : ''}`}
           >
             <option value="branding">{isArabic ? 'بناء وتطوير الهوية المؤسسية (Branding)' : 'Branding & Visual Identity'}</option>
             <option value="marketing">{isArabic ? 'التسويق الرقمي وإدارة الحملات (Marketing)' : 'Digital Marketing & Growth'}</option>
@@ -348,13 +237,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
         <div>
           <label
             htmlFor="inquiry-estimatedBudget"
-            style={{
-              display: 'block',
-              marginBottom: '0.5rem',
-              fontSize: '0.875rem',
-              fontWeight: 600,
-              color: 'var(--text-primary)',
-            }}
+            className={styles.formLabel}
           >
             {isArabic ? 'الميزانية التقديرية (ج.م)' : 'Estimated Budget (EGP)'}
           </label>
@@ -363,17 +246,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
             name="estimatedBudget"
             value={formData.estimatedBudget}
             onChange={handleChange}
-            style={{
-              width: '100%',
-              padding: '0.75rem 1rem',
-              backgroundColor: 'var(--bg-primary)',
-              border: '1px solid var(--border-default)',
-              borderRadius: 'var(--radius-sm)',
-              color: 'var(--text-primary)',
-              fontSize: '0.9375rem',
-              outline: 'none',
-              boxSizing: 'border-box',
-            }}
+            className={styles.formControl}
           >
             <option value="">{isArabic ? 'اختر الميزانية المتوقعة...' : 'Select anticipated budget...'}</option>
             <option value="under_50k">{isArabic ? 'أقل من 50,000 ج.م' : 'Under 50,000 EGP'}</option>
@@ -389,13 +262,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
       <div>
         <label
           htmlFor="inquiry-projectDetails"
-          style={{
-            display: 'block',
-            marginBottom: '0.5rem',
-            fontSize: '0.875rem',
-            fontWeight: 600,
-            color: 'var(--text-primary)',
-          }}
+          className={styles.formLabel}
         >
           {isArabic ? 'تفاصيل المشروع وأهدافه *' : 'Project Details & Objectives *'}
         </label>
@@ -411,21 +278,12 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
               ? 'اشرح أهدافك، المخرجات المطلوبة، الجدول الزمني المتوقع، وأي تفاصيل أخرى تساعدنا في تقديم مقترح دقيق...'
               : 'Describe your goals, desired deliverables, target timeline, and any specifics to help us prepare a tailored proposal...'
           }
-          style={{
-            width: '100%',
-            padding: '0.75rem 1rem',
-            backgroundColor: 'var(--bg-primary)',
-            border: `1px solid ${fieldErrors.projectDetails ? 'var(--status-error)' : 'var(--border-default)'}`,
-            borderRadius: 'var(--radius-sm)',
-            color: 'var(--text-primary)',
-            fontSize: '0.9375rem',
-            outline: 'none',
-            resize: 'vertical',
-            boxSizing: 'border-box',
-          }}
+          className={`${styles.formControl} ${styles.formTextarea}${
+            fieldErrors.projectDetails ? ` ${styles.formControlError}` : ''
+          }`}
         />
         {fieldErrors.projectDetails && (
-          <span style={{ display: 'block', marginTop: '0.35rem', fontSize: '0.75rem', color: 'var(--status-error)' }}>
+          <span className={styles.formErrorText}>
             {fieldErrors.projectDetails[0]}
           </span>
         )}
@@ -435,18 +293,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
       <button
         type="submit"
         disabled={isPending}
-        style={{
-          padding: '0.85rem 2rem',
-          backgroundColor: isPending ? 'var(--bg-muted)' : 'var(--brand-primary)',
-          color: 'var(--text-inverted)',
-          border: 'none',
-          borderRadius: 'var(--radius-sm)',
-          fontSize: '0.9375rem',
-          fontWeight: 700,
-          cursor: isPending ? 'not-allowed' : 'pointer',
-          alignSelf: isArabic ? 'flex-start' : 'flex-start',
-          transition: 'background-color 0.2s ease',
-        }}
+        className={styles.formSubmitBtn}
       >
         {isPending
           ? isArabic

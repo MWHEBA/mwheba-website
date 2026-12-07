@@ -19,6 +19,7 @@ import {
 import { legacyServicesData } from '@/scripts/migration/data/legacyServices';
 import { agencyWorkflow } from '@/shared/data/agencyData';
 import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
+import styles from '../../storefront.module.css';
 
 interface ServicePageProps {
   params: Promise<{
@@ -106,7 +107,7 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
     <div className="service-detail-wrapper">
       {/* 1. Header Banner & Breadcrumbs */}
       <section className="service-detail-hero">
-        <div className="container" style={{ maxWidth: '980px', marginInline: 'auto' }}>
+        <div className={`container ${styles.containerNarrow980}`}>
           <nav aria-label="Breadcrumb">
             <ol className="breadcrumbs">
               <li className="breadcrumbs-item">
@@ -173,20 +174,20 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
       </section>
 
       {/* 2. Structured Capabilities & Deliverables Grid */}
-      <section className="container" style={{ paddingBlock: '4.5rem 3.5rem' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '3rem' }}>
+      <section className={`container ${styles.serviceDetailSection}`}>
+        <div className={styles.serviceDetailGrid}>
           {/* Column A: Scope & Execution Features */}
           <div>
-            <div className="section-header" style={{ marginBlockEnd: '2rem' }}>
+            <div className={`section-header ${styles.sectionHeaderMb2}`}>
               <span className="section-eyebrow">
                 {isArabic ? 'محاور العمل // نطاق التنفيذ' : 'EXECUTION PILLARS // SCOPE'}
               </span>
-              <h3 className="section-title" style={{ fontSize: '1.5rem' }}>
+              <h3 className={`section-title ${styles.sectionTitleSmall}`}>
                 {isArabic ? 'ماذا تشمل هذه الخدمة؟' : 'What We Deliver Under This Scope'}
               </h3>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div className={styles.featureStack}>
               {content.features.map((feat, idx) => (
                 <div key={idx} className="service-feature-card">
                   <div className="service-feature-icon-badge">
@@ -200,19 +201,19 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
 
           {/* Column B: Deliverables & Institutional SLA */}
           <div>
-            <div className="section-header" style={{ marginBlockEnd: '2rem' }}>
+            <div className={`section-header ${styles.sectionHeaderMb2}`}>
               <span className="section-eyebrow">
                 {isArabic ? 'المخرجات والضمانات // معايير التسليم' : 'DELIVERABLES & ASSURANCE'}
               </span>
-              <h3 className="section-title" style={{ fontSize: '1.5rem' }}>
+              <h3 className={`section-title ${styles.sectionTitleSmall}`}>
                 {isArabic ? 'المخرجات المعيارية والضمان الهندسي' : 'Standard Deliverables & SLA'}
               </h3>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem', marginBlockEnd: '2rem' }}>
+            <div className={styles.deliverableStack}>
               {content.deliverables.map((deliv, dIdx) => (
                 <div key={dIdx} className="deliverable-item">
-                  <span style={{ color: 'var(--brand-primary)', flexShrink: 0 }}>
+                  <span className={styles.brandPrimaryIcon}>
                     <ShieldCheckIcon size={18} />
                   </span>
                   <span>{deliv}</span>
@@ -237,7 +238,7 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
       </section>
 
       {/* 3. Workflow Methodology */}
-      <section className="workflow-section" style={{ backgroundColor: 'var(--bg-secondary)', borderBlock: '1px solid var(--border-default)' }}>
+      <section className={`workflow-section ${styles.workflowMuted}`}>
         <div className="container">
           <div className="section-header">
             <span className="section-eyebrow">
@@ -265,8 +266,8 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
       </section>
 
       {/* 4. Related Disciplines */}
-      <section className="container" style={{ paddingBlock: '5rem 4rem' }}>
-        <div className="section-header" style={{ marginBlockEnd: '2.5rem' }}>
+      <section className={`container ${styles.servicesSection}`}>
+        <div className={`section-header ${styles.sectionHeaderMb25}`}>
           <span className="section-eyebrow">
             {isArabic ? 'تخصصات أخرى // تكامل الخدمات' : 'OTHER DISCIPLINES // CROSS-CAPABILITIES'}
           </span>
@@ -284,7 +285,7 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
 
             return (
               <Link key={rel.slug} href={relHref} className="related-service-card">
-                <span style={{ color: 'var(--brand-primary)', marginBlockEnd: '0.75rem' }}>
+                <span className={styles.relatedServiceIcon}>
                   {renderServiceIcon(rel.category)}
                 </span>
                 <h4 className="related-service-title">{relContent.title}</h4>
@@ -300,7 +301,7 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
       </section>
 
       {/* 5. Direct Conversion CTA */}
-      <div className="container" style={{ paddingBlockEnd: '5rem' }}>
+      <div className={`container ${styles.ctaWrapEnd5}`}>
         <section className="cta-banner-section">
           <div className="cta-banner-inner">
             <h3 className="cta-banner-title">
@@ -320,11 +321,7 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
                     ? `/ar/contact?service=${service.slug}`
                     : `/en/contact?service=${service.slug}`
                 }
-                className="btn-primary btn-lg"
-                style={{
-                  backgroundColor: 'var(--brand-primary-light)',
-                  borderColor: 'var(--brand-primary-light)',
-                }}
+                className={`btn-primary btn-lg ${styles.ctaLightBtn}`}
               >
                 <span>{isArabic ? 'طلب استشارة فورية' : 'Request Quotation & Scope'}</span>
                 <ArrowIcon size={16} />

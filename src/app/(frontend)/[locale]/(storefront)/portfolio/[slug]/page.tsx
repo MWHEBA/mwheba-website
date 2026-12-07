@@ -7,6 +7,7 @@ import { isValidLocale, type Locale } from '@/shared/lib/i18n';
 import { getPayloadClient } from '@/lib/payload';
 import { hasRole } from '@/modules/identity/access/roles';
 import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
+import styles from '../../storefront.module.css';
 
 interface CaseStudyPageProps {
   params: Promise<{
@@ -146,25 +147,11 @@ export default async function CaseStudyDetailPage({ params }: CaseStudyPageProps
   }
 
   return (
-    <article className="case-study-page-wrapper" style={{ backgroundColor: 'var(--bg-primary)' }}>
+    <article className={`case-study-page-wrapper ${styles.pageBgPrimary}`}>
       {/* Draft Mode Active Inspection Banner */}
       {shouldServeDraft && (
-        <aside
-          role="alert"
-          style={{
-            backgroundColor: 'var(--status-warning-bg)',
-            borderBottom: '1px solid var(--status-warning)',
-            padding: '0.75rem 1.5rem',
-            fontSize: '0.8125rem',
-            color: 'var(--status-warning)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '0.75rem',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 600 }}>
+        <aside role="alert" className={styles.draftBanner}>
+          <div className={styles.draftBannerContent}>
             <span>⚠️</span>
             <span>
               {isArabic
@@ -172,199 +159,81 @@ export default async function CaseStudyDetailPage({ params }: CaseStudyPageProps
                 : 'Case Study Draft Preview Mode - Viewing unpublished draft'}
             </span>
           </div>
-          <Link
-            href={`/api/exit-preview?redirect=/${locale}/portfolio/${slug}`}
-            style={{
-              padding: '0.25rem 0.65rem',
-              backgroundColor: 'var(--bg-surface)',
-              border: '1px solid var(--status-warning)',
-              borderRadius: 'var(--radius-sm)',
-              color: 'var(--status-warning)',
-              fontWeight: 700,
-              textDecoration: 'none',
-              fontSize: '0.75rem',
-            }}
-          >
+          <Link href={`/api/exit-preview?redirect=/${locale}/portfolio/${slug}`} className={styles.draftExitLink}>
             {isArabic ? 'إنهاء وضع المعاينة ✕' : 'Exit Preview ✕'}
           </Link>
         </aside>
       )}
 
       {/* Case Study Header */}
-      <header
-        style={{
-          backgroundColor: 'var(--bg-secondary)',
-          borderBottom: '1px solid var(--border-default)',
-          paddingBlock: '4rem 4.5rem',
-        }}
-      >
-        <div className="container" style={{ maxWidth: '960px', marginInline: 'auto', paddingInline: '1.5rem' }}>
+      <header className={styles.caseHeader}>
+        <div className={`container ${styles.caseContainer}`}>
           {/* Back Navigation Link */}
-          <div style={{ marginBottom: '2rem' }}>
-            <Link
-              href={`/${locale}/portfolio`}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                color: 'var(--brand-primary)',
-                textDecoration: 'none',
-              }}
-            >
+          <div className={styles.caseBackWrap}>
+            <Link href={`/${locale}/portfolio`} className={styles.caseBackLink}>
               <span aria-hidden="true">{isArabic ? '→' : '←'}</span>
               <span>{isArabic ? 'العودة لجميع الأعمال ودراسات الحالة' : 'Back to All Case Studies'}</span>
             </Link>
           </div>
 
           {/* Metadata Row: Category & Client */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
-            <span
-              style={{
-                display: 'inline-block',
-                padding: '0.25rem 0.75rem',
-                borderRadius: 'var(--radius-sm)',
-                backgroundColor: 'var(--brand-primary-dark)',
-                color: 'var(--text-inverted)',
-                fontSize: '0.8125rem',
-                fontWeight: 700,
-              }}
-            >
+          <div className={styles.caseMetaRow}>
+            <span className={styles.caseCategoryBadge}>
               {project.categoryLabel}
             </span>
-            <span
-              style={{
-                fontSize: '0.875rem',
-                color: 'var(--text-muted)',
-                fontWeight: 600,
-              }}
-            >
+            <span className={styles.caseClientName}>
               {project.clientName}
             </span>
             {project.projectDate && (
               <>
-                <span style={{ color: 'var(--border-strong)' }}>•</span>
-                <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>{project.projectDate}</span>
+                <span className={styles.caseMetaDot}>•</span>
+                <span className={styles.caseDate}>{project.projectDate}</span>
               </>
             )}
           </div>
 
           {/* Case Study Title */}
-          <h1
-            style={{
-              fontSize: 'clamp(2.1rem, 4.5vw, 3.2rem)',
-              fontWeight: 700,
-              lineHeight: 1.25,
-              letterSpacing: '-0.02em',
-              color: 'var(--brand-primary-dark)',
-              margin: '0 0 1.5rem',
-            }}
-          >
+          <h1 className={styles.caseTitle}>
             {project.title}
           </h1>
 
           {/* Executive Summary */}
-          <p
-            style={{
-              fontSize: '1.1875rem',
-              lineHeight: 1.7,
-              color: 'var(--text-secondary)',
-              margin: 0,
-            }}
-          >
+          <p className={styles.caseSummary}>
             {project.summary}
           </p>
         </div>
       </header>
 
       {/* Case Study Body & Sections */}
-      <main className="container" style={{ maxWidth: '960px', marginInline: 'auto', paddingInline: '1.5rem', paddingBlock: '4rem 6rem' }}>
+      <main className={`container ${styles.caseMain}`}>
         {/* Visual Cover Asset */}
-        <div
-          style={{
-            borderRadius: 'var(--radius-md)',
-            overflow: 'hidden',
-            border: '1px solid var(--border-default)',
-            backgroundColor: 'var(--bg-muted)',
-            marginBottom: '4rem',
-            aspectRatio: '16/9',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
+        <div className={styles.caseCoverWrap}>
           {project.coverImageUrl ? (
             <img
               src={project.coverImageUrl}
               alt={project.coverImageAlt}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                display: 'block',
-              }}
+              className={styles.caseCoverImg}
             />
           ) : (
-            <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
-              <p style={{ margin: 0, fontSize: '1rem', fontWeight: 600 }}>{project.coverImageAlt}</p>
+            <div className={styles.caseCoverPlaceholder}>
+              <p className={styles.caseCoverAlt}>{project.coverImageAlt}</p>
             </div>
           )}
         </div>
 
         {/* Results & Metrics Grid */}
         {project.results && project.results.length > 0 && (
-          <section
-            aria-labelledby="case-study-results-heading"
-            style={{
-              marginBottom: '4.5rem',
-              backgroundColor: 'var(--bg-secondary)',
-              border: '1px solid var(--border-default)',
-              borderRadius: 'var(--radius-md)',
-              padding: '2.5rem 2rem',
-            }}
-          >
-            <h2
-              id="case-study-results-heading"
-              style={{
-                fontSize: '1.25rem',
-                fontWeight: 700,
-                color: 'var(--brand-primary-dark)',
-                margin: '0 0 2rem',
-                textAlign: 'center',
-              }}
-            >
+          <section aria-labelledby="case-study-results-heading" className={styles.resultsBox}>
+            <h2 id="case-study-results-heading" className={styles.resultsHeading}>
               {isArabic ? 'النتائج المحققة ومؤشرات الأداء' : 'Measurable Impact & Key Results'}
             </h2>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: `repeat(auto-fit, minmax(220px, 1fr))`,
-                gap: '2rem',
-                textAlign: 'center',
-              }}
-            >
+            <div className={styles.resultsGrid}>
               {project.results.map((r: any, idx: number) => (
-                <div key={idx} style={{ padding: '1rem' }}>
-                  <div
-                    style={{
-                      fontSize: 'clamp(2.25rem, 5vw, 3rem)',
-                      fontWeight: 700,
-                      color: 'var(--brand-primary)',
-                      lineHeight: 1,
-                      marginBottom: '0.75rem',
-                    }}
-                  >
+                <div key={idx} className={styles.resultItem}>
+                  <div className={styles.resultMetric}>
                     {r.metric}
                   </div>
-                  <div
-                    style={{
-                      fontSize: '0.9375rem',
-                      fontWeight: 600,
-                      color: 'var(--text-secondary)',
-                      lineHeight: 1.5,
-                    }}
-                  >
+                  <div className={styles.resultLabel}>
                     {r.label}
                   </div>
                 </div>
@@ -375,54 +244,14 @@ export default async function CaseStudyDetailPage({ params }: CaseStudyPageProps
 
         {/* Deliverables List */}
         {project.deliverables && project.deliverables.length > 0 && (
-          <section
-            aria-labelledby="case-study-deliverables-heading"
-            style={{ marginBottom: '4.5rem' }}
-          >
-            <h2
-              id="case-study-deliverables-heading"
-              style={{
-                fontSize: '1.5rem',
-                fontWeight: 700,
-                color: 'var(--text-primary)',
-                marginBottom: '1.5rem',
-              }}
-            >
+          <section aria-labelledby="case-study-deliverables-heading" className={styles.caseSection}>
+            <h2 id="case-study-deliverables-heading" className={styles.caseSectionTitle}>
               {isArabic ? 'مخرجات المشروع ونطاق التنفيذ' : 'Project Deliverables & Scope'}
             </h2>
-            <ul
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-                gap: '1rem',
-                padding: 0,
-                listStyle: 'none',
-                margin: 0,
-              }}
-            >
+            <ul className={styles.caseDeliverablesGrid}>
               {project.deliverables.map((d: any, idx: number) => (
-                <li
-                  key={idx}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.75rem',
-                    padding: '1rem 1.25rem',
-                    backgroundColor: 'var(--bg-surface)',
-                    border: '1px solid var(--border-default)',
-                    borderRadius: 'var(--radius-sm)',
-                    fontSize: '0.9375rem',
-                    color: 'var(--text-primary)',
-                    fontWeight: 600,
-                  }}
-                >
-                  <span
-                    style={{
-                      color: 'var(--status-success)',
-                      fontWeight: 700,
-                      fontSize: '1.125rem',
-                    }}
-                  >
+                <li key={idx} className={styles.caseDeliverableItem}>
+                  <span className={styles.caseDeliverableCheck}>
                     ✓
                   </span>
                   <span>{d.item}</span>
@@ -434,29 +263,11 @@ export default async function CaseStudyDetailPage({ params }: CaseStudyPageProps
 
         {/* Strategic Narrative Story */}
         {project.narrative && (
-          <section
-            aria-labelledby="case-study-narrative-heading"
-            style={{ marginBottom: '4.5rem' }}
-          >
-            <h2
-              id="case-study-narrative-heading"
-              style={{
-                fontSize: '1.5rem',
-                fontWeight: 700,
-                color: 'var(--text-primary)',
-                marginBottom: '1.5rem',
-              }}
-            >
+          <section aria-labelledby="case-study-narrative-heading" className={styles.caseSection}>
+            <h2 id="case-study-narrative-heading" className={styles.caseSectionTitle}>
               {isArabic ? 'قصة التحول والاستراتيجية المنفذة' : 'Strategic Transformation Story'}
             </h2>
-            <div
-              style={{
-                fontSize: '1.0625rem',
-                lineHeight: 1.85,
-                color: 'var(--text-secondary)',
-                whiteSpace: 'pre-line',
-              }}
-            >
+            <div className={styles.caseNarrative}>
               {project.narrative}
             </div>
           </section>
@@ -464,71 +275,29 @@ export default async function CaseStudyDetailPage({ params }: CaseStudyPageProps
 
         {/* Visual Gallery */}
         {project.gallery && project.gallery.length > 0 && (
-          <section
-            aria-labelledby="case-study-gallery-heading"
-            style={{ marginBottom: '4.5rem' }}
-          >
-            <h2
-              id="case-study-gallery-heading"
-              style={{
-                fontSize: '1.5rem',
-                fontWeight: 700,
-                color: 'var(--text-primary)',
-                marginBottom: '1.5rem',
-              }}
-            >
+          <section aria-labelledby="case-study-gallery-heading" className={styles.caseSection}>
+            <h2 id="case-study-gallery-heading" className={styles.caseSectionTitle}>
               {isArabic ? 'معرض الصور والمخرجات المرئية' : 'Visual Gallery & Assets'}
             </h2>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-                gap: '2rem',
-              }}
-            >
+            <div className={styles.caseGalleryGrid}>
               {project.gallery.map((g: any, idx: number) => (
-                <figure
-                  key={idx}
-                  style={{
-                    margin: 0,
-                    backgroundColor: 'var(--bg-surface)',
-                    border: '1px solid var(--border-default)',
-                    borderRadius: 'var(--radius-md)',
-                    overflow: 'hidden',
-                  }}
-                >
-                  <div
-                    style={{
-                      aspectRatio: '16/10',
-                      backgroundColor: 'var(--bg-muted)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
+                <figure key={idx} className={styles.caseGalleryFigure}>
+                  <div className={styles.caseGalleryFrame}>
                     {g.imageUrl ? (
                       <img
                         src={g.imageUrl}
                         alt={g.alt}
                         loading="lazy"
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        className={styles.caseGalleryImg}
                       />
                     ) : (
-                      <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                      <span className={styles.caseGalleryFallback}>
                         {g.alt}
                       </span>
                     )}
                   </div>
                   {g.caption && (
-                    <figcaption
-                      style={{
-                        padding: '1rem',
-                        fontSize: '0.8125rem',
-                        color: 'var(--text-muted)',
-                        borderTop: '1px solid var(--border-subtle)',
-                        backgroundColor: 'var(--bg-secondary)',
-                      }}
-                    >
+                    <figcaption className={styles.caseGalleryCaption}>
                       {g.caption}
                     </figcaption>
                   )}
@@ -539,48 +308,13 @@ export default async function CaseStudyDetailPage({ params }: CaseStudyPageProps
         )}
 
         {/* Back Link & Bottom Action */}
-        <div
-          style={{
-            borderTop: '1px solid var(--border-default)',
-            paddingTop: '2.5rem',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '1rem',
-          }}
-        >
-          <Link
-            href={`/${locale}/portfolio`}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-              fontSize: '0.9375rem',
-              fontWeight: 700,
-              color: 'var(--brand-primary)',
-              textDecoration: 'none',
-            }}
-          >
+        <div className={styles.caseFooterNav}>
+          <Link href={`/${locale}/portfolio`} className={styles.caseFooterBackLink}>
             <span aria-hidden="true">{isArabic ? '→' : '←'}</span>
             <span>{isArabic ? 'العودة لجميع المشروعات' : 'Back to All Projects'}</span>
           </Link>
 
-          <Link
-            href={`/${locale}/contact`}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '0.75rem 1.5rem',
-              backgroundColor: 'var(--brand-primary)',
-              color: 'var(--text-inverted)',
-              borderRadius: 'var(--radius-sm)',
-              fontWeight: 700,
-              fontSize: '0.875rem',
-              textDecoration: 'none',
-            }}
-          >
+          <Link href={`/${locale}/contact`} className={styles.caseFooterCtaLink}>
             {isArabic ? 'ابدأ مشروعك معنا' : 'Start Your Project With Us'}
           </Link>
         </div>

@@ -1,0 +1,123 @@
+.label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--brand-primary-dark);
+  margin-bottom: 0.25rem;
+}
+
+.field {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  box-sizing: border-box;
+}
+
+.card {
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface);
+}
+
+.cardCentered {
+  text-align: center;
+}
+
+.formCard {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.errorBox {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--status-error-bg);
+  border: 1px solid var(--status-error);
+  color: var(--status-error);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.container {
+  padding-block: 4rem 6rem;
+  max-width: 760px;
+}
+
+.header {
+  margin-bottom: 2rem;
+}
+
+.backLinkWrap {
+  margin-block-end: 0.75rem;
+}
+
+.eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--brand-primary-dark);
+}
+
+.title {
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin: 0.35rem 0 0.75rem;
+}
+
+.lead {
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin: 0;
+}
+
+.signInTitle {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin: 0 0 0.5rem;
+}
+
+.signInText {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  margin-top: 0;
+}
+
+.submittedTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin: 0.75rem 0;
+}
+
+.emptyText {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.alreadyText {
+  margin: 0.75rem 0 0;
+  color: var(--text-secondary);
+}
+
+.singleJobTitle {
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+}
+
+.filesHint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.35rem;
+}
+
+
+.submitBtn {
+  width: 100%;
+  font-weight: 700;
+}

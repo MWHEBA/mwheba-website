@@ -13,6 +13,7 @@ import { BankTransferReceiptUploadForm } from '@/modules/payments/ui/BankTransfe
 import { PaymobRetryPaymentPanel } from '@/modules/payments/ui/PaymobRetryPaymentPanel';
 import { accountLoginHref } from '@/modules/identity/logic/accountPaths';
 import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
+import styles from '../../../portal.module.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,12 +52,12 @@ export default async function CustomerOrderPage({ params }: OrderPageProps) {
   // Unauthenticated visitors must sign in; zero order details disclosed
   if (!user) {
     return (
-      <div className="container" style={{ paddingBlock: '5rem', maxWidth: '580px', textAlign: 'center' }}>
-        <div style={{ padding: '2rem', border: '1px solid var(--border-default)', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg-primary)' }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--brand-primary-dark)', marginBottom: '0.5rem' }}>
+      <div className={`container ${styles.gateWrap}`}>
+        <div className={styles.gateCard}>
+          <h2 className={styles.gateTitle}>
             {isArabic ? 'تسجيل الدخول لمتابعة الطلب' : 'Sign In to View Order'}
           </h2>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
+          <p className={styles.gateDesc}>
             {isArabic
               ? 'يرجى تسجيل الدخول بحساب العميل المسجل للاطلاع على تفاصيل الطلب وإرسال إشعار السداد.'
               : 'Please sign in to inspect order details and submit payment proof.'}
@@ -64,14 +65,7 @@ export default async function CustomerOrderPage({ params }: OrderPageProps) {
           <Link
             href={accountLoginHref(locale, `/${locale}/account/orders/${id}`)}
             prefetch={false}
-            className="btn-primary"
-            style={{
-              display: 'inline-block',
-              padding: '0.75rem 1.5rem',
-              borderRadius: 'var(--radius-sm)',
-              textDecoration: 'none',
-              fontWeight: 600,
-            }}
+            className={`btn-primary ${styles.gateBtn}`}
           >
             {isArabic ? 'تسجيل الدخول ←' : 'Sign In →'}
           </Link>
@@ -133,88 +127,78 @@ export default async function CustomerOrderPage({ params }: OrderPageProps) {
       : order.paymentStatus;
 
   return (
-    <div className="container" style={{ paddingBlock: '3rem 5rem', maxWidth: '960px' }} dir={isArabic ? 'rtl' : 'ltr'}>
+    <div className={`container ${styles.orderWrap}`} dir={isArabic ? 'rtl' : 'ltr'}>
       {/* Breadcrumb / Back Link */}
-      <div style={{ marginBottom: '1.5rem', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-        <Link href={`/${locale}/account/orders`} style={{ color: 'var(--brand-primary)', textDecoration: 'none' }}>
+      <div className={styles.orderBreadcrumb}>
+        <Link href={`/${locale}/account/orders`} className={styles.orderBreadcrumbLink}>
           {isArabic ? 'العودة إلى طلباتي' : 'Back to my orders'}
         </Link>
       </div>
 
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', borderBottom: '1px solid var(--border-default)', paddingBottom: '1.5rem', marginBottom: '2rem' }}>
+      <div className={styles.orderHeader}>
         <div>
-          <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--brand-primary-dark)', textTransform: 'uppercase' }}>
+          <span className={styles.orderEyebrow}>
             {isArabic ? 'أمر شراء مؤسسي' : 'Corporate Purchase Order'}
           </span>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--brand-primary-dark)', margin: '0.25rem 0' }}>
+          <h1 className={styles.orderNumber}>
             {order.orderNumber || `#${order.id}`}
           </h1>
-          <span style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+          <span className={styles.orderDate}>
             {isArabic ? 'تاريخ التحرير:' : 'Date:'} {order.createdAt ? new Date(order.createdAt).toLocaleDateString(isArabic ? 'ar-EG-u-nu-latn' : 'en-US') : ''}
           </span>
         </div>
 
         {/* Status Badges */}
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <div style={{ padding: '0.35rem 0.75rem', borderRadius: 'var(--radius-sm)', fontSize: '0.8125rem', fontWeight: 600, backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-default)' }}>
+        <div className={styles.orderBadges}>
+          <div className={styles.orderStatusBadge}>
             {isArabic ? 'حالة الطلب:' : 'Order:'} <strong>{order.orderStatus || order.status || 'confirmed'}</strong>
           </div>
-          <div
-            style={{
-              padding: '0.35rem 0.75rem',
-              borderRadius: 'var(--radius-sm)',
-              fontSize: '0.8125rem',
-              fontWeight: 600,
-              backgroundColor: order.paymentStatus === 'paid' ? 'var(--status-success-bg)' : 'var(--status-warning-bg)',
-              color: order.paymentStatus === 'paid' ? 'var(--status-success)' : 'var(--status-warning)',
-              border: `1px solid ${order.paymentStatus === 'paid' ? 'var(--status-success)' : 'var(--status-warning)'}`,
-            }}
-          >
+          <div className={order.paymentStatus === 'paid' ? styles.paymentBadgePaid : styles.paymentBadgePending}>
             {isArabic ? 'السداد:' : 'Payment:'} <strong>{paymentStatusLabel}</strong>
           </div>
         </div>
       </div>
 
       {/* Grid: Order Summary & Payment / Action Hub */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2rem', marginBottom: '2.5rem' }}>
+      <div className={styles.orderGrid}>
         {/* Left Column: Line Items & Totals */}
-        <div style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-sm)', padding: '1.5rem', backgroundColor: 'var(--bg-primary)' }}>
-          <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--brand-primary-dark)', marginBottom: '1rem' }}>
+        <div className={styles.summaryCard}>
+          <h3 className={styles.summaryTitle}>
             {isArabic ? 'بنود الطلب والتكلفة' : 'Order Items & Financial Summary'}
           </h3>
 
-          <div style={{ borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.75rem', marginBottom: '1rem' }}>
+          <div className={styles.itemsList}>
             {Array.isArray(order.items) &&
               order.items.map((item: any, idx: number) => (
-                <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.875rem' }}>
+                <div key={idx} className={styles.itemRow}>
                   <div>
                     <strong>{item.productTitle || item.title || `Item #${idx + 1}`}</strong>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                    <div className={styles.itemMeta}>
                       {item.quantity} × {item.unitPrice} {isArabic ? 'ج.م' : 'EGP'}
                       {item.customizationFee > 0 && ` + ${item.customizationFee * item.quantity} ${isArabic ? 'رسوم تخصيص' : 'customization'}`}
                     </div>
                   </div>
-                  <span style={{ fontWeight: 600 }}>{item.lineTotal ? `${Number(item.lineTotal).toLocaleString('en-US')} ${isArabic ? 'ج.م' : 'EGP'}` : ''}</span>
+                  <span className={styles.itemTotal}>{item.lineTotal ? `${Number(item.lineTotal).toLocaleString('en-US')} ${isArabic ? 'ج.م' : 'EGP'}` : ''}</span>
                 </div>
               ))}
           </div>
 
-          <div style={{ fontSize: '0.875rem', lineHeight: '1.8' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>{isArabic ? 'طريقة السداد:' : 'Payment Method:'}</span>
+          <div className={styles.totalsStack}>
+            <div className={styles.totalRow}>
+              <span className={styles.totalLabel}>{isArabic ? 'طريقة السداد:' : 'Payment Method:'}</span>
               <strong>{order.paymentMethod === 'bank_transfer'
                 ? (isArabic ? 'تحويل بنكي رسمي' : 'Bank Transfer')
                 : isCod ? (isArabic ? 'الدفع عند الاستلام' : 'Cash on Delivery') : order.paymentMethod === 'paymob' ? 'Paymob' : '—'}</strong>
             </div>
             {order.shippingFee !== undefined && (
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--text-secondary)' }}>{isArabic ? 'رسوم التوصيل / الاستلام:' : 'Delivery Fee:'}</span>
+              <div className={styles.totalRow}>
+                <span className={styles.totalLabel}>{isArabic ? 'رسوم التوصيل / الاستلام:' : 'Delivery Fee:'}</span>
                 <span>{Number(order.shippingFee).toLocaleString('en-US')} {isArabic ? 'ج.م' : 'EGP'}</span>
               </div>
             )}
             {Number(order.discountTotal) > 0 && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--status-success)' }}>
+              <div className={styles.discountRow}>
                 <span>
                   {isArabic
                     ? `الخصم${order.couponCode ? ` (${order.couponCode})` : ''}:`
@@ -225,18 +209,18 @@ export default async function CustomerOrderPage({ params }: OrderPageProps) {
                 </span>
               </div>
             )}
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border-default)', paddingTop: '0.5rem', marginTop: '0.5rem', fontSize: '1rem', fontWeight: 700, color: 'var(--brand-primary-dark)' }}>
+            <div className={styles.grandTotalRow}>
               <span>{isArabic ? 'الإجمالي النهائي:' : 'Grand Total:'}</span>
               <span>{orderTotal.toLocaleString('en-US')} {isArabic ? 'ج.م' : 'EGP'}</span>
             </div>
           </div>
 
           {(confirmedMethod === 'shipping' || confirmedMethod === 'pickup') && (
-            <section aria-labelledby="order-fulfillment-heading" style={{ marginBlockStart: '1.5rem', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-              <h3 id="order-fulfillment-heading" style={{ fontSize: '0.9375rem', color: 'var(--brand-primary-dark)', margin: '0 0 0.5rem' }}>
+            <section aria-labelledby="order-fulfillment-heading" className={styles.fulfillmentSection}>
+              <h3 id="order-fulfillment-heading" className={styles.fulfillmentHeading}>
                 {isArabic ? 'تفاصيل الاستلام' : 'Fulfillment details'}
               </h3>
-              <p style={{ margin: 0 }}>
+              <p className={styles.fulfillmentMethod}>
                 <strong>
                   {appliedTariff?.label?.[locale] ?? (confirmedMethod === 'shipping'
                     ? (isArabic ? 'التوصيل إلى العنوان' : 'Courier delivery')
@@ -246,8 +230,8 @@ export default async function CustomerOrderPage({ params }: OrderPageProps) {
               </p>
               {pickup && (
                 <>
-                  <p style={{ margin: '0.5rem 0 0', whiteSpace: 'pre-line' }}>{pickup.address[locale]}</p>
-                  <p style={{ margin: '0.25rem 0 0', whiteSpace: 'pre-line' }}>{pickup.instructions[locale]}</p>
+                  <p className={styles.pickupAddress}>{pickup.address[locale]}</p>
+                  <p className={styles.pickupInstructions}>{pickup.instructions[locale]}</p>
                 </>
               )}
             </section>
@@ -255,25 +239,16 @@ export default async function CustomerOrderPage({ params }: OrderPageProps) {
 
           {/* Service Brief CTA if applicable */}
           {hasServiceItems && (
-            <div style={{ marginTop: '1.5rem', padding: '1rem', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)' }}>
-              <div style={{ fontWeight: 600, color: 'var(--brand-primary-dark)', fontSize: '0.875rem', marginBottom: '0.25rem' }}>
+            <div className={styles.serviceBriefBox}>
+              <div className={styles.serviceBriefTitle}>
                 {isArabic ? 'يتضمن هذا الطلب خدمات تصميم / هوية' : 'This order includes creative services'}
               </div>
-              <p style={{ margin: '0 0 0.75rem', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+              <p className={styles.serviceBriefDesc}>
                 {isArabic ? 'يرجى تقديم بيانات متطلبات الخدمة (Service Brief) لتمكين الفريق الإبداعي من بدء العمل.' : 'Please provide your service brief so our creative team can commence.'}
               </p>
               <Link
                 href={`/${locale}/account/orders/${order.id}/brief`}
-                style={{
-                  display: 'inline-block',
-                  padding: '0.5rem 1rem',
-                  borderRadius: 'var(--radius-sm)',
-                  backgroundColor: 'var(--brand-primary)',
-                  color: 'var(--text-inverted)',
-                  fontSize: '0.8125rem',
-                  fontWeight: 600,
-                  textDecoration: 'none',
-                }}
+                className={styles.serviceBriefBtn}
               >
                 {isArabic ? 'تعبئة Brief الخدمة ←' : 'Submit Service Brief →'}
               </Link>
@@ -286,48 +261,43 @@ export default async function CustomerOrderPage({ params }: OrderPageProps) {
           {order.paymentMethod === 'bank_transfer' ? (
             <div>
               {order.paymentStatus === 'paid' ? (
-                <div style={{ border: '1px solid var(--status-success)', borderRadius: 'var(--radius-sm)', padding: '1.5rem', backgroundColor: 'var(--status-success-bg)', textAlign: 'center' }}>
-                  <div style={{ fontSize: '1.75rem', color: 'var(--status-success)', marginBottom: '0.5rem' }}>✓</div>
-                  <h3 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--status-success)', margin: '0 0 0.5rem' }}>
+                <div className={styles.paidBox}>
+                  <div className={styles.paidIcon}>✓</div>
+                  <h3 className={styles.paidTitle}>
                     {isArabic ? 'تم تأكيد واعتماد السداد البنكي بنجاح' : 'Bank Payment Confirmed & Reconciled'}
                   </h3>
-                  <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-primary)' }}>
+                  <p className={styles.paidDesc}>
                     {isArabic
                       ? `تمت مطابقة الإيداع البنكي بكشف الحساب الرسمي. الطلب قيد التنفيذ والتجهيز.`
                       : `Your bank deposit has been matched with our statement. Order is in processing.`}
                   </p>
                   {existingTransfer?.internalReconciliationCode && (
-                    <div style={{ marginTop: '0.75rem', fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
+                    <div className={styles.reconciliationCode}>
                       {isArabic ? 'كود المطابقة:' : 'Reconciliation Ref:'} {existingTransfer.internalReconciliationCode}
                     </div>
                   )}
                 </div>
               ) : order.paymentStatus === 'pending_verification' ? (
-                <div style={{ border: '1px solid var(--brand-primary)', borderRadius: 'var(--radius-sm)', padding: '1.5rem', backgroundColor: 'var(--status-info-bg)' }}>
-                  <div style={{ fontWeight: 700, color: 'var(--brand-primary-dark)', fontSize: '1.125rem', marginBottom: '0.5rem' }}>
+                <div className={styles.pendingBox}>
+                  <div className={styles.pendingTitle}>
                     {isArabic ? 'إشعار التحويل قيد المراجعة والمطابقة المالية' : 'Payment Proof Under Finance Review'}
                   </div>
-                  <p style={{ margin: '0 0 1rem', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+                  <p className={styles.pendingDesc}>
                     {isArabic
                       ? 'تم استلام بيانات التحويل البنكي الخاصة بكم، ويقوم مسؤول المالية بمطابقتها مع كشف الحساب الرسمي للوكالة.'
                       : 'We have received your transfer reference. Our finance department is currently verifying the deposit.'}
                   </p>
                   {existingTransfer && (
-                    <div style={{ fontSize: '0.8125rem', backgroundColor: 'var(--bg-primary)', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
+                    <div className={styles.transferDetailsCard}>
                       <div>{isArabic ? 'المرجع البنكي المزعوم:' : 'Bank Reference:'} <strong>{existingTransfer.bankReferenceCode}</strong></div>
                       <div>{isArabic ? 'المبلغ المسجل:' : 'Claimed Amount:'} <strong>{Number(existingTransfer.claimedAmount).toLocaleString('en-US')} {isArabic ? 'ج.م' : 'EGP'}</strong></div>
                       {existingTransfer.receiptStorageKey && (
-                        <div style={{ marginTop: '0.5rem' }}>
+                        <div className={styles.receiptLinkWrap}>
                           <a
                             href={`/api/payments/bank-transfer/${existingTransfer.id}/receipt`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            style={{
-                              color: 'var(--brand-primary)',
-                              fontSize: '0.8125rem',
-                              textDecoration: 'underline',
-                              fontWeight: 600,
-                            }}
+                            className={styles.receiptLink}
                           >
                             📄 {isArabic ? 'معاينة الإشعار المرفوع' : 'View Uploaded Slip'}
                           </a>
@@ -356,11 +326,11 @@ export default async function CustomerOrderPage({ params }: OrderPageProps) {
             />
           ) : isCod && (
             /* Cash on Delivery Notice */
-            <div style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-sm)', padding: '1.5rem', backgroundColor: 'var(--bg-secondary)' }}>
-              <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--brand-primary-dark)', margin: '0 0 0.5rem' }}>
+            <div className={styles.codNotice}>
+              <h3 className={styles.codTitle}>
                 {isArabic ? 'الدفع عند الاستلام (COD)' : 'Cash on Delivery (COD)'}
               </h3>
-              <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
+              <p className={styles.codDesc}>
                 {order.paymentStatus === 'paid'
                   ? (isArabic ? 'تم تسجيل استلام المبلغ النقدي لهذا الطلب.' : 'Cash payment has been recorded for this order.')
                   : codOrderClosed && order.paymentStatus === 'unpaid'

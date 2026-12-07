@@ -1,4 +1,5 @@
 import React, { forwardRef, useId, type InputHTMLAttributes } from 'react';
+import styles from './primitives.module.css';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -28,7 +29,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         <label htmlFor={inputId} className="form-label">
           <span>{label}</span>
           {required && (
-            <span style={{ color: 'var(--status-error)' }} aria-hidden="true">
+            <span className={styles.requiredMark} aria-hidden="true">
               *
             </span>
           )}

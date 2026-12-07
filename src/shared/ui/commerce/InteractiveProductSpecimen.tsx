@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardBody, CardFooter, Badge, Button, QuantityStepper } from '@/shared/ui/primitives';
 import { CheckIcon } from '@/shared/ui/icons';
+import styles from './commerce.module.css';
 
 interface InteractiveProductSpecimenProps {
   locale: string;
@@ -43,38 +44,38 @@ export function InteractiveProductSpecimen({ locale }: InteractiveProductSpecime
   };
 
   return (
-    <div style={{ position: 'relative' }}>
+    <div className={styles.specimenRoot}>
       <Card className="product-specimen-card">
         <CardHeader>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div className={styles.specimenTop}>
             <Badge variant={isMoqMet ? 'warning' : 'error'}>
               {isMoqMet
                 ? (isArabic ? 'حد أدنى: 10 قطع' : 'MOQ: 10 Units')
                 : (isArabic ? 'أقل من الحد الأدنى!' : 'Below MOQ!')}
             </Badge>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
+            <span className={styles.specimenSku}>
               SKU: TM-500-BLK
             </span>
           </div>
 
-          <CardTitle style={{ marginTop: '0.875rem' }}>
+          <CardTitle className={styles.specimenTitle}>
             {isArabic ? 'كوب حراري فاخر (500 مل)' : 'Executive Thermal Mug (500ml)'}
           </CardTitle>
         </CardHeader>
 
         <CardBody>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', lineHeight: '1.7', margin: 0 }}>
+          <p className={styles.specimenDesc}>
             {isArabic
               ? 'ستانلس ستيل مزدوج الجدار 304، عزل حراري للمشروبات الساخنة حتى 12 ساعة، متاح للطباعة بالليزر أو السلك سكرين بدقة متناهية.'
               : 'Double-wall 304 food-grade stainless steel with 12-hour thermal stability. High-precision laser etching and screen printing supported.'}
           </p>
 
           {/* Customization Options */}
-          <div style={{ marginTop: '1.25rem' }}>
-            <span style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+          <div className={styles.brandingWrap}>
+            <span className={styles.brandingLabel}>
               {isArabic ? 'طريقة تخصيص الشعار والطباعة' : 'Branding Method'}
             </span>
-            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <div className={styles.brandingList}>
               {[
                 { id: 'laser', labelAr: 'حفر ليزر دقيق', labelEn: 'Laser Engraving' },
                 { id: 'screen', labelAr: 'سلك سكرين', labelEn: 'Silk Screen' },
@@ -84,8 +85,7 @@ export function InteractiveProductSpecimen({ locale }: InteractiveProductSpecime
                   key={opt.id}
                   type="button"
                   onClick={() => setCustomization(opt.id as any)}
-                  className={`btn-sm ${customization === opt.id ? 'btn-primary' : 'btn-outline'}`}
-                  style={{ fontSize: '0.75rem', height: '1.875rem', borderRadius: 'var(--radius-full)' }}
+                  className={`btn-sm ${customization === opt.id ? 'btn-primary' : 'btn-outline'} ${styles.brandingBtn}`}
                 >
                   {isArabic ? opt.labelAr : opt.labelEn}
                 </button>
@@ -94,13 +94,13 @@ export function InteractiveProductSpecimen({ locale }: InteractiveProductSpecime
           </div>
 
           {/* Pricing & Real-time Calculator */}
-          <div style={{ marginTop: '1.5rem', padding: '1rem', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <div className={styles.pricingBox}>
+            <div className={styles.pricingRow}>
               <div>
-                <span style={{ fontSize: '1.625rem', fontWeight: 700, color: 'var(--brand-primary-dark)', letterSpacing: '-0.02em' }}>
+                <span className={styles.unitPrice}>
                   {unitPrice} {isArabic ? 'ج.م' : 'EGP'}
                 </span>
-                <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginInlineStart: '0.35rem' }}>
+                <span className={styles.unitSuffix}>
                   {isArabic ? '/ للقطعة' : '/ unit'}
                 </span>
               </div>
@@ -111,16 +111,16 @@ export function InteractiveProductSpecimen({ locale }: InteractiveProductSpecime
               )}
             </div>
 
-            <div style={{ marginTop: '0.5rem', display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem', color: 'var(--text-secondary)', borderTop: '1px dashed var(--border-default)', paddingTop: '0.5rem' }}>
+            <div className={styles.subtotalRow}>
               <span>{isArabic ? 'إجمالي الدفعة التقديري:' : 'Estimated Batch Total:'}</span>
-              <span style={{ fontWeight: 700, color: 'var(--brand-primary-dark)' }}>
+              <span className={styles.subtotalValue}>
                 {subtotal.toLocaleString('en-US')} {isArabic ? 'ج.م' : 'EGP'}
               </span>
             </div>
           </div>
         </CardBody>
 
-        <CardFooter style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
+        <CardFooter className={styles.specimenFooter}>
           <QuantityStepper
             defaultValue={quantity}
             min={1}
@@ -145,52 +145,16 @@ export function InteractiveProductSpecimen({ locale }: InteractiveProductSpecime
         <div
           role="status"
           aria-live="polite"
-          style={{
-            position: 'absolute',
-            bottom: '-4.25rem',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            backgroundColor: 'var(--brand-primary)',
-            color: 'var(--text-inverted)',
-            padding: '0.75rem 1.25rem',
-            borderRadius: 'var(--radius-full)',
-            boxShadow: 'var(--shadow-elevated)',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.625rem',
-            fontSize: '0.8125rem',
-            fontWeight: 500,
-            whiteSpace: 'nowrap',
-            zIndex: 30,
-            animation: 'fadeIn 200ms ease',
-          }}
+          className={styles.toast}
         >
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '1.25rem',
-              height: '1.25rem',
-              borderRadius: '50%',
-              backgroundColor: 'var(--status-success)',
-              color: 'var(--text-inverted)',
-            }}
-          >
+          <span className={styles.toastIcon}>
             <CheckIcon size={12} />
           </span>
           <span>{toastMessage}</span>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: 'var(--text-inverted-muted)',
-              cursor: 'pointer',
-              padding: '0 0.25rem',
-              fontSize: '0.875rem',
-            }}
+            className={styles.toastDismiss}
             aria-label={isArabic ? 'إغلاق الإشعار' : 'Dismiss notice'}
           >
             ✕

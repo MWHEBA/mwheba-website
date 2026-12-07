@@ -17,6 +17,7 @@ import {
 } from '@/shared/ui/primitives';
 import { InteractiveProductSpecimen } from '@/shared/ui/commerce/InteractiveProductSpecimen';
 import { ShieldCheckIcon, CheckIcon } from '@/shared/ui/icons';
+import styles from '../storefront.module.css';
 
 export async function generateMetadata({
   params,
@@ -49,22 +50,22 @@ export default async function DesignSystemShowcasePage({
   const isArabic = locale === 'ar';
 
   return (
-    <div className="container" style={{ paddingBlock: '4.5rem 6rem' }}>
+    <div className={`container ${styles.specimenPage}`}>
       {/* Specimen Header */}
       <header className="specimen-header">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBlockEnd: '1rem' }}>
-          <span style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
+        <div className={styles.specimenEyebrowRow}>
+          <span className={styles.specimenEyebrowText}>
             {isArabic ? 'نظام التصميم الموحد // موهبة 2.0' : 'DESIGN SYSTEM SPECIMEN // MWHEBA 2.0'}
           </span>
           <Badge variant="neutral">DES-03</Badge>
           <Badge variant="success">WCAG AA Verified</Badge>
         </div>
 
-        <h1 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', fontWeight: 700, letterSpacing: '-0.025em', color: 'var(--brand-primary-dark)', marginBlock: '0 0.75rem', lineHeight: 1.15 }}>
+        <h1 className={styles.specimenTitle}>
           {isArabic ? 'مكونات الواجهة وتجارة الشركات' : 'Corporate Component Architecture'}
         </h1>
 
-        <p style={{ color: 'var(--text-secondary)', fontSize: '1.0625rem', margin: 0, maxWidth: '720px', lineHeight: 1.7 }}>
+        <p className={styles.specimenSubtitle}>
           {isArabic
             ? 'بنية بصرية هادئة تعتمد كلياً على الألوان المسطحة وتوكنز :root، مع مساحات بيضاء متوازنة وأطر رقيقة دقيقة، متوافقة تماماً مع إمكانية الوصول والتنقل بلوحة المفاتيح.'
             : 'Minimal, calm corporate aesthetic driven exclusively by :root tokens, flat colors, generous whitespace, and strict WCAG accessibility contracts.'}
@@ -84,7 +85,7 @@ export default async function DesignSystemShowcasePage({
 
         <div className="token-grid">
           <div className="token-swatch">
-            <div className="token-preview" style={{ backgroundColor: 'var(--brand-primary)' }} />
+            <div className={`token-preview ${styles.swatchBrandPrimary}`} />
             <div className="token-info">
               <div className="token-name">--brand-primary</div>
               <div className="token-meta">
@@ -95,7 +96,7 @@ export default async function DesignSystemShowcasePage({
           </div>
 
           <div className="token-swatch">
-            <div className="token-preview" style={{ backgroundColor: 'var(--brand-primary-dark)' }} />
+            <div className={`token-preview ${styles.swatchBrandPrimaryDark}`} />
             <div className="token-info">
               <div className="token-name">--brand-primary-dark</div>
               <div className="token-meta">
@@ -106,7 +107,7 @@ export default async function DesignSystemShowcasePage({
           </div>
 
           <div className="token-swatch">
-            <div className="token-preview" style={{ backgroundColor: 'var(--brand-primary-light)' }} />
+            <div className={`token-preview ${styles.swatchBrandPrimaryLight}`} />
             <div className="token-info">
               <div className="token-name">--brand-primary-light</div>
               <div className="token-meta">
@@ -117,7 +118,7 @@ export default async function DesignSystemShowcasePage({
           </div>
 
           <div className="token-swatch">
-            <div className="token-preview" style={{ backgroundColor: 'var(--brand-accent)' }} />
+            <div className={`token-preview ${styles.swatchBrandAccent}`} />
             <div className="token-info">
               <div className="token-name">--brand-accent</div>
               <div className="token-meta">
@@ -128,7 +129,7 @@ export default async function DesignSystemShowcasePage({
           </div>
 
           <div className="token-swatch">
-            <div className="token-preview" style={{ backgroundColor: 'var(--text-secondary)' }} />
+            <div className={`token-preview ${styles.swatchTextSecondary}`} />
             <div className="token-info">
               <div className="token-name">--text-secondary</div>
               <div className="token-meta">
@@ -139,7 +140,7 @@ export default async function DesignSystemShowcasePage({
           </div>
 
           <div className="token-swatch">
-            <div className="token-preview" style={{ backgroundColor: 'var(--status-success)' }} />
+            <div className={`token-preview ${styles.swatchStatusSuccess}`} />
             <div className="token-info">
               <div className="token-name">--status-success</div>
               <div className="token-meta">
@@ -150,7 +151,7 @@ export default async function DesignSystemShowcasePage({
           </div>
 
           <div className="token-swatch">
-            <div className="token-preview" style={{ backgroundColor: 'var(--status-warning)' }} />
+            <div className={`token-preview ${styles.swatchStatusWarning}`} />
             <div className="token-info">
               <div className="token-name">--status-warning</div>
               <div className="token-meta">
@@ -161,12 +162,12 @@ export default async function DesignSystemShowcasePage({
           </div>
 
           <div className="token-swatch">
-            <div className="token-preview" style={{ backgroundColor: 'var(--status-error)' }} />
+            <div className={`token-preview ${styles.swatchStatusError}`} />
             <div className="token-info">
               <div className="token-name">--status-error</div>
               <div className="token-meta">
-                <span>#ed1c24</span>
-                <span>4.38:1 (AA Large)</span>
+                <span>#b91c1c</span>
+                <span>6.44:1 (AA)</span>
               </div>
             </div>
           </div>
@@ -186,7 +187,7 @@ export default async function DesignSystemShowcasePage({
 
         <div className="specimen-canvas-alt">
           {/* Variants */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', marginBlockEnd: '2rem' }}>
+          <div className={styles.specimenButtonsRow}>
             <Button variant="primary">
               {isArabic ? 'إجراء رئيسي' : 'Primary Action'}
             </Button>
@@ -205,7 +206,7 @@ export default async function DesignSystemShowcasePage({
           </div>
 
           {/* States & Sizing */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', paddingTop: '1.75rem', borderTop: '1px solid var(--border-default)' }}>
+          <div className={styles.specimenButtonsStatesRow}>
             <Button variant="primary" size="sm">
               {isArabic ? 'صغير (34px)' : 'Small (34px)'}
             </Button>
@@ -237,7 +238,7 @@ export default async function DesignSystemShowcasePage({
         </div>
 
         <div className="specimen-canvas">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
+          <div className={styles.specimenFormGrid}>
             <Input
               id="spec-company-name"
               label={isArabic ? 'اسم الشركة / المؤسسة' : 'Company Name'}
@@ -272,7 +273,7 @@ export default async function DesignSystemShowcasePage({
               ]}
             />
 
-            <div style={{ gridColumn: '1 / -1' }}>
+            <div className={styles.specimenFullSpan}>
               <Textarea
                 id="spec-branding-notes"
                 label={isArabic ? 'تعليمات الطباعة وتخصيص الشعار' : 'Custom Branding & Print Notes'}
@@ -295,7 +296,7 @@ export default async function DesignSystemShowcasePage({
           </h2>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '2rem' }}>
+        <div className={styles.specimenCardsGrid}>
           {/* Live Interactive Product Card with Tiered Pricing & Toast */}
           <InteractiveProductSpecimen locale={locale} />
 
@@ -303,27 +304,27 @@ export default async function DesignSystemShowcasePage({
           <Card>
             <CardHeader>
               <Badge variant="info">{isArabic ? 'باقة تعاقدية' : 'Fixed-Price Package'}</Badge>
-              <CardTitle style={{ marginTop: '0.875rem' }}>
+              <CardTitle className={styles.specimenCardTitle}>
                 {isArabic ? 'باقة تصميم الهوية البصرية المتكاملة' : 'Complete Corporate Brand Identity'}
               </CardTitle>
             </CardHeader>
             <CardBody>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', lineHeight: '1.7', margin: 0 }}>
+              <p className={styles.specimenCardDesc}>
                 {isArabic
                   ? 'تصميم الشعار، منظومة الألوان والخطوط، دليل استخدام الهوية، المطبوعات الإدارية، ونماذج المراسلات الرقمية المعتمدة.'
                   : 'Logo mark architecture, color science, typography guidelines, stationery system, and complete brand documentation.'}
               </p>
 
-              <div style={{ marginTop: '1.5rem', display: 'flex', alignItems: 'baseline', gap: '0.5rem' }}>
-                <span style={{ fontSize: '1.625rem', fontWeight: 700, color: 'var(--brand-primary-dark)', letterSpacing: '-0.02em' }}>
+              <div className={styles.specimenPriceRow}>
+                <span className={styles.specimenPriceValue}>
                   15,000 {isArabic ? 'ج.م' : 'EGP'}
                 </span>
-                <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+                <span className={styles.specimenPriceUnit}>
                   {isArabic ? '/ تسليم نهائي موثق' : '/ fixed scope contract'}
                 </span>
               </div>
             </CardBody>
-            <CardFooter style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <CardFooter className={styles.specimenCardFooterEnd}>
               <Button variant="accent" size="sm">
                 {isArabic ? 'طلب عرض سعر فني' : 'Request Proposal'}
               </Button>
@@ -343,9 +344,9 @@ export default async function DesignSystemShowcasePage({
           </h2>
         </div>
 
-        <div className="specimen-canvas" style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+        <div className={`specimen-canvas ${styles.specimenFeedbackCanvas}`}>
           {/* Badges Strip */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
+          <div className={styles.specimenBadgesStrip}>
             <Badge variant="neutral">{isArabic ? 'مسودة' : 'Draft'}</Badge>
             <Badge variant="info">{isArabic ? 'قيد المراجعة' : 'In Review'}</Badge>
             <Badge variant="success">{isArabic ? 'تم التأكيد' : 'Confirmed'}</Badge>
@@ -354,7 +355,7 @@ export default async function DesignSystemShowcasePage({
           </div>
 
           {/* Alerts Stack */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <div className={styles.specimenAlertsStack}>
             <Alert variant="info" title={isArabic ? 'إشعار الحساب المؤسسي' : 'Enterprise Account Notice'}>
               {isArabic
                 ? 'يتم إصدار الفواتير الضريبية المعتمدة طبقاً لمنظومة الضرائب المصرية لجميع الطلبات المؤسسية.'

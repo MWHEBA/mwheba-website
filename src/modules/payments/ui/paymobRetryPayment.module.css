@@ -1,0 +1,92 @@
+/* ==========================================================================
+   MWHEBA 2.0 | Paymob Retry Payment Panel CSS Module
+   - Uses shared :root tokens from core.css
+   ========================================================================== */
+
+.paidBox {
+  border: 1px solid var(--status-success);
+  border-radius: var(--radius-sm);
+  padding: 1.5rem;
+  background-color: var(--status-success-bg);
+  text-align: center;
+}
+
+.paidIcon {
+  font-size: 1.75rem;
+  color: var(--status-success);
+  margin-bottom: 0.5rem;
+}
+
+.paidTitle {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--status-success);
+  margin: 0 0 0.5rem;
+}
+
+.paidText {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+
+.panel {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 1.5rem;
+  background-color: var(--bg-secondary);
+}
+
+.panelTitle {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 0.5rem;
+}
+
+.panelTitleBrand {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin: 0 0 0.5rem;
+}
+
+.panelText {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.panelTextSpaced {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.errorAlert {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--status-error);
+  background-color: var(--status-error-bg);
+  color: var(--status-error);
+  font-size: 0.8125rem;
+}
+
+.retryBtn {
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--radius-sm);
+  border: none;
+  background-color: var(--brand-primary);
+  color: var(--text-inverted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.retryBtn:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}

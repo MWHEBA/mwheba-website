@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { ArrowUpRightIcon } from '@/shared/ui/icons';
+import styles from './studio.module.css';
 
 interface InquiryCtaSectionProps {
   locale: string;
@@ -52,9 +53,9 @@ ${brief.trim()}`;
   return (
     <section className="section cta reveal-on-scroll" id="contact" data-aos="fade-up-sm">
       <div className="cta-ring-secondary" aria-hidden="true" />
-      <div className="container cta-grid" style={{ maxWidth: '1480px' }}>
+      <div className={`container cta-grid ${styles.ctaGrid}`}>
         <div>
-          <span className="section-number" style={{ color: 'var(--brand-ice)' }}>
+          <span className={`section-number ${styles.ctaEyebrow}`}>
             07 / LET&apos;S MAKE SOMETHING
           </span>
 
@@ -62,7 +63,7 @@ ${brief.trim()}`;
             HAVE AN<br />
             IDEA?<br />
             <em>MAKE IT</em><br />
-            REAL<span style={{ color: 'var(--brand-coral)' }}>.</span>
+            REAL<span className={styles.ctaCoralDot}>.</span>
           </h2>
 
           <p>
@@ -71,7 +72,7 @@ ${brief.trim()}`;
               : "From the first brand sketch to the final branded box, let's build something your audience will remember."}
           </p>
 
-          <p style={{ fontSize: '12px', marginTop: '25px', opacity: 0.85 }}>
+          <p className={styles.ctaLocation}>
             {isArabic
               ? 'الإسكندرية، مصر · نخدم كبرى الشركات والمؤسسات في كافة محافظات مصر'
               : 'Alexandria, Egypt · Serving corporate teams across Egypt'}
@@ -147,8 +148,7 @@ ${brief.trim()}`;
 
           <button
             type="submit"
-            className="dark-btn"
-            style={{ width: '100%', marginTop: '17px', justifyContent: 'center' }}
+            className={`dark-btn ${styles.ctaSubmitBtn}`}
           >
             <span>
               {copied

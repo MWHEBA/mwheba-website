@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Locale } from '@/shared/lib/i18n';
+import styles from './views.module.css';
 import {
   ShieldCheckIcon,
   CheckIcon,
@@ -25,7 +26,7 @@ export function AboutView({ locale }: AboutViewProps) {
     <div className="about-page-wrapper">
       {/* 1. Header Banner & Breadcrumbs */}
       <section className="service-detail-hero">
-        <div className="container" style={{ maxWidth: '980px', marginInline: 'auto' }}>
+        <div className={`container ${styles.containerNarrow}`}>
           <nav aria-label="Breadcrumb">
             <ol className="breadcrumbs">
               <li className="breadcrumbs-item">
@@ -82,8 +83,8 @@ export function AboutView({ locale }: AboutViewProps) {
       </section>
 
       {/* 2. Key Metrics Strip */}
-      <div className="container" style={{ marginBlock: '4rem' }}>
-        <div className="metrics-grid" style={{ marginBlockEnd: '0' }}>
+      <div className={`container ${styles.marginBlock4}`}>
+        <div className={`metrics-grid ${styles.marginBlockEnd0}`}>
           {agencyAboutStats.map((stat, idx) => (
             <div key={idx} className="metric-item">
               <span className="metric-value">{stat.value}</span>
@@ -96,55 +97,55 @@ export function AboutView({ locale }: AboutViewProps) {
       </div>
 
       {/* 3. Agency Narrative & Story */}
-      <section className="container" style={{ paddingBlock: '3rem 4rem' }}>
+      <section className={`container ${styles.paddingBlock3_4}`}>
         <div className="story-grid">
           <div className="story-card">
             <span className="section-eyebrow">
               {isArabic ? 'قصتنا وتأسيسنا // الجذور والهوية' : 'OUR HERITAGE // FOUNDED IN ALEXANDRIA'}
             </span>
-            <h2 className="section-title" style={{ fontSize: '1.5rem', marginBlockEnd: '1.25rem' }}>
+            <h2 className={`section-title ${styles.storyTitle}`}>
               {isArabic
                 ? 'عقد من الشغف والريادة في صناعة الهوية والتقنية'
                 : 'A Decade of Strategic Craft & Technological Leadership'}
             </h2>
-            <p style={{ fontSize: '1rem', lineHeight: '1.8', color: 'var(--text-secondary)', marginBlockEnd: '1.25rem' }}>
+            <p className={styles.storyParagraph}>
               {isArabic
                 ? 'انطلقت وكالة موهبة من مدينة الإسكندرية برؤية واضحة تهدف إلى سد الفجوة بين الإبداع البصري والهندسة البرمجية المتطورة. على مدار أكثر من 10 سنوات، تطورنا لنصبح شريكاً استراتيجياً موثوقاً لكبرى المؤسسات والشركات الناشئة الطموحة في مصر والعالم العربي.'
                 : 'Founded in Alexandria, MWHEBA Agency was established with a singular vision: bridging the gap between high-caliber creative design, software engineering, and precision physical production. Over a decade, we have evolved into a trusted growth partner for leading enterprises.'}
             </p>
-            <p style={{ fontSize: '1rem', lineHeight: '1.8', color: 'var(--text-secondary)', margin: 0 }}>
+            <p className={styles.storyParagraphLast}>
               {isArabic
                 ? 'نؤمن أن النجاح لا يتحقق بالصدفة، بل بالتخطيط الدقيق، وفهم عمق السوق، والتنفيذ الفني الذي لا يرضى بالحلول الوسط.'
                 : 'We believe enduring brand equity is not accidental — it is engineered through disciplined market insights, strategic alignment, and meticulous execution.'}
             </p>
           </div>
 
-          <div className="story-card" style={{ backgroundColor: 'var(--bg-secondary)' }}>
+          <div className={`story-card ${styles.storyCardMuted}`}>
             <span className="section-eyebrow">
               {isArabic ? 'فلسفتنا المؤسسية // برعاية موهبة' : 'OUR PHILOSOPHY // ONE POWERFUL SOLUTION'}
             </span>
-            <h2 className="section-title" style={{ fontSize: '1.5rem', marginBlockEnd: '1.25rem' }}>
+            <h2 className={`section-title ${styles.storyTitle}`}>
               {isArabic
                 ? 'رؤية واحدة، فريق واحد، حل متكامل يحقق النتائج'
                 : 'One Vision. One Team. Measurable Outcomes.'}
             </h2>
-            <p style={{ fontSize: '1rem', lineHeight: '1.8', color: 'var(--text-secondary)', marginBlockEnd: '1.5rem' }}>
+            <p className={styles.storyParagraphSpaced}>
               {isArabic
                 ? 'من الأفكار الجريئة إلى التنفيذ الموثوق — موهبة تتولى المنظومة بالكامل. نوفر على عملائنا تشتت التعامل مع جهات متعددة، عبر دمج فرق الهوية البصرية، هندسة الويب، تصوير الميديا، التسويق الرقمي، والتوريدات والطباعة تحت إدارة موحدة تضمن تناغم الرسالة وسرعة الإنجاز.'
                 : 'From bold ideas to bulletproof execution — MWHEBA handles it all. We eliminate vendor fragmentation by uniting brand architects, full-stack engineers, filmmakers, growth marketers, and merchandise fabricators under unified governance.'}
             </p>
 
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                <CheckIcon size={16} style={{ color: 'var(--status-success)' }} />
+            <ul className={styles.checklist}>
+              <li className={styles.checklistItem}>
+                <CheckIcon size={16} className={styles.statusSuccessIcon} />
                 <span>{isArabic ? 'مسؤولية واحدة وضمان متكامل للمشروع' : 'Single Point of Strategic Accountability'}</span>
               </li>
-              <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                <CheckIcon size={16} style={{ color: 'var(--status-success)' }} />
+              <li className={styles.checklistItem}>
+                <CheckIcon size={16} className={styles.statusSuccessIcon} />
                 <span>{isArabic ? 'التزام حازم بالمواعيد والمواصفات الفنية' : 'Strict Delivery Timelines & Technical Governance'}</span>
               </li>
-              <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                <CheckIcon size={16} style={{ color: 'var(--status-success)' }} />
+              <li className={styles.checklistItem}>
+                <CheckIcon size={16} className={styles.statusSuccessIcon} />
                 <span>{isArabic ? 'تسليم كامل ملفات المصدر وحقوق الملكية' : 'Full Source Code & Master IP Asset Ownership'}</span>
               </li>
             </ul>
@@ -153,8 +154,8 @@ export function AboutView({ locale }: AboutViewProps) {
       </section>
 
       {/* 4. The 6 Core Values */}
-      <section className="container" style={{ paddingBlock: '3rem 5rem' }}>
-        <div className="section-header" style={{ maxWidth: '800px', marginBlockEnd: '3rem' }}>
+      <section className={`container ${styles.paddingBlock3_5}`}>
+        <div className={`section-header ${styles.sectionHeader800}`}>
           <span className="section-eyebrow">
             {isArabic ? 'ثقافة العمل // قيمنا الراسخة' : 'CULTURE & PILLARS // OUR CORE VALUES'}
           </span>
@@ -163,7 +164,7 @@ export function AboutView({ locale }: AboutViewProps) {
               ? 'المبادئ والمعايير التي تقود كل قرار نتخذه'
               : 'The Core Principles Guiding Every Creative & Technical Decision'}
           </h2>
-          <p style={{ fontSize: '1.0625rem', color: 'var(--text-secondary)', marginBlock: '0.75rem 0', lineHeight: 1.7 }}>
+          <p className={styles.sectionLead}>
             {isArabic
               ? 'نؤمن أن أعظم الإنجازات تأتي من التعاون الصادق، والبحث عن الابتكار، والالتزام بأعلى المعايير الأخلاقية والمهنية.'
               : 'We believe the greatest breakthroughs emerge from honest collaboration, relentless innovation, and uncompromising professional integrity.'}
@@ -172,12 +173,12 @@ export function AboutView({ locale }: AboutViewProps) {
 
         <div className="values-grid-6">
           {agencyValues.map((val, idx) => (
-            <div key={idx} className="value-card" style={{ boxShadow: 'var(--shadow-card)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '1rem' }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--brand-accent)', letterSpacing: '0.04em' }}>
+            <div key={idx} className={`value-card ${styles.valueCardShadow}`}>
+              <div className={styles.valueCardHeader}>
+                <span className={styles.valueCardIndex}>
                   0{idx + 1} // {val.titleEn.toUpperCase()}
                 </span>
-                <span style={{ color: 'var(--brand-primary)' }}>
+                <span className={styles.valueCardIcon}>
                   <AwardIcon size={18} />
                 </span>
               </div>
@@ -191,7 +192,7 @@ export function AboutView({ locale }: AboutViewProps) {
       {/* 5. Enterprise Trust & 22 Client Logos */}
       <section className="clients-section">
         <div className="container">
-          <div className="section-header" style={{ textAlign: 'center', maxWidth: '800px', marginInline: 'auto' }}>
+          <div className={`section-header ${styles.centeredHeader}`}>
             <span className="section-eyebrow">
               {isArabic ? 'شركاء النجاح // ثقة المؤسسات' : 'ENTERPRISE TRUST // CLIENTS WE’VE EMPOWERED'}
             </span>
@@ -200,14 +201,14 @@ export function AboutView({ locale }: AboutViewProps) {
                 ? 'من الشركات الناشئة الطموحة إلى العلامات التجارية الكبرى — الجميع يثق بـ موهبة'
                 : 'From Ambitious Startups to Industry Leaders — Trusted by Brands'}
             </h2>
-            <p style={{ fontSize: '1rem', color: 'var(--text-secondary)', marginBlock: '0.75rem 0', lineHeight: 1.7 }}>
+            <p className={styles.sectionLeadCompact}>
               {isArabic
                 ? 'أكثر من 100 علامة تجارية وكيان تجاري اعتمدت على موهبة في بناء هويتها، وتطوير منصاتها، وتوريد هداياها ومطبوعاتها.'
                 : 'Over 100 forward-thinking enterprises and institutions rely on MWHEBA for authoritative branding and engineering.'}
             </p>
           </div>
 
-          <div className="clients-grid-22" style={{ marginBlockStart: '3rem' }}>
+          <div className={`clients-grid-22 ${styles.marginBlockStart3}`}>
             {agencyClients.map((client) => (
               <div
                 key={client.id}
@@ -230,7 +231,7 @@ export function AboutView({ locale }: AboutViewProps) {
       </section>
 
       {/* 6. Conversion CTA Banner */}
-      <div className="container" style={{ paddingBlock: '4rem 5rem' }}>
+      <div className={`container ${styles.paddingBlock4_5}`}>
         <section className="cta-banner-section">
           <div className="cta-banner-inner">
             <h2 className="cta-banner-title">
@@ -246,11 +247,7 @@ export function AboutView({ locale }: AboutViewProps) {
             <div className="cta-banner-actions">
               <Link
                 href={isArabic ? '/ar/contact' : '/en/contact'}
-                className="btn-primary btn-lg"
-                style={{
-                  backgroundColor: 'var(--brand-primary-light)',
-                  borderColor: 'var(--brand-primary-light)',
-                }}
+                className={`btn-primary btn-lg ${styles.ctaLightBtn}`}
               >
                 <span>{isArabic ? 'تواصل مع فريقنا الآن' : 'Connect With Our Directors'}</span>
                 <ArrowIcon size={16} />

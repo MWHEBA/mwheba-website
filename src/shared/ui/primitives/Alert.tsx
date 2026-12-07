@@ -1,4 +1,5 @@
 import React, { type HTMLAttributes } from 'react';
+import styles from './primitives.module.css';
 
 export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
   variant?: 'info' | 'success' | 'warning' | 'error';
@@ -22,11 +23,11 @@ export function Alert({
   return (
     <div className={combinedClass} role={resolvedRole} {...props}>
       {title && (
-        <div style={{ fontWeight: 600, marginBlockEnd: '0.25rem' }}>
+        <div className={styles.alertTitle}>
           {title}
         </div>
       )}
-      <div style={{ fontSize: '0.9375rem', lineHeight: '1.5' }}>
+      <div className={styles.alertBody}>
         {children}
       </div>
     </div>

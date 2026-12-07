@@ -1,0 +1,465 @@
+.section {
+  padding-block: 5rem 6rem;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.sectionPrimary {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.sectionSecondary {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.sectionSurface {
+  background-color: var(--bg-surface);
+  color: var(--brand-primary-dark);
+}
+
+.sectionDark {
+  background-color: var(--bg-dark);
+  color: var(--text-inverted);
+}
+
+.sectionCompact {
+  padding-block: 4rem 5rem;
+}
+
+.sectionStats {
+  padding-block: 4.5rem 5rem;
+}
+
+.heroSection {
+  padding-block: 4.5rem 6rem;
+}
+
+.ctaSection {
+  text-align: center;
+}
+
+.containerNarrow {
+  max-width: 800px;
+}
+
+.containerForm {
+  max-width: 650px;
+}
+
+.containerHero {
+  max-width: 1000px;
+  text-align: center;
+}
+
+.textCenter {
+  text-align: center;
+}
+
+.headerCentered {
+  text-align: center;
+  margin-bottom: 3.5rem;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.headerCenteredCompact {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.headerCenteredForm {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.headerLeft {
+  margin-bottom: 3rem;
+  max-width: 650px;
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.eyebrowInverted {
+  color: var(--text-inverted-muted);
+  margin-bottom: 0.75rem;
+}
+
+.eyebrowLight {
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+.heroBadge {
+  display: inline-block;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+  background-color: var(--status-info-bg);
+  color: var(--brand-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-bottom: 1.25rem;
+}
+
+.heroBadgeDark {
+  background-color: var(--surface-inverted-subtle);
+  color: var(--text-inverted);
+}
+
+.heroTitle {
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 0 0 1.5rem;
+  color: var(--brand-primary-dark);
+}
+
+.heroTitleDark {
+  color: var(--text-inverted);
+}
+
+.heroSubtitle {
+  font-size: 1.125rem;
+  line-height: 1.8;
+  color: var(--text-secondary);
+  max-width: 750px;
+  margin: 0 auto 2.5rem;
+}
+
+.heroSubtitleDark {
+  color: var(--text-inverted-muted);
+}
+
+.sectionTitle {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin: 0 0 1rem;
+}
+
+.sectionTitleTight {
+  margin-bottom: 0.75rem;
+}
+
+.sectionTitleSm {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  margin-bottom: 0.75rem;
+}
+
+.sectionTitleLogos {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin: 0 0 2.5rem;
+}
+
+.sectionTitleStats {
+  text-align: center;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin-bottom: 3rem;
+}
+
+.sectionSubtitle {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin: 0;
+}
+
+.sectionSubtitleSm {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.ctaRow {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.ctaPrimary {
+  font-weight: 700;
+  text-decoration: none;
+  background-color: var(--brand-primary);
+}
+
+.ctaPrimaryDark {
+  background-color: var(--brand-primary-light);
+}
+
+.ctaSecondary {
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+
+.ctaSecondaryDark {
+  color: var(--text-inverted);
+  border-color: var(--border-inverted-subtle);
+}
+
+.gridServices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+}
+
+.serviceCard {
+  background-color: var(--bg-surface);
+  padding: 2rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.serviceNum {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background-color: var(--status-info-bg);
+  color: var(--brand-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  margin-bottom: 1.25rem;
+  font-size: 1.125rem;
+}
+
+.serviceTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin: 0 0 0.75rem;
+}
+
+.serviceDesc {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin: 0;
+}
+
+.serviceLinkWrap {
+  margin-top: 1.5rem;
+}
+
+.serviceLink {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--brand-primary);
+  text-decoration: none;
+}
+
+.gridProjects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2rem;
+}
+
+.projectCard {
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.projectMedia {
+  height: 200px;
+  background-color: var(--bg-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.projectImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.projectBody {
+  padding: 1.5rem;
+}
+
+.projectCategory {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--brand-accent);
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.projectTitle {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin: 0 0 0.5rem;
+}
+
+.projectSummary {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.logosRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  justify-content: center;
+  align-items: center;
+}
+
+.logoPill {
+  padding: 1rem 1.75rem;
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 2rem;
+  text-align: center;
+}
+
+.statItem {
+  padding: 1.5rem;
+}
+
+.statValue {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+}
+
+.statLabel {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.25rem;
+}
+
+.statDesc {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.faqList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.faqItem {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 1.25rem 1.5rem;
+  cursor: pointer;
+}
+
+.faqQuestion {
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  font-size: 1rem;
+  outline: none;
+}
+
+.faqAnswer {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  margin: 0.75rem 0 0;
+}
+
+.ctaTitle {
+  font-size: clamp(1.85rem, 3.5vw, 2.75rem);
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin: 0 0 1rem;
+  line-height: 1.2;
+}
+
+.ctaTitleDark {
+  color: var(--text-inverted);
+}
+
+.ctaDesc {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  max-width: 650px;
+  margin: 0 auto 2.5rem;
+}
+
+.ctaDescDark {
+  color: var(--text-inverted-muted);
+}
+
+.formCard {
+  background-color: var(--bg-surface);
+  padding: 2rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-card);
+}
+
+.formStack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.formLabel {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--brand-primary-dark);
+  margin-bottom: 0.35rem;
+}
+
+.formInput {
+  width: 100%;
+  padding: 0.625rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-muted);
+  box-sizing: border-box;
+}
+
+.formSubmitBtn {
+  width: 100%;
+  font-weight: 700;
+  opacity: 0.7;
+  cursor: not-allowed;
+}

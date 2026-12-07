@@ -8,6 +8,7 @@ import { StoreView } from '@/themes/active';
 import { isValidLocale, type Locale } from '@/shared/lib/i18n';
 import { buildBilingualMetadata } from '@/shared/lib/seo';
 import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
+import styles from '../storefront.module.css';
 
 interface StorePageProps {
   params: Promise<{ locale: string }>;
@@ -54,7 +55,7 @@ export default async function StorePage({ params, searchParams }: StorePageProps
   if (!isValidLocale(locale)) notFound();
 
   const loading = (
-    <p className="container" style={{ paddingBlock: '3.5rem 6rem' }} role="status">
+    <p className={`container ${styles.storeLoading}`} role="status">
       {locale === 'ar' ? 'جارٍ تحميل المتجر…' : 'Loading the store…'}
     </p>
   );

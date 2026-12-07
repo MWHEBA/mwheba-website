@@ -1,0 +1,186 @@
+/* ==========================================================================
+   MWHEBA 2.0 | Bank Transfer Receipt Upload Form CSS Module
+   - Uses shared :root tokens from core.css
+   ========================================================================== */
+
+.root {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  padding: 1.5rem;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.75rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+}
+
+.subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.bankCard {
+  padding: 1rem;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  margin-bottom: 1.5rem;
+}
+
+.bankCardHeading {
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin-bottom: 0.5rem;
+}
+
+.bankGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.bankFieldLabel {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  display: block;
+}
+
+.bankFieldValue {
+  color: var(--text-primary);
+}
+
+.bankFieldMono {
+  color: var(--text-primary);
+  font-family: monospace;
+}
+
+.bankInstructions {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 0.5rem;
+}
+
+.bankPendingCopy {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.bankPendingHeading {
+  font-weight: 600;
+  color: var(--brand-primary-dark);
+  margin-bottom: 0.25rem;
+}
+
+.feedback {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1.25rem;
+  font-size: 0.875rem;
+  border: 1px solid var(--border-default);
+}
+
+.feedbackSuccess {
+  border-color: var(--status-success);
+  background-color: var(--status-success-bg);
+  color: var(--status-success);
+}
+
+.feedbackError {
+  border-color: var(--status-error);
+  background-color: var(--status-error-bg);
+  color: var(--status-error);
+}
+
+.submittedBox {
+  padding: 1.5rem;
+  background-color: var(--status-info-bg);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--brand-primary);
+  text-align: center;
+}
+
+.submittedHeading {
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin-bottom: 0.5rem;
+}
+
+.submittedText {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.fieldGroup {
+  margin-bottom: 1rem;
+}
+
+.fieldGroupLarge {
+  margin-bottom: 1.5rem;
+}
+
+.fieldLabel {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.input {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+  box-sizing: border-box;
+}
+
+.fileInput {
+  width: 100%;
+  padding: 0.5rem 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.fieldHint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.submitBtn {
+  width: 100%;
+  padding: 0.85rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--brand-primary);
+  color: var(--text-inverted);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  border: none;
+  cursor: pointer;
+}
+
+.submitBtn:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}

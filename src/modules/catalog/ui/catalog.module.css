@@ -1,0 +1,232 @@
+.listingContainer {
+  padding-block: 3.5rem 6rem;
+}
+
+.listingHeader {
+  margin-bottom: 2.5rem;
+}
+
+.listingTitle {
+  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin-block: 0 1rem;
+}
+
+.filterBox {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+  padding: 1rem;
+  background-color: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+}
+
+.filterLabel {
+  font-weight: 700;
+  margin-block: 0 0.5rem;
+}
+
+.filterList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.searchLabel {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.searchRow {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.searchInput {
+  width: min(100%, 22rem);
+}
+
+.resultsCount {
+  color: var(--text-secondary);
+  margin-block: 0 1rem;
+}
+
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1.5rem;
+}
+
+.productCard {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: var(--shadow-subtle);
+}
+
+.productThumbWrap {
+  aspect-ratio: 4 / 3;
+  background-color: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.productThumb {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.productTitle {
+  font-size: 1.125rem;
+  color: var(--brand-primary-dark);
+  margin-block: 0 0.5rem;
+}
+
+.productDesc {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.productFooter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 1rem;
+}
+
+.unitPriceNote {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.paginationNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 2rem;
+}
+
+.detailContainer {
+  padding-block: 3.5rem 6rem;
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+  gap: 2.5rem;
+  margin-top: 1.5rem;
+}
+
+.detailMediaStage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  background-color: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.detailMediaImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.thumbList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin-block: 0.75rem 0;
+  padding: 0;
+}
+
+.thumbBtn {
+  padding: 0.125rem;
+}
+
+.thumbBtnActive {
+  border-color: var(--brand-primary);
+}
+
+.thumbImg {
+  object-fit: contain;
+}
+
+.detailInfo {
+  max-width: 42rem;
+}
+
+.detailTitle {
+  margin-block: 0 0.75rem;
+}
+
+.detailDesc {
+  white-space: pre-line;
+}
+
+.detailFieldset {
+  display: grid;
+  gap: 1rem;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.detailFieldLabel {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.detailPriceLine {
+  margin-block: 0 0.25rem;
+}
+
+.detailSkuLine {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.detailQtyInput {
+  max-width: 10rem;
+}
+
+.artworkFieldset {
+  display: grid;
+  gap: 0.75rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  margin: 0;
+  padding: 0.75rem;
+}
+
+.artworkFeeLine {
+  margin: 0;
+}

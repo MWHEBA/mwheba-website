@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useCart } from '../context/CartContext';
+import styles from './cartCheckout.module.css';
 
 interface CartButtonProps {
   locale: string;
@@ -15,18 +16,8 @@ export function CartButton({ locale }: CartButtonProps) {
     <button
       type="button"
       onClick={openCart}
-      className="btn-outline"
+      className={`btn-outline ${styles.cartButton}`}
       aria-label={isArabic ? `عرض سلة الطلبات (${totalCount} قطع)` : `View Cart (${totalCount} units)`}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '0.5rem',
-        padding: '0.45rem 0.85rem',
-        fontSize: '0.875rem',
-        fontWeight: 600,
-        position: 'relative',
-        cursor: 'pointer',
-      }}
     >
       <svg
         width="16"
@@ -46,22 +37,7 @@ export function CartButton({ locale }: CartButtonProps) {
 
       <span>{isArabic ? 'السلة' : 'Cart'}</span>
 
-      <span
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          minWidth: '20px',
-          height: '20px',
-          paddingInline: '0.35rem',
-          backgroundColor: 'var(--brand-primary)',
-          color: 'var(--text-inverted)',
-          borderRadius: 'var(--radius-full)',
-          fontSize: '0.75rem',
-          fontWeight: 700,
-          lineHeight: 1,
-        }}
-      >
+      <span className={styles.cartBadge}>
         {totalCount}
       </span>
     </button>

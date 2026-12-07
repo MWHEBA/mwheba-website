@@ -17,6 +17,7 @@ import {
 } from '@/shared/ui/icons';
 import { legacyServicesData } from '@/scripts/migration/data/legacyServices';
 import { agencyWorkflow } from '@/shared/data/agencyData';
+import styles from '../storefront.module.css';
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -87,7 +88,7 @@ export default async function ServicesHubPage({
     <div className="services-hub-wrapper">
       {/* 1. Header Banner */}
       <section className="service-detail-hero">
-        <div className="container" style={{ maxWidth: '980px', marginInline: 'auto' }}>
+        <div className={`container ${styles.containerNarrow980}`}>
           <nav aria-label="Breadcrumb">
             <ol className="breadcrumbs">
               <li className="breadcrumbs-item">
@@ -140,8 +141,8 @@ export default async function ServicesHubPage({
       </section>
 
       {/* 2. Core 6 Services Showcase */}
-      <section className="container" style={{ paddingBlock: '5rem 4rem' }}>
-        <div className="section-header" style={{ maxWidth: '800px', marginBlockEnd: '3.5rem' }}>
+      <section className={`container ${styles.servicesSection}`}>
+        <div className={`section-header ${styles.servicesHeader}`}>
           <span className="section-eyebrow">
             {isArabic ? 'التخصصات الست // مسارات العمل' : 'THE 6 DISCIPLINES // WORK TRACKS'}
           </span>
@@ -161,7 +162,7 @@ export default async function ServicesHubPage({
               : `/en/services/${service.slug}`;
 
             return (
-              <div key={service.slug} className="service-card" style={{ display: 'flex', flexDirection: 'column' }}>
+              <div key={service.slug} className={`service-card ${styles.serviceCardCol}`}>
                 <div className="service-card-header">
                   <div className="service-card-icon">
                     {renderServiceIcon(service.category)}
@@ -175,24 +176,14 @@ export default async function ServicesHubPage({
                 <h4 className="service-card-subtitle">{content.subtitle}</h4>
                 <p className="service-card-desc">{content.summary}</p>
 
-                <div style={{ marginBlockEnd: '1.25rem' }}>
-                  <span
-                    style={{
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.04em',
-                      color: 'var(--text-muted)',
-                      display: 'block',
-                      marginBlockEnd: '0.75rem',
-                    }}
-                  >
+                <div className={styles.serviceGroupMb125}>
+                  <span className={styles.serviceGroupLabel}>
                     {isArabic ? 'أبرز محاور التنفيذ:' : 'Key Capabilities:'}
                   </span>
                   <ul className="service-card-features">
                     {content.features.slice(0, 4).map((feat, fIdx) => (
                       <li key={fIdx} className="service-card-feature-item">
-                        <span style={{ color: 'var(--status-success)', flexShrink: 0, marginTop: '2px' }}>
+                        <span className={styles.serviceCheckIcon}>
                           <CheckIcon size={14} />
                         </span>
                         <span>{feat}</span>
@@ -201,21 +192,11 @@ export default async function ServicesHubPage({
                   </ul>
                 </div>
 
-                <div style={{ marginBlockEnd: '1.5rem' }}>
-                  <span
-                    style={{
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.04em',
-                      color: 'var(--text-muted)',
-                      display: 'block',
-                      marginBlockEnd: '0.5rem',
-                    }}
-                  >
+                <div className={styles.serviceGroupMb15}>
+                  <span className={styles.serviceGroupLabelCompact}>
                     {isArabic ? 'المخرجات المعيارية:' : 'Standard Deliverables:'}
                   </span>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem' }}>
+                  <div className={styles.deliverablesWrap}>
                     {content.deliverables.map((deliv, dIdx) => (
                       <span key={dIdx} className="badge badge-neutral">
                         {deliv}
@@ -224,7 +205,7 @@ export default async function ServicesHubPage({
                   </div>
                 </div>
 
-                <div style={{ marginBlockStart: 'auto', display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+                <div className={styles.serviceCardFooter}>
                   <Link href={detailHref} className="btn-primary btn-sm">
                     <span>{isArabic ? 'استكشف تفاصيل الخدمة' : 'Service Details'}</span>
                     <ArrowIcon size={14} />
@@ -246,7 +227,7 @@ export default async function ServicesHubPage({
       </section>
 
       {/* 3. Methodology & Workflow */}
-      <section className="workflow-section" style={{ backgroundColor: 'var(--bg-secondary)', borderBlock: '1px solid var(--border-default)' }}>
+      <section className={`workflow-section ${styles.workflowMuted}`}>
         <div className="container">
           <div className="section-header">
             <span className="section-eyebrow">
@@ -276,7 +257,7 @@ export default async function ServicesHubPage({
       </section>
 
       {/* 4. High-Impact CTA Banner */}
-      <div className="container" style={{ paddingBlock: '3rem 5rem' }}>
+      <div className={`container ${styles.ctaWrap3_5}`}>
         <section className="cta-banner-section">
           <div className="cta-banner-inner">
             <h2 className="cta-banner-title">
@@ -292,11 +273,7 @@ export default async function ServicesHubPage({
             <div className="cta-banner-actions">
               <Link
                 href={isArabic ? '/ar/contact' : '/en/contact'}
-                className="btn-primary btn-lg"
-                style={{
-                  backgroundColor: 'var(--brand-primary-light)',
-                  borderColor: 'var(--brand-primary-light)',
-                }}
+                className={`btn-primary btn-lg ${styles.ctaLightBtn}`}
               >
                 <span>{isArabic ? 'تواصل مع فريقنا الآن' : 'Schedule Consultation'}</span>
                 <ArrowIcon size={16} />

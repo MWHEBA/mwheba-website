@@ -1,4 +1,5 @@
 import React, { forwardRef, type ButtonHTMLAttributes } from 'react';
+import styles from './primitives.module.css';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'accent' | 'outline' | 'ghost';
@@ -38,19 +39,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {...props}
     >
       {loading ? (
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span
-            style={{
-              display: 'inline-block',
-              width: '1em',
-              height: '1em',
-              border: '2px solid currentColor',
-              borderInlineEndColor: 'transparent',
-              borderRadius: '50%',
-              animation: 'spin 0.75s linear infinite',
-            }}
-            aria-hidden="true"
-          />
+        <span className={styles.buttonLoading}>
+          <span className={styles.buttonSpinner} aria-hidden="true" />
           <span>{loadingText || children}</span>
         </span>
       ) : (

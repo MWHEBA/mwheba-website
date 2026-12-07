@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import styles from './views.module.css';
 import type { Locale } from '@/shared/lib/i18n';
 import {
   BrandingIcon,
@@ -64,7 +65,7 @@ export function HomeView({ locale }: HomeViewProps) {
     <div className="home-page-container">
       {/* 1. Studio Editorial Hero Section */}
       <section className="hero" id="top">
-        <div className="container" style={{ width: '100%' }}>
+        <div className={`container ${styles.fullWidth}`}>
           <div className="hero-copy">
             <div
               className="eyebrow reveal-on-scroll"
@@ -136,7 +137,7 @@ export function HomeView({ locale }: HomeViewProps) {
             data-aos="reveal-anim-left"
             data-aos-delay="300"
           >
-            <span>MWHEBA<span style={{ color: 'var(--color-brand-red)' }}>.</span></span>
+            <span>MWHEBA<span className={styles.brandDot}>.</span></span>
           </div>
           <div
             className="object mug reveal-on-scroll"
@@ -157,7 +158,7 @@ export function HomeView({ locale }: HomeViewProps) {
             data-aos="fade-up-sm"
             data-aos-delay="750"
           >
-            <CheckIcon size={13} style={{ display: 'inline-block', verticalAlign: 'middle', color: 'var(--color-brand-red)' }} />{' '}
+            <CheckIcon size={13} className={styles.inlineRedCheck} />{' '}
             {isArabic ? 'مخصصة لهوية شركتك' : 'MADE FOR YOUR BRAND'}
           </div>
           <div
@@ -209,7 +210,7 @@ export function HomeView({ locale }: HomeViewProps) {
                 text={isArabic ? 'اجعلها لا تُنسى.' : 'MAKE IT UNFORGETTABLE.'}
               />
             </div>
-            <p className="reveal-on-scroll" style={{ transitionDelay: '0.2s' }}>
+            <p className={`reveal-on-scroll ${styles.revealDelay200}`}>
               {isArabic
                 ? 'سواء كنت تبني هوية علامتك التجارية أو تضعها في أيدي عملائك، نمنحك تجربة استثنائية متكاملة.'
                 : 'Whether you are building a brand or putting it in someone’s hands, we make the entire experience feel considered.'}
@@ -242,8 +243,8 @@ export function HomeView({ locale }: HomeViewProps) {
       </section>
 
       {/* 5. The Objects / Curated B2B Products */}
-      <section className="section" id="products" style={{ paddingTop: '35px' }}>
-        <div className="container" style={{ maxWidth: '1550px' }}>
+      <section className={`section ${styles.productsSection}`} id="products">
+        <div className={`container ${styles.containerWide}`}>
           <div className="section-heading reveal-on-scroll">
             <div>
               <span className="section-number">{isArabic ? '03 / المنتجات المختارة' : '03 / THE OBJECTS'}</span>
@@ -255,7 +256,7 @@ export function HomeView({ locale }: HomeViewProps) {
                 text={isArabic ? 'تصميم متقن. بين يديك.' : 'GOOD DESIGN. IN YOUR HANDS.'}
               />
             </div>
-            <p className="reveal-on-scroll" style={{ transitionDelay: '0.2s' }}>
+            <p className={`reveal-on-scroll ${styles.revealDelay200}`}>
               {isArabic
                 ? 'نماذج منتقاة من هدايا ومطبوعات الشركات. حدد الكمية المناسبة وأضفها لطلب عرض السعر.'
                 : 'Explore a curated starting point. Choose quantities, build your shortlist and request a tailored corporate quote.'}
@@ -289,7 +290,7 @@ export function HomeView({ locale }: HomeViewProps) {
             />
           </div>
 
-          <p style={{ color: 'var(--muted)', fontSize: '11px', marginTop: '20px' }}>
+          <p className={styles.disclaimerNote}>
             {isArabic
               ? 'الصور تمثل نماذج استرشادية. تتوفر خيارات التشطيب وتطريز الهوية والأسعار النهائية عند طلب عرض السعر.'
               : 'Visuals are illustrative references. Product availability, finishes, branding methods and prices are confirmed during quotation.'}
@@ -305,7 +306,7 @@ export function HomeView({ locale }: HomeViewProps) {
       </section>
 
       {/* 7. Key Metrics Strip */}
-      <div className="container" style={{ marginBlockEnd: '5rem' }}>
+      <div className={`container ${styles.marginBlockEnd5}`}>
         <div className="metrics-grid">
           {agencyStats.map((stat, idx) => {
             const numMatch = stat.value.match(/\d+/);
@@ -332,25 +333,17 @@ export function HomeView({ locale }: HomeViewProps) {
       </div>
 
       {/* 8. Core Services Grid */}
-      <section id="capabilities" className="container" style={{ marginBlockEnd: '6rem' }}>
+      <section id="capabilities" className={`container ${styles.marginBlockEnd6}`}>
         <div className="section-header reveal-on-scroll" data-aos="reveal-anim-up">
           <Eyebrow>
             {isArabic ? '05 / مجالات العمل الرئيسية' : '05 / CORE CAPABILITIES'}
           </Eyebrow>
-          <h2 className="section-title" style={{ marginBlockStart: '0.75rem' }}>
+          <h2 className={`section-title ${styles.marginBlockStart075}`}>
             {isArabic
               ? 'حلول مؤسسية متكاملة للعلامات التجارية'
               : 'Integrated Enterprise Solutions'}
           </h2>
-          <p
-            style={{
-              fontSize: '1.0625rem',
-              color: 'var(--text-secondary)',
-              maxWidth: '680px',
-              marginBlock: '0.75rem 0',
-              lineHeight: 1.7,
-            }}
-          >
+          <p className={styles.sectionLeadNarrow}>
             {isArabic
               ? 'منظومة خدمات تجمع بين الفكر الاستراتيجي، التصميم الإبداعي، التقنيات الحديثة، والإنتاج الملموس تحت سقف واحد.'
               : 'A unified ecosystem uniting strategic thinking, creative design, modern technology, and tangible production under one roof.'}
@@ -403,7 +396,7 @@ export function HomeView({ locale }: HomeViewProps) {
                   {(isArabic ? service.featuresAr : service.featuresEn).map(
                     (feat, fIdx) => (
                       <li key={fIdx} className="service-card-feature-item">
-                        <span style={{ color: 'var(--status-success)', flexShrink: 0, marginTop: '2px' }}>
+                        <span className={styles.serviceFeatureCheck}>
                           <CheckIcon size={14} />
                         </span>
                         <span>{feat}</span>
@@ -433,7 +426,7 @@ export function HomeView({ locale }: HomeViewProps) {
       {/* 9. Enterprise Client Logos Wall */}
       <section className="clients-section">
         <div className="container">
-          <div className="section-header reveal-on-scroll" data-aos="fade-up-sm" style={{ textAlign: 'center', maxWidth: '800px', marginInline: 'auto' }}>
+          <div className={`section-header reveal-on-scroll ${styles.centeredHeader}`} data-aos="fade-up-sm">
             <span className="section-eyebrow">
               {isArabic ? 'شركاء النجاح // ثقة المؤسسات' : 'ENTERPRISE TRUST // CLIENTS WE’VE EMPOWERED'}
             </span>
@@ -442,21 +435,14 @@ export function HomeView({ locale }: HomeViewProps) {
                 ? 'من الشركات الناشئة الطموحة إلى العلامات الكبرى — الجميع يثق بـ موهبة'
                 : 'From Ambitious Startups to Industry Leaders — Trusted by Brands'}
             </h2>
-            <p
-              style={{
-                fontSize: '1rem',
-                color: 'var(--text-secondary)',
-                marginBlock: '0.75rem 0',
-                lineHeight: 1.7,
-              }}
-            >
+            <p className={styles.sectionLeadCompact}>
               {isArabic
                 ? 'أكثر من 100 علامة تجارية وكيان تجاري اعتمدت على موهبة في تطوير حضورها وتوريد هداياها ومطبوعاتها.'
                 : 'Over 100 enterprises and forward-thinking brands rely on MWHEBA for branding, engineering, and merchandise.'}
             </p>
           </div>
 
-          <div className="clients-grid-22" style={{ marginBlockStart: '3rem' }}>
+          <div className={`clients-grid-22 ${styles.marginBlockStart3}`}>
             {agencyClients.map((client, cIdx) => (
               <div
                 key={client.id}
@@ -484,7 +470,7 @@ export function HomeView({ locale }: HomeViewProps) {
       <SelectedWorkSection locale={locale} />
 
       {/* 11. Section 06 / Studio Process Workflow */}
-      <section className="section" id="process" style={{ backgroundColor: 'var(--bg-surface)', padding: 'clamp(70px, 7vw, 110px) 0' }}>
+      <section className={`section ${styles.processSection}`} id="process">
         <div className="container">
           <div className="section-heading reveal-on-scroll">
             <div>
@@ -499,21 +485,20 @@ export function HomeView({ locale }: HomeViewProps) {
                 text={isArabic ? 'خطوات مدروسة. ونتائج استثنائية.' : 'SIMPLE PROCESS. SERIOUS IMPACT.'}
               />
             </div>
-            <p className="reveal-on-scroll" style={{ transitionDelay: '0.2s' }}>
+            <p className={`reveal-on-scroll ${styles.revealDelay200}`}>
               {isArabic
                 ? 'من الأفكار الجريئة إلى التنفيذ الموثوق — نتبع منهجية هندسية واضحة تضمن تسليم المشاريع بدقة متناهية.'
                 : 'From ambitious ideas to reliable delivery — our engineering rigor ensures projects launch on time and on spec.'}
             </p>
           </div>
 
-          <div className="process">
+          <div className={`process ${styles.processStagger}`}>
             {agencyWorkflow.map((flow, fIdx) => (
               <div
                 key={flow.step}
                 className="step reveal-on-scroll"
                 data-aos="reveal-anim-up"
                 data-aos-delay={(fIdx + 1) * 120}
-                style={{ transitionDelay: `${fIdx * 0.1}s` }}
               >
                 <span>{flow.step} / {isArabic ? flow.titleAr : flow.titleEn}</span>
                 <h3>{isArabic ? flow.titleAr : flow.titleEn}</h3>
@@ -525,7 +510,7 @@ export function HomeView({ locale }: HomeViewProps) {
       </section>
 
       {/* 12. Corporate Values */}
-      <section className="container" style={{ marginBlockEnd: '5rem', marginBlockStart: '4rem' }}>
+      <section className={`container ${styles.marginBlock5And4}`}>
         <div className="section-header reveal-on-scroll" data-aos="fade-up-sm">
           <span className="section-eyebrow">
             {isArabic ? 'ثقافة موهبة // قيمنا الراسخة' : 'AGENCY CULTURE // CORE VALUES'}
@@ -541,14 +526,13 @@ export function HomeView({ locale }: HomeViewProps) {
           />
         </div>
 
-        <div className="values-grid-4">
+        <div className={`values-grid-4 ${styles.valuesStagger}`}>
           {agencyValues.map((val, idx) => (
             <div
               key={idx}
               className="value-card reveal-on-scroll"
               data-aos="fade-up-sm"
               data-aos-delay={((idx % 4) + 1) * 100}
-              style={{ transitionDelay: `${(idx % 4) * 0.08}s` }}
             >
               <h3 className="value-title">
                 {isArabic ? val.titleAr : val.titleEn}

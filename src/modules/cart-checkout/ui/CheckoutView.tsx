@@ -11,6 +11,7 @@ import { CustomerSignInForm, type CustomerCheckoutSession } from '@/modules/iden
 import accountStyles from '@/modules/identity/ui/account.module.css';
 import type { CheckoutQuote } from '@/modules/orders/services/checkoutQuote';
 import type { Locale } from '@/shared/lib/i18n';
+import styles from './cartCheckout.module.css';
 
 interface CheckoutViewProps {
   locale: Locale;
@@ -424,132 +425,91 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
     );
     const bankDetails = placedOrder.bankDetails;
     return (
-      <div className="container" style={{ paddingBlock: '5rem 7rem', maxWidth: '740px', textAlign: 'center' }}>
-        <div
-          style={{
-            width: '72px',
-            height: '72px',
-            borderRadius: 'var(--radius-full)',
-            backgroundColor: 'var(--status-success-bg)',
-            color: 'var(--status-success)',
-            fontSize: '2rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            margin: '0 auto 1.5rem',
-            border: '2px solid var(--status-success)',
-          }}
-        >
+      <div className={`container ${styles.confirmContainer}`}>
+        <div className={styles.confirmIcon}>
           ✓
         </div>
 
-        <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--brand-primary-dark)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+        <span className={styles.confirmEyebrow}>
           {isArabic ? 'تم اعتماد وتأكيد أمر الشراء المؤسسي بنجاح' : 'Corporate Order Placed Successfully'}
         </span>
 
-        <h1 ref={confirmationHeading} tabIndex={-1} style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--brand-primary-dark)', margin: '0.5rem 0 1rem' }}>
+        <h1 ref={confirmationHeading} tabIndex={-1} className={styles.confirmTitle}>
           {placedOrder.orderNumber}
         </h1>
 
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9375rem', lineHeight: 1.7, marginBottom: '2rem' }}>
+        <p className={styles.confirmDesc}>
           {isArabic
             ? 'تم حفظ وتسجيل تفاصيل طلبكم وتجميد الأسعار ورسوم الطباعة بدقة داخل النظام، وربط ملفات الشعار المرفقة بالطلب.'
             : 'Your order snapshot, pricing, customization fees, and uploaded assets have been securely frozen in the database.'}
         </p>
 
-        <div
-          style={{
-            padding: '1.5rem',
-            borderRadius: 'var(--radius-sm)',
-            backgroundColor: 'var(--bg-secondary)',
-            border: '1px solid var(--border-default)',
-            marginBottom: '2rem',
-            textAlign: isArabic ? 'right' : 'left',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-            <span style={{ color: 'var(--text-muted)' }}>{isArabic ? 'رقم الطلب الرسمي:' : 'Order Number:'}</span>
-            <span style={{ fontWeight: 700, color: 'var(--brand-primary-dark)' }}>{placedOrder.orderNumber}</span>
+        <div className={styles.confirmCard}>
+          <div className={styles.confirmRow}>
+            <span className={styles.confirmLabel}>{isArabic ? 'رقم الطلب الرسمي:' : 'Order Number:'}</span>
+            <span className={styles.confirmValStrong}>{placedOrder.orderNumber}</span>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-            <span style={{ color: 'var(--text-muted)' }}>{isArabic ? 'الجهة المتعاقدة:' : 'Corporate Entity:'}</span>
-            <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{companyName}</span>
+          <div className={styles.confirmRow}>
+            <span className={styles.confirmLabel}>{isArabic ? 'الجهة المتعاقدة:' : 'Corporate Entity:'}</span>
+            <span className={styles.confirmValBold}>{companyName}</span>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-            <span style={{ color: 'var(--text-muted)' }}>{isArabic ? 'طريقة الاستلام:' : 'Fulfillment:'}</span>
-            <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
+          <div className={styles.confirmRow}>
+            <span className={styles.confirmLabel}>{isArabic ? 'طريقة الاستلام:' : 'Fulfillment:'}</span>
+            <span className={styles.confirmValBold}>
               {fulfillmentLabel}
               {placedOrder.shippingCity && ` (${placedOrder.shippingCity})`}
             </span>
           </div>
           {placedOrder.fulfillment && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-              <span style={{ color: 'var(--text-muted)' }}>{isArabic ? 'رسوم الاستلام:' : 'Fulfillment fee:'}</span>
+            <div className={styles.confirmRow}>
+              <span className={styles.confirmLabel}>{isArabic ? 'رسوم الاستلام:' : 'Fulfillment fee:'}</span>
               <span>{formatAmount(placedOrder.fulfillment.amount)}</span>
             </div>
           )}
           {pickup && (
-            <div style={{ marginBottom: '0.75rem', whiteSpace: 'pre-line' }}>
+            <div className={styles.confirmPickup}>
               <p>{pickup.address[locale]}</p>
               <p>{pickup.instructions[locale]}</p>
             </div>
           )}
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-            <span style={{ color: 'var(--text-muted)' }}>{isArabic ? 'طريقة السداد:' : 'Payment Method:'}</span>
-            <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
+          <div className={styles.confirmRow}>
+            <span className={styles.confirmLabel}>{isArabic ? 'طريقة السداد:' : 'Payment Method:'}</span>
+            <span className={styles.confirmValBold}>
               {paymentLabels[placedOrder.paymentMethod]?.[locale] ?? '—'}
             </span>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-            <span style={{ color: 'var(--text-muted)' }}>{isArabic ? 'حالة الطلب:' : 'Order Status:'}</span>
+          <div className={styles.confirmRow}>
+            <span className={styles.confirmLabel}>{isArabic ? 'حالة الطلب:' : 'Order Status:'}</span>
             <Badge variant="info">{placedOrder.status || 'pending'}</Badge>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-            <span style={{ color: 'var(--text-muted)' }}>{isArabic ? 'حالة السداد:' : 'Payment Status:'}</span>
+          <div className={styles.confirmRow}>
+            <span className={styles.confirmLabel}>{isArabic ? 'حالة السداد:' : 'Payment Status:'}</span>
             <Badge variant="warning">{placedOrder.paymentMethod === 'cod' && (placedOrder.paymentStatus ?? 'unpaid') === 'unpaid'
               ? (isArabic ? 'بانتظار التحصيل النقدي' : 'Awaiting cash collection')
               : placedOrder.paymentStatus || 'unpaid'}</Badge>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span style={{ color: 'var(--text-muted)' }}>{isArabic ? 'الإجمالي النهائي المجمد:' : 'Frozen Grand Total:'}</span>
-            <span style={{ fontWeight: 700, color: 'var(--brand-primary-dark)', fontSize: '1.125rem' }}>
+          <div className={styles.confirmRowLast}>
+            <span className={styles.confirmLabel}>{isArabic ? 'الإجمالي النهائي المجمد:' : 'Frozen Grand Total:'}</span>
+            <span className={styles.confirmValTotal}>
               {placedOrder.total != null ? formatAmount(placedOrder.total) : '—'}
             </span>
           </div>
         </div>
 
         {placedOrder.paymentMethod === 'paymob' && (
-          <div
-            style={{
-              textAlign: isArabic ? 'right' : 'left',
-              padding: '1.25rem',
-              backgroundColor: 'var(--bg-secondary)',
-              border: '1px solid var(--border-default)',
-              borderRadius: 'var(--radius-sm)',
-              marginBottom: '2rem',
-              fontSize: '0.875rem',
-            }}
-          >
-            <div style={{ fontWeight: 700, color: 'var(--brand-primary-dark)', marginBottom: '0.5rem', fontSize: '0.9375rem' }}>
+          <div className={styles.paymentInfoBox}>
+            <div className={styles.paymentInfoTitle}>
               {isArabic ? 'استكمال الدفع الإلكتروني بالبطاقة (Paymob):' : 'Complete Online Card Payment (Paymob):'}
             </div>
             {placedOrder.paymentUrl ? (
               <a
                 href={placedOrder.paymentUrl}
-                style={{
-                  display: 'inline-block',
-                  padding: '0.625rem 1.25rem',
-                  backgroundColor: 'var(--brand-primary)',
-                  color: 'var(--text-inverted)',
-                  borderRadius: 'var(--radius-sm)',
-                  fontWeight: 600,
-                  textDecoration: 'none',
-                }}
+                className={styles.paymobLink}
               >
                 {isArabic ? 'الانتقال إلى بوابة الدفع الآمنة ←' : 'Proceed to Secure Payment Gateway →'}
               </a>
             ) : (
-              <p style={{ color: 'var(--status-error)', margin: 0 }}>
+              <p className={styles.paymobError}>
                 {isArabic
                   ? 'تم حفظ الطلب، لكن تعذر تجهيز رابط الدفع الآن. يمكنك إعادة المحاولة من صفحة تفاصيل الطلب.'
                   : 'Order saved, but the payment session could not be initialized right now. You can retry from your order details page.'}
@@ -559,74 +519,64 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
         )}
 
         {placedOrder.paymentMethod === 'bank_transfer' && (
-          <div
-            style={{
-              textAlign: isArabic ? 'right' : 'left',
-              padding: '1.25rem',
-              backgroundColor: 'var(--bg-secondary)',
-              border: '1px solid var(--border-default)',
-              borderRadius: 'var(--radius-sm)',
-              marginBottom: '2rem',
-              fontSize: '0.875rem',
-            }}
-          >
-            <div style={{ fontWeight: 700, color: 'var(--brand-primary-dark)', marginBottom: '0.5rem', fontSize: '0.9375rem' }}>
+          <div className={styles.paymentInfoBox}>
+            <div className={styles.paymentInfoTitle}>
               {isArabic ? 'تعليمات السداد والتحويل البنكي المؤسسي:' : 'Corporate Bank Wire & Payment Instructions:'}
             </div>
             {bankDetails?.status === 'active' ? (
               <div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem', marginBottom: '0.75rem' }}>
+                <div className={styles.bankGrid}>
                   {bankDetails.bankName && (
                     <div>
-                      <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', display: 'block' }}>{isArabic ? 'اسم البنك' : 'Bank'}</span>
-                      <strong style={{ color: 'var(--text-primary)' }}>{bankDetails.bankName}</strong>
+                      <span className={styles.bankFieldLabel}>{isArabic ? 'اسم البنك' : 'Bank'}</span>
+                      <strong className={styles.bankFieldValue}>{bankDetails.bankName}</strong>
                     </div>
                   )}
                   {bankDetails.accountName && (
                     <div>
-                      <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', display: 'block' }}>{isArabic ? 'المستفيد' : 'Beneficiary'}</span>
-                      <strong style={{ color: 'var(--text-primary)' }}>{bankDetails.accountName}</strong>
+                      <span className={styles.bankFieldLabel}>{isArabic ? 'المستفيد' : 'Beneficiary'}</span>
+                      <strong className={styles.bankFieldValue}>{bankDetails.accountName}</strong>
                     </div>
                   )}
                   {bankDetails.accountNumber && (
                     <div>
-                      <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', display: 'block' }}>{isArabic ? 'رقم الحساب' : 'Account Number'}</span>
-                      <strong style={{ color: 'var(--text-primary)', fontFamily: 'monospace' }}>{bankDetails.accountNumber}</strong>
+                      <span className={styles.bankFieldLabel}>{isArabic ? 'رقم الحساب' : 'Account Number'}</span>
+                      <strong className={styles.bankFieldMono}>{bankDetails.accountNumber}</strong>
                     </div>
                   )}
                   {bankDetails.iban && (
                     <div>
-                      <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', display: 'block' }}>IBAN</span>
-                      <strong style={{ color: 'var(--text-primary)', fontFamily: 'monospace' }}>{bankDetails.iban}</strong>
+                      <span className={styles.bankFieldLabel}>IBAN</span>
+                      <strong className={styles.bankFieldMono}>{bankDetails.iban}</strong>
                     </div>
                   )}
                   {bankDetails.swiftCode && (
                     <div>
-                      <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', display: 'block' }}>SWIFT</span>
-                      <strong style={{ color: 'var(--text-primary)', fontFamily: 'monospace' }}>{bankDetails.swiftCode}</strong>
+                      <span className={styles.bankFieldLabel}>SWIFT</span>
+                      <strong className={styles.bankFieldMono}>{bankDetails.swiftCode}</strong>
                     </div>
                   )}
                   {bankDetails.instapayHandle && (
                     <div>
-                      <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', display: 'block' }}>Instapay</span>
-                      <strong style={{ color: 'var(--text-primary)', fontFamily: 'monospace' }}>{bankDetails.instapayHandle}</strong>
+                      <span className={styles.bankFieldLabel}>Instapay</span>
+                      <strong className={styles.bankFieldMono}>{bankDetails.instapayHandle}</strong>
                     </div>
                   )}
                 </div>
                 {bankDetails.bankInstructions && (
-                  <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.5rem' }}>
+                  <div className={styles.bankInstructions}>
                     {bankDetails.bankInstructions}
                   </div>
                 )}
               </div>
             ) : (
-              <div style={{ color: 'var(--text-secondary)', lineHeight: '1.6' }}>
+              <div className={styles.bankPending}>
                 {isArabic
                   ? 'تم تسجيل طلبكم بنجاح. سيتم تزويدكم ببيانات التحويل البنكي والتنسيق المالي مع الفاتورة المعتمدة بعد مراجعة الإدارة المالية لضمان سلامة الإجراءات قبل الإطلاق الرسمي.'
                   : 'Your order has been registered. Official bank wire coordinates and financial invoice coordination will be provided directly following finance department review.'}
               </div>
             )}
-            <div style={{ marginTop: '0.75rem', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+            <div className={styles.bankFootnote}>
               {isArabic
                 ? 'بعد إتمام التحويل، يرجى تقديم إشعار الإيداع البنكي ورقم المرجع عبر مسار مراجعة المدفوعات لاعتماد الإنتاج والتسليم.'
                 : 'After completing the transfer, please submit the deposit slip and reference code via the payment review portal for production and dispatch clearance.'}
@@ -635,14 +585,14 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
         )}
 
         {placedOrder.paymentMethod === 'cod' && (placedOrder.paymentStatus ?? 'unpaid') === 'unpaid' && (
-          <p style={{ color: 'var(--text-secondary)', marginBlockEnd: '1.5rem' }}>
+          <p className={styles.codConfirmNote}>
             {fulfillment?.method === 'pickup'
               ? (isArabic ? 'ادفع نقدًا عند استلام طلبك من نقطة الاستلام.' : 'Pay cash when you pick up your order.')
               : (isArabic ? 'ادفع نقدًا لمندوب الشحن عند تسلّم طلبك.' : 'Pay cash to the courier when you receive your order.')}
           </p>
         )}
 
-        <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+        <div className={styles.confirmActions}>
           <Link href={orderHref} prefetch={false} className="btn-primary btn-md">
             {canOpenOrder
               ? (isArabic ? 'عرض تفاصيل الطلب' : 'View order details')
@@ -650,14 +600,7 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
           </Link>
           <Link
             href={isArabic ? '/ar/store' : '/en/store'}
-            className="btn-outline"
-            style={{
-              display: 'inline-block',
-              padding: '0.85rem 2rem',
-              textDecoration: 'none',
-              fontWeight: 700,
-              borderRadius: 'var(--radius-sm)',
-            }}
+            className={`btn-outline ${styles.returnCatalogLink}`}
           >
             {isArabic ? 'متابعة تصفح المتجر والخدمات ←' : 'Return to Catalog →'}
           </Link>
@@ -667,18 +610,18 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
   }
 
   return (
-    <div className="container" style={{ paddingBlock: '3.5rem 6rem' }}>
-      <header style={{ marginBottom: '2rem' }}>
-        <span style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
+    <div className={`container ${styles.checkoutContainer}`}>
+      <header className={styles.checkoutHeader}>
+        <span className={styles.checkoutEyebrow}>
           {isArabic ? 'الخطوة 2 // إتمام الطلب والتعاقد' : 'STEP 2 // B2B CHECKOUT & INVOICING'}
         </span>
-        <h1 style={{ fontSize: 'clamp(1.85rem, 3vw, 2.5rem)', fontWeight: 700, color: 'var(--brand-primary-dark)', margin: '0.35rem 0 1rem' }}>
+        <h1 className={styles.checkoutTitle}>
           {isArabic ? 'إتمام طلب الشراء المؤسسي (B2B)' : 'Corporate Order Checkout'}
         </h1>
       </header>
 
       {!customerSession && (
-        <section className={`${accountStyles.panel} ${accountStyles.stack}`} style={{ marginBlockEnd: '2rem' }}>
+        <section className={`${accountStyles.panel} ${accountStyles.stack} ${styles.signInPanel}`}>
           <div className={accountStyles.row}>
             <h2 ref={signInHeading} tabIndex={-1}>{isArabic ? 'هل لديك حساب؟' : 'Already have an account?'}</h2>
             <Button variant="outline" size="sm" aria-expanded={isSignInOpen} aria-controls="checkout-sign-in"
@@ -699,33 +642,20 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
       )}
 
       {((!isLoading && items.length === 0) || Boolean(currentQuote?.validationErrors.length)) && (
-        <div
-          style={{
-            padding: '1.25rem 1.5rem',
-            borderRadius: 'var(--radius-sm)',
-            backgroundColor: 'var(--status-warning-bg)',
-            border: '1px solid var(--status-warning)',
-            marginBottom: '2rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '1rem',
-          }}
-        >
+        <div className={styles.warningBanner}>
           <div>
-            <div style={{ fontWeight: 700, color: 'var(--status-warning)', fontSize: '0.9375rem', marginBottom: '0.25rem' }}>
+            <div className={styles.warningTitle}>
               {items.length === 0
                 ? (isArabic ? 'سلة التسوق فارغة' : 'Your cart is empty')
                 : (isArabic ? 'راجع المنتجات والكميات في سلتك' : 'Review items and quantities in your cart')}
             </div>
-            <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+            <div className={styles.warningSub}>
               {items.length > 0 && (isArabic
                 ? 'تحقق من توفر المنتجات والحد الأدنى للكمية لكل منتج.'
                 : 'Check availability and the minimum quantity for each product.')}
             </div>
             {currentQuote?.items.filter((item) => item.stockIssue).map((item) => item.stockIssue && (
-              <p key={item.id} style={{ fontSize: '0.8125rem', color: 'var(--status-warning)' }}>
+              <p key={item.id} className={styles.warningStock}>
                 <strong>{item.title}{item.variantTitle ? ` (${item.variantTitle})` : ''}</strong>{' '}
                 {stockNotice(item.stockIssue, locale)}
               </p>
@@ -739,8 +669,7 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
           ) : (
             <Link
               href={isArabic ? '/ar/store' : '/en/store'}
-              className="btn-secondary"
-              style={{ padding: '0.5rem 1rem', textDecoration: 'none', fontSize: '0.8125rem', fontWeight: 600 }}
+              className={`btn-secondary ${styles.continueShoppingLink}`}
             >
               {isArabic ? 'متابعة التسوق' : 'Continue shopping'}
             </Link>
@@ -750,18 +679,18 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
 
       {/* 2-Column Checkout Grid */}
       <form onSubmit={handleSubmitOrder}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '3rem', alignItems: 'start' }}>
+        <div className={styles.checkoutGrid}>
           {/* Left Column: Form Controls */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+          <div className={styles.formCol}>
             {/* 1. Company Information */}
-            <div style={{ padding: '1.5rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-default)', backgroundColor: 'var(--bg-surface)' }}>
-              <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--brand-primary-dark)', margin: '0 0 1.25rem' }}>
+            <div className={styles.sectionCard}>
+              <h2 className={styles.sectionHeading}>
                 {isArabic ? '1. بيانات الشركة والجهة المتعاقدة' : '1. Corporate Entity Details'}
               </h2>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
+              <div className={styles.fieldsGrid}>
                 <div>
-                  <label htmlFor="checkout-company-name" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 600, color: 'var(--brand-primary-dark)', marginBottom: '0.35rem' }}>
+                  <label htmlFor="checkout-company-name" className={styles.fieldLabel}>
                     {isArabic ? 'اسم الشركة / المؤسسة *' : 'Company Name *'}
                   </label>
                   <input
@@ -773,12 +702,12 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     placeholder={isArabic ? 'شركة النيل للحلول الرقمية' : 'Nile Digital Solutions LLC'}
-                    style={{ width: '100%', padding: '0.625rem 0.85rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)' }}
+                    className={styles.fieldInput}
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="checkout-tax-id" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 600, color: 'var(--brand-primary-dark)', marginBottom: '0.35rem' }}>
+                  <label htmlFor="checkout-tax-id" className={styles.fieldLabel}>
                     {isArabic ? 'السجل التجاري أو الرقم الضريبي (اختياري)' : 'Commercial Register / Tax ID (Optional)'}
                   </label>
                   <input
@@ -788,12 +717,12 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
                     value={taxId}
                     onChange={(e) => setTaxId(e.target.value)}
                     placeholder="123-456-789"
-                    style={{ width: '100%', padding: '0.625rem 0.85rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)' }}
+                    className={styles.fieldInput}
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="checkout-contact-name" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 600, color: 'var(--brand-primary-dark)', marginBottom: '0.35rem' }}>
+                  <label htmlFor="checkout-contact-name" className={styles.fieldLabel}>
                     {isArabic ? 'اسم المسؤول التنفيذي *' : 'Authorized Contact Person *'}
                   </label>
                   <input
@@ -805,12 +734,12 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
                     value={contactName}
                     onChange={(e) => setContactName(e.target.value)}
                     placeholder={isArabic ? 'أحمد الشناوي' : 'Ahmed El Shennawy'}
-                    style={{ width: '100%', padding: '0.625rem 0.85rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)' }}
+                    className={styles.fieldInput}
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="checkout-phone" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 600, color: 'var(--brand-primary-dark)', marginBottom: '0.35rem' }}>
+                  <label htmlFor="checkout-phone" className={styles.fieldLabel}>
                     {isArabic ? 'رقم الهاتف للتواصل والمتابعة *' : 'Phone Number *'}
                   </label>
                   <input
@@ -822,12 +751,12 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+20 100 000 0000"
-                    style={{ width: '100%', padding: '0.625rem 0.85rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)' }}
+                    className={styles.fieldInput}
                   />
                 </div>
 
-                <div style={{ gridColumn: '1 / -1' }}>
-                  <label htmlFor="checkout-email" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 600, color: 'var(--brand-primary-dark)', marginBottom: '0.35rem' }}>
+                <div className={styles.fullSpan}>
+                  <label htmlFor="checkout-email" className={styles.fieldLabel}>
                     {isArabic ? 'البريد الإلكتروني المؤسسي *' : 'Corporate Email Address *'}
                   </label>
                   <input
@@ -840,33 +769,33 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="purchasing@company.com"
-                    style={{ width: '100%', padding: '0.625rem 0.85rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)' }}
+                    className={styles.fieldInput}
                   />
                 </div>
               </div>
             </div>
 
             {/* 2. Seamless Account Setup */}
-            <div style={{ padding: '1.5rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-default)', backgroundColor: 'var(--bg-surface)' }}>
-              <h2 ref={accountHeading} tabIndex={-1} style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--brand-primary-dark)', margin: '0 0 0.5rem' }}>
+            <div className={styles.sectionCard}>
+              <h2 ref={accountHeading} tabIndex={-1} className={styles.sectionHeadingCompact}>
                 {isArabic ? '2. إعداد حساب العميل لمتابعة الشحنات' : '2. Direct Account Access'}
               </h2>
               {customerSession ? (
                 <div className={accountStyles.stack}>
-                  <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+                  <p className={styles.signedInText}>
                     {isArabic ? 'تم تسجيل الدخول. سيظهر الطلب في حسابك بعد التأكيد.' : 'Signed in. The order will appear in your account after confirmation.'}
                   </p>
                   <Link href={`/${locale}/account/orders`} prefetch={false}>{isArabic ? 'عرض طلباتي' : 'View my orders'}</Link>
                 </div>
               ) : (
                 <>
-                  <p style={{ margin: '0 0 1rem', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+                  <p className={styles.accountHint}>
                     {isArabic
                       ? 'سننشئ حسابك عند تأكيد الطلب. اختر كلمة مرور من 8 أحرف على الأقل لمتابعة طلبك.'
                       : 'Your account is created when you confirm the order. Choose a password of at least 8 characters to track your order.'}
                   </p>
                   <div>
-                    <label htmlFor="checkout-account-password" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 600, color: 'var(--brand-primary-dark)', marginBottom: '0.35rem' }}>
+                    <label htmlFor="checkout-account-password" className={styles.fieldLabel}>
                       {isArabic ? 'كلمة المرور *' : 'Account Password *'}
                     </label>
                     <input
@@ -879,7 +808,7 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
                       disabled={isSubmitting}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      style={{ width: '100%', padding: '0.625rem 0.85rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)' }}
+                      className={styles.fieldInput}
                     />
                   </div>
                 </>
@@ -888,7 +817,7 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
 
             {(needsDelivery || items.length === 0) && (
               <section aria-labelledby="checkout-fulfillment-heading" className={`${accountStyles.panel} ${accountStyles.stack}`}>
-                <h2 id="checkout-fulfillment-heading" style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--brand-primary-dark)', margin: 0 }}>
+                <h2 id="checkout-fulfillment-heading" className={styles.sectionHeadingPlain}>
                   {isArabic ? 'طريقة الاستلام والتوصيل' : 'Delivery Method'}
                 </h2>
 
@@ -949,31 +878,27 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
                   <fieldset
                     aria-labelledby="checkout-fulfillment-heading"
                     disabled={!currentQuote || isSubmitting}
-                    className={accountStyles.stack}
-                    style={{ border: 0, padding: 0, margin: 0, minInlineSize: 0 }}
+                    className={`${accountStyles.stack} ${styles.resetFieldset}`}
                   >
                     {fulfillmentOptions.map((option) => (
                       <label
                         key={option.id}
-                        style={{
-                          display: 'flex', alignItems: 'flex-start', gap: '0.75rem', padding: '0.875rem',
-                          borderRadius: 'var(--radius-sm)',
-                          border: `1px solid var(${activeOptionId === option.id ? '--brand-primary' : '--border-default'})`,
-                          backgroundColor: activeOptionId === option.id ? 'var(--status-info-bg)' : 'var(--bg-primary)',
-                        }}
+                        className={`${styles.optionCard}${
+                          activeOptionId === option.id ? ` ${styles.optionCardActive}` : ''
+                        }`}
                       >
                         <input
                           type="radio"
                           name="delivery"
                           value={option.id}
                           checked={activeOptionId === option.id}
-                          style={{ marginBlockStart: '0.25rem' }}
+                          className={styles.radioInput}
                           onChange={() => {
                             setOrderError(null);
                             setFulfillmentSelection({ id: option.id, method: option.method });
                           }}
                         />
-                        <span style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', flex: 1 }}>
+                        <span className={styles.optionLabelRow}>
                           <strong>{option.label[locale]}</strong>
                           <span>{formatAmount(option.amount)}</span>
                         </span>
@@ -1006,8 +931,8 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
 
                 {selectedOption?.pickup && (
                   <Alert title={isArabic ? 'تفاصيل الاستلام' : 'Pickup details'}>
-                    <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{selectedOption.pickup.address[locale]}</p>
-                    <p style={{ margin: '0.35rem 0 0', whiteSpace: 'pre-line' }}>{selectedOption.pickup.instructions[locale]}</p>
+                    <p className={styles.pickupLine}>{selectedOption.pickup.address[locale]}</p>
+                    <p className={styles.pickupInstructions}>{selectedOption.pickup.instructions[locale]}</p>
                   </Alert>
                 )}
 
@@ -1022,7 +947,7 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
                       disabled={isSubmitting}
                       value={fulfillmentNotes}
                       onChange={(event) => setFulfillmentNotes(event.target.value)}
-                      style={{ width: '100%', padding: '0.5rem 0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)' }}
+                      className={styles.notesTextarea}
                     />
                   </div>
                 )}
@@ -1030,25 +955,22 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
             )}
 
             {/* 4. Payment Method Selection */}
-            <div style={{ padding: '1.5rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-default)', backgroundColor: 'var(--bg-surface)' }}>
-              <h2 id="checkout-payment-heading" style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--brand-primary-dark)', margin: '0 0 1rem' }}>
+            <div className={styles.sectionCard}>
+              <h2 id="checkout-payment-heading" className={styles.sectionHeadingSpaced}>
                 {isArabic ? '4. طريقة السداد المالي' : '4. Payment Method'}
               </h2>
 
               <fieldset
                 aria-labelledby="checkout-payment-heading"
                 disabled={isSubmitting}
-                style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', border: 0, padding: 0, margin: 0, minInlineSize: 0 }}
+                className={styles.paymentFieldset}
               >
                 {paymentMethods.map((method) => (
                   <label
                     key={method}
-                    style={{
-                      display: 'flex', alignItems: 'flex-start', gap: '0.85rem', padding: '1rem',
-                      borderRadius: 'var(--radius-sm)', cursor: 'pointer',
-                      border: paymentMethod === method ? '2px solid var(--brand-primary)' : '1px solid var(--border-default)',
-                      backgroundColor: paymentMethod === method ? 'var(--status-info-bg)' : 'var(--bg-primary)',
-                    }}
+                    className={`${styles.paymentOptionCard}${
+                      paymentMethod === method ? ` ${styles.paymentOptionCardActive}` : ''
+                    }`}
                   >
                     <input
                       type="radio"
@@ -1056,14 +978,14 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
                       value={method}
                       checked={paymentMethod === method}
                       onChange={() => setPaymentSelection(method)}
-                      style={{ marginBlockStart: '0.25rem' }}
+                      className={styles.radioInput}
                     />
                     <strong>{paymentLabels[method][locale]}</strong>
                   </label>
                 ))}
 
                 {paymentMethod === 'cod' && (
-                  <p style={{ color: 'var(--text-secondary)', margin: 0 }}>
+                  <p className={styles.codNote}>
                     {selectedOption?.method === 'pickup'
                       ? (isArabic ? 'السداد نقدًا عند استلام الطلب من نقطة الاستلام.' : 'Pay cash when you pick up your order.')
                       : (isArabic ? 'السداد نقدًا لمندوب الشحن عند تسلّم الطلب.' : 'Pay cash to the courier on delivery.')}
@@ -1071,59 +993,50 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
                 )}
 
                 {paymentMethod === 'bank_transfer' && quoteBankDetails?.status === 'active' && (
-                  <div
-                    style={{
-                      padding: '1rem',
-                      backgroundColor: 'var(--bg-secondary)',
-                      border: '1px solid var(--border-default)',
-                      borderRadius: 'var(--radius-sm)',
-                      fontSize: '0.8125rem',
-                      marginBottom: '0.25rem',
-                    }}
-                  >
-                    <div style={{ fontWeight: 700, color: 'var(--brand-primary-dark)', marginBottom: '0.5rem' }}>
+                  <div className={styles.bankBox}>
+                    <div className={styles.bankHeading}>
                       {isArabic ? 'بيانات التحويل البنكي' : 'Bank transfer details'}
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                    <div className={styles.bankGridCompact}>
                       {quoteBankDetails.bankName && (
                         <div>
-                          <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', display: 'block' }}>{isArabic ? 'البنك' : 'Bank'}</span>
-                          <strong style={{ color: 'var(--text-primary)' }}>{quoteBankDetails.bankName}</strong>
+                          <span className={styles.bankFieldLabel}>{isArabic ? 'البنك' : 'Bank'}</span>
+                          <strong className={styles.bankFieldValue}>{quoteBankDetails.bankName}</strong>
                         </div>
                       )}
                       {quoteBankDetails.accountName && (
                         <div>
-                          <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', display: 'block' }}>{isArabic ? 'المستفيد' : 'Beneficiary'}</span>
-                          <strong style={{ color: 'var(--text-primary)' }}>{quoteBankDetails.accountName}</strong>
+                          <span className={styles.bankFieldLabel}>{isArabic ? 'المستفيد' : 'Beneficiary'}</span>
+                          <strong className={styles.bankFieldValue}>{quoteBankDetails.accountName}</strong>
                         </div>
                       )}
                       {quoteBankDetails.accountNumber && (
                         <div>
-                          <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', display: 'block' }}>{isArabic ? 'رقم الحساب' : 'Account No.'}</span>
-                          <strong style={{ color: 'var(--text-primary)', fontFamily: 'monospace' }}>{quoteBankDetails.accountNumber}</strong>
+                          <span className={styles.bankFieldLabel}>{isArabic ? 'رقم الحساب' : 'Account No.'}</span>
+                          <strong className={styles.bankFieldMono}>{quoteBankDetails.accountNumber}</strong>
                         </div>
                       )}
                       {quoteBankDetails.iban && (
                         <div>
-                          <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', display: 'block' }}>IBAN</span>
-                          <strong style={{ color: 'var(--text-primary)', fontFamily: 'monospace' }}>{quoteBankDetails.iban}</strong>
+                          <span className={styles.bankFieldLabel}>IBAN</span>
+                          <strong className={styles.bankFieldMono}>{quoteBankDetails.iban}</strong>
                         </div>
                       )}
                       {quoteBankDetails.swiftCode && (
                         <div>
-                          <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', display: 'block' }}>SWIFT</span>
-                          <strong style={{ color: 'var(--text-primary)', fontFamily: 'monospace' }}>{quoteBankDetails.swiftCode}</strong>
+                          <span className={styles.bankFieldLabel}>SWIFT</span>
+                          <strong className={styles.bankFieldMono}>{quoteBankDetails.swiftCode}</strong>
                         </div>
                       )}
                       {quoteBankDetails.instapayHandle && (
                         <div>
-                          <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', display: 'block' }}>Instapay</span>
-                          <strong style={{ color: 'var(--text-primary)', fontFamily: 'monospace' }}>{quoteBankDetails.instapayHandle}</strong>
+                          <span className={styles.bankFieldLabel}>Instapay</span>
+                          <strong className={styles.bankFieldMono}>{quoteBankDetails.instapayHandle}</strong>
                         </div>
                       )}
                     </div>
                     {quoteBankDetails.bankInstructions && (
-                      <div style={{ marginTop: '0.5rem', fontSize: '0.75rem', color: 'var(--text-secondary)', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.5rem' }}>
+                      <div className={styles.bankInstructionsCompact}>
                         {quoteBankDetails.bankInstructions}
                       </div>
                     )}
@@ -1145,23 +1058,13 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
           </div>
 
           {/* Right Column: Sticky Immutable Order Summary */}
-          <div
-            style={{
-              position: 'sticky',
-              top: '2rem',
-              padding: '1.75rem',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border-default)',
-              backgroundColor: 'var(--bg-surface)',
-              boxShadow: 'var(--shadow-card)',
-            }}
-          >
-            <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--brand-primary-dark)', margin: '0 0 1.25rem' }}>
+          <div className={styles.summaryCard}>
+            <h2 className={styles.sectionHeading}>
               {isArabic ? 'ملخص أمر الشراء المعتمد' : 'Immutable Order Summary'}
             </h2>
 
             {/* Itemized List */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', marginBottom: '1.5rem', maxHeight: '300px', overflowY: 'auto' }}>
+            <div className={styles.summaryItemsScroll}>
               {(currentQuote?.items ?? []).map((line) => {
                 const title = line.title;
                 const variantName = line.variantTitle;
@@ -1170,23 +1073,17 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
                 return (
                   <div
                     key={line.id}
-                    style={{
-                      padding: '0.75rem',
-                      borderRadius: 'var(--radius-sm)',
-                      backgroundColor: 'var(--bg-secondary)',
-                      fontSize: '0.8125rem',
-                      border: '1px solid var(--border-subtle)',
-                    }}
+                    className={styles.summaryItem}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: 'var(--brand-primary-dark)' }}>
+                    <div className={styles.summaryItemTop}>
                       <span>{title}</span>
                       <span>{formatAmount(lineTotal)}</span>
                     </div>
-                    <div style={{ color: 'var(--text-muted)', marginTop: '0.25rem' }}>
+                    <div className={styles.summaryItemMeta}>
                       {line.quantity} {isArabic ? 'قطع' : 'units'} {variantName ? `• ${variantName}` : ''}
                     </div>
                     {line.lineCustomizationFee > 0 && (
-                      <div style={{ color: 'var(--brand-primary)', marginTop: '0.15rem' }}>
+                      <div className={styles.summaryItemCustom}>
                         {isArabic ? 'التخصيص' : 'Customization'} (+{formatAmount(line.lineCustomizationFee)})
                       </div>
                     )}
@@ -1196,35 +1093,35 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
             </div>
 
             {/* Calculations Breakdown */}
-            <div style={{ borderTop: '1px solid var(--border-default)', paddingTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '0.875rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
+            <div className={styles.calcBox}>
+              <div className={styles.calcRow}>
                 <span>{isArabic ? 'إجمالي المنتجات الأساسية:' : 'Base Products Subtotal:'}</span>
                 <span>{currentQuote ? formatAmount(currentQuote.subtotal) : '—'}</span>
               </div>
 
               {currentQuote && currentQuote.totalCustomizationFees > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
+                <div className={styles.calcRow}>
                   <span>{isArabic ? 'رسوم الطباعة والتخصيص:' : 'Customization & Branding:'}</span>
                   <span>{formatAmount(currentQuote.totalCustomizationFees)}</span>
                 </div>
               )}
 
               {needsDelivery && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
+                <div className={styles.calcRow}>
                   <span>{isArabic ? 'رسوم الشحن أو الاستلام' : 'Delivery or pickup fee'}</span>
                   <span>{currentQuote && selectedOption ? formatAmount(currentQuote.shippingFee) : '—'}</span>
                 </div>
               )}
 
               {currentQuote && currentQuote.taxAmount > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
+                <div className={styles.calcRow}>
                   <span>{isArabic ? 'الضريبة' : 'Tax'}</span>
                   <span>{formatAmount(currentQuote.taxAmount)}</span>
                 </div>
               )}
 
               {currentQuote && currentQuote.discountAmount > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--status-success)' }}>
+                <div className={styles.calcDiscountRow}>
                   <span>
                     {isArabic
                       ? `الخصم (${currentQuote.couponCode ?? ''})`
@@ -1235,64 +1132,36 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
               )}
 
               {/* Coupon Code Input */}
-              <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
+              <div className={styles.couponRow}>
                 <input
                   type="text"
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value)}
                   placeholder={isArabic ? 'كود الخصم' : 'Promo code'}
                   aria-label={isArabic ? 'كود الخصم' : 'Promo code'}
-                  style={{
-                    flex: 1,
-                    padding: '0.5rem 0.75rem',
-                    borderRadius: 'var(--radius-sm)',
-                    border: '1px solid var(--border-default)',
-                    backgroundColor: 'var(--bg-surface)',
-                    color: 'var(--text-primary)',
-                    fontSize: '0.875rem',
-                  }}
+                  className={styles.couponInput}
                 />
                 <button
                   type="button"
                   onClick={() => setAppliedCouponCode(couponInput.trim().toUpperCase())}
-                  style={{
-                    padding: '0.5rem 0.9rem',
-                    borderRadius: 'var(--radius-sm)',
-                    border: '1px solid var(--border-strong)',
-                    backgroundColor: 'var(--bg-muted)',
-                    color: 'var(--text-primary)',
-                    fontWeight: 600,
-                    fontSize: '0.875rem',
-                    cursor: 'pointer',
-                  }}
+                  className={styles.couponApplyBtn}
                 >
                   {isArabic ? 'تطبيق' : 'Apply'}
                 </button>
               </div>
               {currentQuote?.couponIssue && (
-                <p role="alert" style={{ color: 'var(--status-error)', fontSize: '0.8125rem', margin: 0 }}>
+                <p role="alert" className={styles.couponError}>
                   {isArabic ? `الكوبون غير صالح (${currentQuote.couponIssue})` : `Coupon invalid (${currentQuote.couponIssue})`}
                 </p>
               )}
 
               {items.length > 0 && !currentQuote && !quoteError && !isSignInOpen && (
-                <p role="status" style={{ color: 'var(--text-secondary)', margin: 0 }}>
+                <p role="status" className={styles.quoteUpdating}>
                   {isArabic ? 'جارٍ تحديث عرض الطلب…' : 'Updating your quote…'}
                 </p>
               )}
 
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  fontSize: '1.25rem',
-                  fontWeight: 700,
-                  color: 'var(--brand-primary-dark)',
-                  borderTop: '2px solid var(--border-default)',
-                  paddingTop: '0.75rem',
-                  marginTop: '0.5rem',
-                }}
-              >
+              <div className={styles.grandTotalRow}>
                 <span>{isArabic ? 'الإجمالي' : 'Total'}</span>
                 <span>{currentQuote && (!needsDelivery || selectedOption) ? formatAmount(currentQuote.grandTotal) : '—'}</span>
               </div>
@@ -1304,30 +1173,20 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
                 ref={orderErrorRef}
                 tabIndex={-1}
                 role="alert"
-                style={{
-                  marginTop: '1.25rem',
-                  padding: '1rem',
-                  borderRadius: 'var(--radius-sm)',
-                  backgroundColor: 'var(--status-error-bg)',
-                  border: '1px solid var(--status-error)',
-                  color: 'var(--status-error)',
-                  fontSize: '0.875rem',
-                  fontWeight: 600,
-                  lineHeight: 1.5,
-                }}
+                className={styles.orderErrorBox}
               >
                 {orderError || quoteError}
               </div>
             )}
 
             {quoteError && (
-              <Button variant="outline" size="sm" type="button" onClick={() => setQuoteRetry((value) => value + 1)} style={{ marginBlockStart: '0.75rem' }}>
+              <Button variant="outline" size="sm" type="button" onClick={() => setQuoteRetry((value) => value + 1)} className={styles.retryQuoteBtn}>
                 {isArabic ? 'تحديث عرض الطلب' : 'Retry quote'}
               </Button>
             )}
 
             {/* Submit Action */}
-            <div style={{ marginTop: '1.5rem' }}>
+            <div className={styles.submitWrap}>
               <Button
                 variant="primary"
                 size="lg"
@@ -1338,7 +1197,7 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
                 onClick={(event) => {
                   if (event.detail > 1) event.preventDefault();
                 }}
-                style={{ width: '100%', fontWeight: 700 }}
+                className={styles.submitBtn}
               >
                 {requiresReconfirmation && currentQuote?.confirmation
                   ? (isArabic
@@ -1348,7 +1207,7 @@ export function CheckoutView({ locale, initialSession }: CheckoutViewProps) {
               </Button>
             </div>
 
-            <div style={{ marginTop: '1rem', textAlign: 'center', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+            <div className={styles.securityNote}>
               🔒 {isArabic ? 'عملية شراء مشفرة وآمنة وفق ضوابط التعاقد المؤسسي D-007 و D-013' : 'Secure corporate order process compliant with D-007 & D-013'}
             </div>
           </div>

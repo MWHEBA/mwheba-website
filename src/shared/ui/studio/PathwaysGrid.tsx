@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowUpRightIcon } from '@/shared/ui/icons';
+import styles from './studio.module.css';
 
 export interface PathwayItem {
   number: string;
@@ -45,8 +46,9 @@ export function PathwaysGrid({ items = defaultPathways, className = '' }: Pathwa
         >
           <div>
             <span
-              className="section-number"
-              style={{ color: item.isDark ? 'var(--color-border-line)' : 'var(--color-brand-blue)' }}
+              className={`section-number ${
+                item.isDark ? styles.pathwayNumberDark : styles.pathwayNumberLight
+              }`}
             >
               {item.number}
             </span>

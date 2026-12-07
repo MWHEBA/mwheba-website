@@ -16,6 +16,7 @@
  */
 
 import React, { useState } from 'react';
+import styles from './bankTransferReceiptUpload.module.css';
 
 interface BankTransferReceiptUploadFormProps {
   orderId: string | number;
@@ -167,91 +168,71 @@ export function BankTransferReceiptUploadForm({
   };
 
   return (
-    <div
-      style={{
-        backgroundColor: 'var(--bg-primary)',
-        color: 'var(--text-primary)',
-        borderRadius: 'var(--radius-md)',
-        border: '1px solid var(--border-default)',
-        padding: '1.5rem',
-        maxWidth: '720px',
-        margin: '0 auto',
-      }}
-      dir={isArabic ? 'rtl' : 'ltr'}
-    >
+    <div className={styles.root} dir={isArabic ? 'rtl' : 'ltr'}>
       {/* Title */}
-      <div style={{ marginBottom: '1.25rem', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.75rem' }}>
-        <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 700, color: 'var(--brand-primary-dark)' }}>
+      <div className={styles.header}>
+        <h3 className={styles.title}>
           {isArabic ? 'إرسال إشعار السداد البنكي للطلب' : 'Submit Bank Transfer Payment Proof'}
         </h3>
-        <p style={{ margin: '0.25rem 0 0', fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+        <p className={styles.subtitle}>
           {orderNumber ? `${isArabic ? 'طلب رقم:' : 'Order:'} ${orderNumber}` : `#${orderId}`} • {Number(orderTotal).toLocaleString('en-US')} {isArabic ? 'ج.م' : 'EGP'}
         </p>
       </div>
 
       {/* Official Bank Coordinates Card */}
-      <div
-        style={{
-          padding: '1rem',
-          backgroundColor: 'var(--bg-secondary)',
-          border: '1px solid var(--border-default)',
-          borderRadius: 'var(--radius-sm)',
-          fontSize: '0.8125rem',
-          marginBottom: '1.5rem',
-        }}
-      >
+      <div className={styles.bankCard}>
         {bankDetails?.status === 'active' ? (
           <div>
-            <div style={{ fontWeight: 700, color: 'var(--brand-primary-dark)', marginBottom: '0.5rem' }}>
+            <div className={styles.bankCardHeading}>
               {isArabic ? 'بيانات الحساب البنكي الرسمي المعتمد للتحويل:' : 'Official Corporate Bank Wire Coordinates:'}
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.5rem', marginBottom: '0.5rem' }}>
+            <div className={styles.bankGrid}>
               {bankDetails.bankName && (
                 <div>
-                  <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', display: 'block' }}>{isArabic ? 'البنك' : 'Bank'}</span>
-                  <strong style={{ color: 'var(--text-primary)' }}>{bankDetails.bankName}</strong>
+                  <span className={styles.bankFieldLabel}>{isArabic ? 'البنك' : 'Bank'}</span>
+                  <strong className={styles.bankFieldValue}>{bankDetails.bankName}</strong>
                 </div>
               )}
               {bankDetails.accountName && (
                 <div>
-                  <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', display: 'block' }}>{isArabic ? 'المستفيد' : 'Beneficiary'}</span>
-                  <strong style={{ color: 'var(--text-primary)' }}>{bankDetails.accountName}</strong>
+                  <span className={styles.bankFieldLabel}>{isArabic ? 'المستفيد' : 'Beneficiary'}</span>
+                  <strong className={styles.bankFieldValue}>{bankDetails.accountName}</strong>
                 </div>
               )}
               {bankDetails.accountNumber && (
                 <div>
-                  <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', display: 'block' }}>{isArabic ? 'رقم الحساب' : 'Account No.'}</span>
-                  <strong style={{ color: 'var(--text-primary)', fontFamily: 'monospace' }}>{bankDetails.accountNumber}</strong>
+                  <span className={styles.bankFieldLabel}>{isArabic ? 'رقم الحساب' : 'Account No.'}</span>
+                  <strong className={styles.bankFieldMono}>{bankDetails.accountNumber}</strong>
                 </div>
               )}
               {bankDetails.iban && (
                 <div>
-                  <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', display: 'block' }}>IBAN</span>
-                  <strong style={{ color: 'var(--text-primary)', fontFamily: 'monospace' }}>{bankDetails.iban}</strong>
+                  <span className={styles.bankFieldLabel}>IBAN</span>
+                  <strong className={styles.bankFieldMono}>{bankDetails.iban}</strong>
                 </div>
               )}
               {bankDetails.swiftCode && (
                 <div>
-                  <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', display: 'block' }}>SWIFT</span>
-                  <strong style={{ color: 'var(--text-primary)', fontFamily: 'monospace' }}>{bankDetails.swiftCode}</strong>
+                  <span className={styles.bankFieldLabel}>SWIFT</span>
+                  <strong className={styles.bankFieldMono}>{bankDetails.swiftCode}</strong>
                 </div>
               )}
               {bankDetails.instapayHandle && (
                 <div>
-                  <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', display: 'block' }}>Instapay</span>
-                  <strong style={{ color: 'var(--text-primary)', fontFamily: 'monospace' }}>{bankDetails.instapayHandle}</strong>
+                  <span className={styles.bankFieldLabel}>Instapay</span>
+                  <strong className={styles.bankFieldMono}>{bankDetails.instapayHandle}</strong>
                 </div>
               )}
             </div>
             {bankDetails.bankInstructions && (
-              <div style={{ marginTop: '0.5rem', fontSize: '0.75rem', color: 'var(--text-secondary)', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.5rem' }}>
+              <div className={styles.bankInstructions}>
                 {bankDetails.bankInstructions}
               </div>
             )}
           </div>
         ) : (
-          <div style={{ color: 'var(--text-secondary)', lineHeight: '1.6' }}>
-            <div style={{ fontWeight: 600, color: 'var(--brand-primary-dark)', marginBottom: '0.25rem' }}>
+          <div className={styles.bankPendingCopy}>
+            <div className={styles.bankPendingHeading}>
               {isArabic ? 'تنسيق التحويل البنكي المؤسسي:' : 'Corporate Bank Wire Coordination:'}
             </div>
             <div>
@@ -265,26 +246,20 @@ export function BankTransferReceiptUploadForm({
 
       {feedback && (
         <div
-          style={{
-            padding: '0.85rem 1rem',
-            borderRadius: 'var(--radius-sm)',
-            marginBottom: '1.25rem',
-            fontSize: '0.875rem',
-            border: `1px solid ${feedback.type === 'success' ? 'var(--status-success)' : 'var(--status-error)'}`,
-            backgroundColor: feedback.type === 'success' ? 'var(--status-success-bg)' : 'var(--status-error-bg)',
-            color: feedback.type === 'success' ? 'var(--status-success)' : 'var(--status-error)',
-          }}
+          className={`${styles.feedback} ${
+            feedback.type === 'success' ? styles.feedbackSuccess : styles.feedbackError
+          }`}
         >
           {feedback.message}
         </div>
       )}
 
       {isSubmitted ? (
-        <div style={{ padding: '1.5rem', backgroundColor: 'var(--status-info-bg)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--brand-primary)', textAlign: 'center' }}>
-          <div style={{ fontWeight: 700, color: 'var(--brand-primary-dark)', marginBottom: '0.5rem' }}>
+        <div className={styles.submittedBox}>
+          <div className={styles.submittedHeading}>
             {isArabic ? '✓ تم تقديم الإشعار بنجاح' : '✓ Payment Proof Submitted'}
           </div>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+          <p className={styles.submittedText}>
             {isArabic
               ? 'يقوم الفريق المالي بمطابقة الإيداع مع كشف الحساب البنكي، وسيتم تحديث حالة الطلب إلى (مدفوع) فور اكتمال المطابقة.'
               : 'Our finance team is currently reconciling the deposit with official bank statements. Order will update to (Paid) upon clearance.'}
@@ -293,8 +268,8 @@ export function BankTransferReceiptUploadForm({
       ) : (
         <form onSubmit={handleSubmit}>
           {/* Bank Reference */}
-          <div style={{ marginBottom: '1rem' }}>
-            <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 600, marginBottom: '0.35rem' }}>
+          <div className={styles.fieldGroup}>
+            <label className={styles.fieldLabel}>
               {isArabic ? 'رقم العملية أو المرجع البنكي المدون بالإيصال *' : 'Bank Reference / Transaction Code *'}
             </label>
             <input
@@ -303,21 +278,13 @@ export function BankTransferReceiptUploadForm({
               value={bankReferenceCode}
               placeholder={isArabic ? 'مثال: CIB-TXN-20261104-987' : 'e.g. CIB-TXN-20261104-987'}
               onChange={(e) => setBankReferenceCode(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '0.65rem 0.85rem',
-                borderRadius: 'var(--radius-sm)',
-                border: '1px solid var(--border-default)',
-                backgroundColor: 'var(--bg-secondary)',
-                color: 'var(--text-primary)',
-                fontSize: '0.9375rem',
-              }}
+              className={styles.input}
             />
           </div>
 
           {/* Claimed Amount */}
-          <div style={{ marginBottom: '1rem' }}>
-            <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 600, marginBottom: '0.35rem' }}>
+          <div className={styles.fieldGroup}>
+            <label className={styles.fieldLabel}>
               {isArabic ? 'المبلغ المحول فعليًا (ج.م) *' : 'Actual Transferred Amount (EGP) *'}
             </label>
             <input
@@ -326,38 +293,25 @@ export function BankTransferReceiptUploadForm({
               step="any"
               value={claimedAmount}
               onChange={(e) => setClaimedAmount(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '0.65rem 0.85rem',
-                borderRadius: 'var(--radius-sm)',
-                border: '1px solid var(--border-default)',
-                backgroundColor: 'var(--bg-secondary)',
-                color: 'var(--text-primary)',
-                fontSize: '0.9375rem',
-              }}
+              className={styles.input}
             />
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginTop: '0.25rem' }}>
+            <span className={styles.fieldHint}>
               {isArabic ? `المبلغ المطلوب سداده بالكامل: ${Number(orderTotal).toLocaleString('en-US')} ج.م` : `Required total to settle: ${Number(orderTotal).toLocaleString('en-US')} EGP`}
             </span>
           </div>
 
           {/* Receipt File Upload */}
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 600, marginBottom: '0.35rem' }}>
+          <div className={styles.fieldGroupLarge}>
+            <label className={styles.fieldLabel}>
               {isArabic ? 'إرفاق إشعار الإيداع أو التحويل (PDF أو صورة)' : 'Attach Deposit Slip / Transfer Receipt (PDF or Image)'}
             </label>
             <input
               type="file"
               accept=".pdf,.png,.jpg,.jpeg"
               onChange={handleFileChange}
-              style={{
-                width: '100%',
-                padding: '0.5rem 0',
-                fontSize: '0.8125rem',
-                color: 'var(--text-secondary)',
-              }}
+              className={styles.fileInput}
             />
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginTop: '0.25rem' }}>
+            <span className={styles.fieldHint}>
               {isArabic ? 'الملف يُحفظ مشفرًا في مستودع آمن ومخصص للمطابقة المالية فقط.' : 'Receipt file is stored securely in private object storage for finance reconciliation only.'}
             </span>
           </div>
@@ -366,18 +320,7 @@ export function BankTransferReceiptUploadForm({
           <button
             type="submit"
             disabled={isSubmitting}
-            style={{
-              width: '100%',
-              padding: '0.85rem',
-              borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'var(--brand-primary)',
-              color: 'var(--text-inverted)',
-              fontWeight: 700,
-              fontSize: '0.9375rem',
-              border: 'none',
-              cursor: isSubmitting ? 'not-allowed' : 'pointer',
-              opacity: isSubmitting ? 0.7 : 1,
-            }}
+            className={styles.submitBtn}
           >
             {isSubmitting
               ? isArabic ? 'جارٍ رفع الإشعار وإرسال البيانات...' : 'Submitting Receipt...'

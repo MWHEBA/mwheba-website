@@ -9,6 +9,7 @@ import { isValidLocale } from '@/shared/lib/i18n';
 import { hasRole } from '@/modules/identity/access/roles';
 import { getMerchantProfile } from '@/modules/identity/services/merchantProfile';
 import { FinanceVerificationPanel, type BankTransferItem } from '@/modules/payments/ui/FinanceVerificationPanel';
+import styles from '../../portal.module.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,26 +46,19 @@ export default async function FinanceVerificationPage({ params }: FinancePagePro
   // 1. Unauthenticated Gate
   if (!user) {
     return (
-      <div className="container" style={{ paddingBlock: '5rem', maxWidth: '580px', textAlign: 'center' }}>
-        <div style={{ padding: '2rem', border: '1px solid var(--border-default)', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg-primary)' }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--brand-primary-dark)', marginBottom: '0.5rem' }}>
+      <div className={`container ${styles.gateWrap}`}>
+        <div className={styles.gateCard}>
+          <h2 className={styles.gateTitle}>
             {isArabic ? 'تسجيل دخول الإدارة المالية' : 'Finance Sign-In Required'}
           </h2>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
+          <p className={styles.gateDesc}>
             {isArabic
               ? 'يرجى تسجيل الدخول بحساب مصرح له (Finance أو Super Admin) للوصول إلى لوحة مراجعة ومطابقة التحويلات البنكية.'
               : 'Please sign in with authorized credentials (Finance or Super Admin) to access bank transfer verification.'}
           </p>
           <Link
             href={`/${locale}/account`}
-            className="btn-primary"
-            style={{
-              display: 'inline-block',
-              padding: '0.75rem 1.5rem',
-              borderRadius: 'var(--radius-sm)',
-              textDecoration: 'none',
-              fontWeight: 600,
-            }}
+            className={`btn-primary ${styles.gateBtn}`}
           >
             {isArabic ? 'تسجيل الدخول ←' : 'Sign In →'}
           </Link>
@@ -76,13 +70,13 @@ export default async function FinanceVerificationPage({ params }: FinancePagePro
   // 2. Strict RBAC Gate: finance or super_admin ONLY
   if (!hasRole(user, ['super_admin', 'finance'])) {
     return (
-      <div className="container" style={{ paddingBlock: '5rem', maxWidth: '580px', textAlign: 'center' }}>
-        <div style={{ padding: '2rem', border: '1px solid var(--status-error)', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--status-error-bg)' }}>
-          <div style={{ fontSize: '2rem', color: 'var(--status-error)', marginBottom: '0.5rem' }}>⚠</div>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--status-error)', marginBottom: '0.5rem' }}>
+      <div className={`container ${styles.gateWrap}`}>
+        <div className={styles.forbiddenCard}>
+          <div className={styles.forbiddenIcon}>⚠</div>
+          <h2 className={styles.forbiddenTitle}>
             {isArabic ? '403 - غير مصرح لك بالوصول' : '403 - Access Forbidden'}
           </h2>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-primary)', margin: 0 }}>
+          <p className={styles.forbiddenDesc}>
             {isArabic
               ? 'هذه اللوحة مخصصة حصريًا لمسؤولي الإدارة المالية لمطابقة إشعارات الإيداع البنكي مع الحسابات الرسمية.'
               : 'This portal is restricted exclusively to authorized finance officers for bank reconciliation.'}
@@ -123,7 +117,7 @@ export default async function FinanceVerificationPage({ params }: FinancePagePro
   });
 
   return (
-    <div className="container" style={{ paddingBlock: '3rem 5rem' }}>
+    <div className={`container ${styles.financeWrap}`}>
       <FinanceVerificationPanel
         transfers={transfers}
         locale={locale as 'ar' | 'en'}

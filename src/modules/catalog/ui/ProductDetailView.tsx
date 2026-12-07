@@ -7,6 +7,7 @@ import type { Locale } from '@/shared/lib/i18n';
 import { Badge } from '@/shared/ui/primitives';
 import { catalogHref } from '../services/catalogFilters';
 import type { PublicCatalogProductDetail, PublicCatalogVariant } from '../services/publishedCatalog';
+import styles from './catalog.module.css';
 
 interface ProductDetailViewProps {
   product: PublicCatalogProductDetail;
@@ -104,14 +105,14 @@ export function ProductDetailView({ product, locale }: ProductDetailViewProps) {
   }
 
   return (
-    <article className="container" style={{ paddingBlock: '3.5rem 6rem' }}>
+    <article className={`container ${styles.detailContainer}`}>
       <Link href={catalogHref(locale)} className="btn-secondary btn-sm">
         {isArabic ? 'العودة إلى المتجر' : 'Back to store'}
       </Link>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 23rem), 1fr))', gap: '2.5rem', marginTop: '1.5rem' }}>
+      <div className={styles.detailGrid}>
         {image && (
           <section aria-label={isArabic ? 'صور المنتج' : 'Product images'}>
-            <div style={{ display: 'grid', placeItems: 'center', aspectRatio: '1 / 1', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>
+            <div className={styles.detailMediaStage}>
               {/* Catalog media may use merchant-specific storage hosts. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -120,23 +121,22 @@ export function ProductDetailView({ product, locale }: ProductDetailViewProps) {
                 width={image.width ?? undefined}
                 height={image.height ?? undefined}
                 fetchPriority="high"
-                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                className={styles.detailMediaImg}
               />
             </div>
             {media.length > 1 && (
-              <ul style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', listStyle: 'none', marginBlock: '0.75rem 0', padding: 0 }}>
+              <ul className={styles.thumbList}>
                 {media.map((item, index) => (
                   <li key={item.id}>
                     <button
                       type="button"
-                      className="btn-secondary"
+                      className={`btn-secondary ${styles.thumbBtn}${item.id === image.id ? ` ${styles.thumbBtnActive}` : ''}`}
                       aria-label={isArabic ? `عرض الصورة ${number.format(index + 1)}` : `Show image ${index + 1}`}
                       aria-pressed={item.id === image.id}
                       onClick={() => setImageId(item.id)}
-                      style={{ padding: '0.125rem', borderColor: item.id === image.id ? 'var(--brand-primary)' : undefined }}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={item.url} alt="" width={58} height={58} loading="lazy" style={{ objectFit: 'contain' }} />
+                      <img src={item.url} alt="" width={58} height={58} loading="lazy" className={styles.thumbImg} />
                     </button>
                   </li>
                 ))}
@@ -145,22 +145,22 @@ export function ProductDetailView({ product, locale }: ProductDetailViewProps) {
           </section>
         )}
 
-        <section style={{ maxWidth: '42rem' }}>
-          <h1 style={{ marginBlock: '0 0.75rem' }}>{product.title}</h1>
+        <section className={styles.detailInfo}>
+          <h1 className={styles.detailTitle}>{product.title}</h1>
           {physical && product.minOrderQuantity > 1 && (
             <Badge variant="warning">
               {isArabic ? `الحد الأدنى للطلب ${number.format(product.minOrderQuantity)} قطعة` : `Minimum order of ${number.format(product.minOrderQuantity)} units`}
             </Badge>
           )}
-          {product.description && <p style={{ whiteSpace: 'pre-line' }}>{product.description}</p>}
+          {product.description && <p className={styles.detailDesc}>{product.description}</p>}
 
           {unavailable ? (
             <p role="status">{isArabic ? 'المنتج غير متاح للطلب حالياً.' : 'This product is currently unavailable to order.'}</p>
           ) : (
             <form onSubmit={submit} aria-busy={pending}>
-              <fieldset disabled={pending} style={{ display: 'grid', gap: '1rem', border: 0, margin: 0, padding: 0 }}>
+              <fieldset disabled={pending} className={styles.detailFieldset}>
                 {product.enableVariants && (
-                  <label style={{ display: 'grid', gap: '0.35rem' }}>
+                  <label className={styles.detailFieldLabel}>
                     {isArabic ? 'اختر خيار المنتج' : 'Choose a variant'}
                     <select className="form-input" name="variantId" required value={variantId} onChange={(event) => setVariantId(event.target.value)}>
                       <option value="" disabled>{isArabic ? 'اختر من الخيارات المتاحة' : 'Select an available option'}</option>
@@ -177,33 +177,33 @@ export function ProductDetailView({ product, locale }: ProductDetailViewProps) {
 
                 <div aria-live="polite">
                   {price !== null && (
-                    <p style={{ marginBlock: '0 0.25rem' }}>
+                    <p className={styles.detailPriceLine}>
                       {physical ? (isArabic ? 'سعر القطعة' : 'Unit price') : (isArabic ? 'سعر الباقة' : 'Package price')}{' '}
                       <strong><bdi>{currency.format(price)}</bdi></strong>
                     </p>
                   )}
                   {sku && (
-                    <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
+                    <p className={styles.detailSkuLine}>
                       {isArabic ? 'رمز المنتج' : 'SKU'} <bdi>{sku}</bdi>
                     </p>
                   )}
                 </div>
 
-                <label style={{ display: 'grid', gap: '0.35rem' }}>
+                <label className={styles.detailFieldLabel}>
                   {isArabic ? 'الكمية' : 'Quantity'}
-                  <input className="form-input" style={{ maxWidth: '10rem' }} type="number" name="quantity" min={1} step={1} required value={quantity} onChange={(event) => setQuantity(event.target.value)} />
+                  <input className={`form-input ${styles.detailQtyInput}`} type="number" name="quantity" min={1} step={1} required value={quantity} onChange={(event) => setQuantity(event.target.value)} />
                 </label>
 
                 {allowArtwork && (
-                  <fieldset style={{ display: 'grid', gap: '0.75rem', border: '1px solid var(--border-default)', borderRadius: 'var(--radius-sm)', margin: 0, padding: '0.75rem' }}>
+                  <fieldset className={styles.artworkFieldset}>
                     <legend>{isArabic ? 'الطباعة والشعار (اختياري)' : 'Printing and artwork (optional)'}</legend>
                     {product.customizationFee > 0 && (
-                      <p style={{ margin: 0 }}>
+                      <p className={styles.artworkFeeLine}>
                         {isArabic ? 'رسوم الطباعة لكل قطعة عند طلب التخصيص' : 'Printing fee per unit when customization is requested'}{' '}
                         <strong><bdi>{currency.format(product.customizationFee)}</bdi></strong>
                       </p>
                     )}
-                    <label style={{ display: 'grid', gap: '0.35rem' }}>
+                    <label className={styles.detailFieldLabel}>
                       {isArabic ? 'ملف الشعار' : 'Artwork file'}
                       <input
                         ref={fileInput}
@@ -216,7 +216,7 @@ export function ProductDetailView({ product, locale }: ProductDetailViewProps) {
                         }}
                       />
                     </label>
-                    <label style={{ display: 'grid', gap: '0.35rem' }}>
+                    <label className={styles.detailFieldLabel}>
                       {isArabic ? 'ملاحظات الطباعة' : 'Printing notes'}
                       <textarea className="form-input" name="printingNotes" rows={3} value={printingNotes} onChange={(event) => setPrintingNotes(event.target.value)} />
                     </label>

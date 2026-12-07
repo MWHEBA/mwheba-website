@@ -1,0 +1,718 @@
+/* Shared styles for Storefront pages */
+
+.storeLoading {
+  padding-block: 3.5rem 6rem;
+}
+
+.containerNarrow980 {
+  max-width: 980px;
+  margin-inline: auto;
+}
+
+.servicesSection {
+  padding-block: 5rem 4rem;
+}
+
+.servicesHeader {
+  max-width: 800px;
+  margin-block-end: 3.5rem;
+}
+
+.serviceCardCol {
+  display: flex;
+  flex-direction: column;
+}
+
+.serviceGroupMb125 {
+  margin-block-end: 1.25rem;
+}
+
+.serviceGroupMb15 {
+  margin-block-end: 1.5rem;
+}
+
+.serviceGroupLabel {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  display: block;
+  margin-block-end: 0.75rem;
+}
+
+.serviceGroupLabelCompact {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  display: block;
+  margin-block-end: 0.5rem;
+}
+
+.serviceCheckIcon {
+  color: var(--status-success);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.deliverablesWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.serviceCardFooter {
+  margin-block-start: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.workflowMuted {
+  background-color: var(--bg-secondary);
+  border-block: 1px solid var(--border-default);
+}
+
+.ctaWrap3_5 {
+  padding-block: 3rem 5rem;
+}
+
+.ctaWrapEnd5 {
+  padding-block-end: 5rem;
+}
+
+.ctaLightBtn {
+  background-color: var(--brand-primary-light);
+  border-color: var(--brand-primary-light);
+}
+
+/* Service Detail Page */
+.serviceDetailSection {
+  padding-block: 4.5rem 3.5rem;
+}
+
+.serviceDetailGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 3rem;
+}
+
+.sectionHeaderMb2 {
+  margin-block-end: 2rem;
+}
+
+.sectionHeaderMb25 {
+  margin-block-end: 2.5rem;
+}
+
+.sectionTitleSmall {
+  font-size: 1.5rem;
+}
+
+.featureStack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.deliverableStack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  margin-block-end: 2rem;
+}
+
+.brandPrimaryIcon {
+  color: var(--brand-primary);
+  flex-shrink: 0;
+}
+
+.relatedServiceIcon {
+  color: var(--brand-primary);
+  margin-block-end: 0.75rem;
+}
+
+/* Portfolio & Case Study Pages */
+.pageBgPrimary {
+  background-color: var(--bg-primary);
+}
+
+.hubHeader {
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-default);
+  padding-block: 4.5rem 4rem;
+}
+
+.hubHeaderContainer {
+  max-width: 1000px;
+  margin-inline: auto;
+  text-align: center;
+  padding-inline: 1.5rem;
+}
+
+.hubEyebrow {
+  display: inline-block;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-muted);
+  color: var(--brand-primary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.hubTitle {
+  font-size: clamp(2.15rem, 5vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--brand-primary-dark);
+  margin: 0 0 1.25rem;
+}
+
+.hubSubtitle {
+  font-size: 1.125rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  max-width: 750px;
+  margin-inline: auto;
+  margin-block: 0;
+}
+
+.hubMain {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+.emptyStateCard {
+  text-align: center;
+  padding: 5rem 1.5rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  max-width: 640px;
+  margin-inline: auto;
+  margin-block: 3.5rem;
+}
+
+.emptyStateTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.75rem;
+}
+
+.emptyStateDesc {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.darkCtaSection {
+  background-color: var(--bg-dark);
+  color: var(--text-inverted);
+  padding-block: 5rem;
+  text-align: center;
+  border-top: 1px solid var(--border-default);
+}
+
+.darkCtaInner {
+  max-width: 750px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+.darkCtaTitle {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-inverted);
+  margin: 0 0 1.25rem;
+}
+
+.darkCtaDesc {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--text-inverted-muted);
+  margin-bottom: 2.25rem;
+}
+
+.darkCtaActions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.darkCtaPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.875rem 1.75rem;
+  background-color: var(--brand-primary-light);
+  color: var(--text-inverted);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.darkCtaSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.875rem 1.75rem;
+  background-color: transparent;
+  color: var(--text-inverted);
+  border: 1px solid var(--text-inverted-muted);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.draftBanner {
+  background-color: var(--status-warning-bg);
+  border-bottom: 1px solid var(--status-warning);
+  padding: 0.75rem 1.5rem;
+  font-size: 0.8125rem;
+  color: var(--status-warning);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.draftBannerContent {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.draftExitLink {
+  padding: 0.25rem 0.65rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--status-warning);
+  border-radius: var(--radius-sm);
+  color: var(--status-warning);
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 0.75rem;
+}
+
+.caseHeader {
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-default);
+  padding-block: 4rem 4.5rem;
+}
+
+.caseContainer {
+  max-width: 960px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+.caseBackWrap {
+  margin-bottom: 2rem;
+}
+
+.caseBackLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--brand-primary);
+  text-decoration: none;
+}
+
+.caseMetaRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.caseCategoryBadge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--brand-primary-dark);
+  color: var(--text-inverted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.caseClientName {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.caseMetaDot {
+  color: var(--border-strong);
+}
+
+.caseDate {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.caseTitle {
+  font-size: clamp(2.1rem, 4.5vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--brand-primary-dark);
+  margin: 0 0 1.5rem;
+}
+
+.caseSummary {
+  font-size: 1.1875rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.caseMain {
+  max-width: 960px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+  padding-block: 4rem 6rem;
+}
+
+.caseCoverWrap {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-muted);
+  margin-bottom: 4rem;
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.caseCoverImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.caseCoverPlaceholder {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text-muted);
+}
+
+.caseCoverAlt {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.resultsBox {
+  margin-bottom: 4.5rem;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: 2.5rem 2rem;
+}
+
+.resultsHeading {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  margin: 0 0 2rem;
+  text-align: center;
+}
+
+.resultsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2rem;
+  text-align: center;
+}
+
+.resultItem {
+  padding: 1rem;
+}
+
+.resultMetric {
+  font-size: clamp(2.25rem, 5vw, 3rem);
+  font-weight: 700;
+  color: var(--brand-primary);
+  line-height: 1;
+  margin-bottom: 0.75rem;
+}
+
+.resultLabel {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.caseSection {
+  margin-bottom: 4.5rem;
+}
+
+.caseSectionTitle {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 1.5rem;
+}
+
+.caseDeliverablesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+  margin: 0;
+}
+
+.caseDeliverableItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.caseDeliverableCheck {
+  color: var(--status-success);
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+.caseNarrative {
+  font-size: 1.0625rem;
+  line-height: 1.85;
+  color: var(--text-secondary);
+  white-space: pre-line;
+}
+
+.caseGalleryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 2rem;
+}
+
+.caseGalleryFigure {
+  margin: 0;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.caseGalleryFrame {
+  aspect-ratio: 16 / 10;
+  background-color: var(--bg-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.caseGalleryImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.caseGalleryFallback {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.caseGalleryCaption {
+  padding: 1rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-subtle);
+  background-color: var(--bg-secondary);
+}
+
+.caseFooterNav {
+  border-top: 1px solid var(--border-default);
+  padding-top: 2.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.caseFooterBackLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--brand-primary);
+  text-decoration: none;
+}
+
+.caseFooterCtaLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  background-color: var(--brand-primary);
+  color: var(--text-inverted);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+/* Design System Specimen Page */
+.specimenPage {
+  padding-block: 4.5rem 6rem;
+}
+
+.specimenEyebrowRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-end: 1rem;
+}
+
+.specimenEyebrowText {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.specimenTitle {
+  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--brand-primary-dark);
+  margin-block: 0 0.75rem;
+  line-height: 1.15;
+}
+
+.specimenSubtitle {
+  color: var(--text-secondary);
+  font-size: 1.0625rem;
+  margin: 0;
+  max-width: 720px;
+  line-height: 1.7;
+}
+
+.swatchBrandPrimary { background-color: var(--brand-primary); }
+.swatchBrandPrimaryDark { background-color: var(--brand-primary-dark); }
+.swatchBrandPrimaryLight { background-color: var(--brand-primary-light); }
+.swatchBrandAccent { background-color: var(--brand-accent); }
+.swatchTextSecondary { background-color: var(--text-secondary); }
+.swatchStatusSuccess { background-color: var(--status-success); }
+.swatchStatusWarning { background-color: var(--status-warning); }
+.swatchStatusError { background-color: var(--status-error); }
+
+.specimenButtonsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin-block-end: 2rem;
+}
+
+.specimenButtonsStatesRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--border-default);
+}
+
+.specimenFormGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+}
+
+.specimenFullSpan {
+  grid-column: 1 / -1;
+}
+
+.specimenCardsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 2rem;
+}
+
+.specimenCardTitle {
+  margin-top: 0.875rem;
+}
+
+.specimenCardDesc {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.specimenPriceRow {
+  margin-top: 1.5rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.specimenPriceValue {
+  font-size: 1.625rem;
+  font-weight: 700;
+  color: var(--brand-primary-dark);
+  letter-spacing: -0.02em;
+}
+
+.specimenPriceUnit {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.specimenCardFooterEnd {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.specimenFeedbackCanvas {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.specimenBadgesStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.specimenAlertsStack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}

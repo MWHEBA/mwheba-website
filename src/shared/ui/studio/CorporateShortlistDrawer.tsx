@@ -3,6 +3,7 @@
 import React, { useEffect } from 'react';
 import { useShortlist } from './shortlistStore';
 import { ArrowUpRightIcon, CloseIcon } from '@/shared/ui/icons';
+import styles from './studio.module.css';
 
 interface CorporateShortlistDrawerProps {
   locale: string;
@@ -101,7 +102,7 @@ export function CorporateShortlistDrawer({ locale }: CorporateShortlistDrawerPro
               {isArabic ? 'قائمة طلباتك المختصرة' : 'YOUR SHORTLIST'}
             </span>
 
-            <h2 className="display" style={{ margin: '20px 0' }}>
+            <h2 className={`display ${styles.shortlistHeading}`}>
               {isArabic ? 'طلبات الشركات.' : 'Corporate Order.'}
             </h2>
 
@@ -109,9 +110,9 @@ export function CorporateShortlistDrawer({ locale }: CorporateShortlistDrawerPro
               {itemEntries.map(([name, qty]) => (
                 <div key={name} className="cart-line">
                   <div>
-                    <strong style={{ display: 'block', fontSize: '15px' }}>{name}</strong>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
-                      <div className="qty" style={{ scale: '0.9', transformOrigin: isArabic ? 'right center' : 'left center' }}>
+                    <strong className={styles.shortlistItemName}>{name}</strong>
+                    <div className={styles.shortlistQtyRow}>
+                      <div className={`qty ${styles.shortlistQty}`}>
                         <button
                           type="button"
                           className="minus"
@@ -130,7 +131,7 @@ export function CorporateShortlistDrawer({ locale }: CorporateShortlistDrawerPro
                           +
                         </button>
                       </div>
-                      <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                      <span className={styles.shortlistUnit}>
                         {isArabic ? 'وحدة' : 'units'}
                       </span>
                     </div>
@@ -138,10 +139,9 @@ export function CorporateShortlistDrawer({ locale }: CorporateShortlistDrawerPro
 
                   <button
                     type="button"
-                    className="small-btn"
+                    className={`small-btn ${styles.shortlistRemoveBtn}`}
                     onClick={() => removeItem(name)}
                     aria-label={`Remove ${name}`}
-                    style={{ alignSelf: 'center' }}
                   >
                     {isArabic ? 'حذف' : 'Remove'}
                   </button>
@@ -150,7 +150,7 @@ export function CorporateShortlistDrawer({ locale }: CorporateShortlistDrawerPro
             </div>
 
             {!hasItems && (
-              <p id="emptyCart" style={{ color: 'var(--text-muted)', margin: '30px 0' }}>
+              <p id="emptyCart" className={styles.shortlistEmpty}>
                 {isArabic
                   ? 'قائمة طلباتك فارغة حالياً. أضف منتجات من قسم الهدايا لطلب عرض أسعار مخصص.'
                   : 'Your order shortlist is empty. Add products to request a corporate quote.'}
@@ -160,10 +160,9 @@ export function CorporateShortlistDrawer({ locale }: CorporateShortlistDrawerPro
             {hasItems && (
               <button
                 type="button"
-                className="dark-btn"
+                className={`dark-btn ${styles.shortlistContinueBtn}`}
                 id="cartQuote"
                 onClick={handleContinueToInquiry}
-                style={{ width: '100%', marginTop: '30px', justifyContent: 'center' }}
               >
                 <span>{isArabic ? 'المتابعة إلى نموذج الاستفسار' : 'Continue to Inquiry'}</span>
                 <ArrowUpRightIcon size={16} />

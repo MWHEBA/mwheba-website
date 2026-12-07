@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import styles from './paymobRetryPayment.module.css';
 
 export interface PaymobRetryPaymentPanelProps {
   orderId: number;
@@ -21,20 +22,12 @@ export function PaymobRetryPaymentPanel({
 
   if (paymentStatus === 'paid') {
     return (
-      <div
-        style={{
-          border: '1px solid var(--status-success)',
-          borderRadius: 'var(--radius-sm)',
-          padding: '1.5rem',
-          backgroundColor: 'var(--status-success-bg)',
-          textAlign: 'center',
-        }}
-      >
-        <div style={{ fontSize: '1.75rem', color: 'var(--status-success)', marginBottom: '0.5rem' }}>✓</div>
-        <h3 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--status-success)', margin: '0 0 0.5rem' }}>
+      <div className={styles.paidBox}>
+        <div className={styles.paidIcon}>✓</div>
+        <h3 className={styles.paidTitle}>
           {isArabic ? 'تم تأكيد الدفع الإلكتروني بنجاح' : 'Online Payment Confirmed'}
         </h3>
-        <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-primary)' }}>
+        <p className={styles.paidText}>
           {isArabic
             ? 'تم التحقق من عملية الدفع الإلكتروني لهذا الطلب، والطلب قيد التجهيز والتنفيذ.'
             : 'Your online card payment has been verified and recorded. This order is now in processing.'}
@@ -45,18 +38,11 @@ export function PaymobRetryPaymentPanel({
 
   if (orderStatus === 'cancelled') {
     return (
-      <div
-        style={{
-          border: '1px solid var(--border-default)',
-          borderRadius: 'var(--radius-sm)',
-          padding: '1.5rem',
-          backgroundColor: 'var(--bg-secondary)',
-        }}
-      >
-        <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 0.5rem' }}>
+      <div className={styles.panel}>
+        <h3 className={styles.panelTitle}>
           {isArabic ? 'الدفع الإلكتروني (Paymob)' : 'Online Card Payment (Paymob)'}
         </h3>
-        <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
+        <p className={styles.panelText}>
           {isArabic
             ? 'تم إلغاء الطلب أو انتهاء مهلة الدفع الإلكتروني، ولا يمكن بدء جلسة دفع جديدة لهذا الطلب.'
             : 'This order was cancelled or its payment session expired, so online payment can no longer be initiated.'}
@@ -107,36 +93,18 @@ export function PaymobRetryPaymentPanel({
   };
 
   return (
-    <div
-      style={{
-        border: '1px solid var(--border-default)',
-        borderRadius: 'var(--radius-sm)',
-        padding: '1.5rem',
-        backgroundColor: 'var(--bg-secondary)',
-      }}
-    >
-      <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--brand-primary-dark)', margin: '0 0 0.5rem' }}>
+    <div className={styles.panel}>
+      <h3 className={styles.panelTitleBrand}>
         {isArabic ? 'استكمال الدفع الإلكتروني (Paymob)' : 'Complete Online Payment (Paymob)'}
       </h3>
-      <p style={{ margin: '0 0 1rem', fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
+      <p className={styles.panelTextSpaced}>
         {isArabic
           ? 'لم يتم تأكيد الدفع الإلكتروني لهذا الطلب بعد. يمكنك بدء جلسة دفع آمنة أو إعادة المحاولة الآن.'
           : 'Online payment for this order has not been confirmed yet. You can start or retry a secure checkout session below.'}
       </p>
 
       {errorMessage && (
-        <div
-          role="alert"
-          style={{
-            marginBottom: '1rem',
-            padding: '0.75rem',
-            borderRadius: 'var(--radius-sm)',
-            border: '1px solid var(--status-error)',
-            backgroundColor: 'var(--status-error-bg)',
-            color: 'var(--status-error)',
-            fontSize: '0.8125rem',
-          }}
-        >
+        <div role="alert" className={styles.errorAlert}>
           {errorMessage}
         </div>
       )}
@@ -145,17 +113,7 @@ export function PaymobRetryPaymentPanel({
         type="button"
         onClick={handleRetry}
         disabled={isLoading}
-        style={{
-          padding: '0.625rem 1.25rem',
-          borderRadius: 'var(--radius-sm)',
-          border: 'none',
-          backgroundColor: 'var(--brand-primary)',
-          color: 'var(--text-inverted)',
-          fontSize: '0.875rem',
-          fontWeight: 600,
-          cursor: isLoading ? 'wait' : 'pointer',
-          opacity: isLoading ? 0.7 : 1,
-        }}
+        className={styles.retryBtn}
       >
         {isLoading
           ? isArabic

@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
+import styles from './content.module.css';
 
 export interface PortfolioItem {
   id: string | number;
@@ -42,18 +43,12 @@ export function PortfolioView({ locale, projects }: PortfolioViewProps) {
   }, [projects, selectedCategory]);
 
   return (
-    <div className="portfolio-showcase-container" style={{ paddingBlock: '3rem 5rem' }}>
+    <div className={`portfolio-showcase-container ${styles.listingContainer}`}>
       {/* Category Filter Pills */}
       <div
         role="tablist"
         aria-label={isArabic ? 'تصفية المشاريع حسب التصنيف' : 'Filter projects by category'}
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '0.625rem',
-          justifyContent: 'center',
-          marginBottom: '3rem',
-        }}
+        className={styles.filterTabs}
       >
         {categories.map((cat) => {
           const isActive = selectedCategory === cat.id;
@@ -67,34 +62,10 @@ export function PortfolioView({ locale, projects }: PortfolioViewProps) {
               role="tab"
               aria-selected={isActive}
               onClick={() => setSelectedCategory(cat.id)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                padding: '0.6rem 1.25rem',
-                borderRadius: 'var(--radius-sm)',
-                border: '1px solid',
-                borderColor: isActive ? 'var(--brand-primary)' : 'var(--border-default)',
-                backgroundColor: isActive ? 'var(--brand-primary)' : 'var(--bg-surface)',
-                color: isActive ? 'var(--text-inverted)' : 'var(--text-secondary)',
-                fontWeight: 600,
-                fontSize: '0.875rem',
-                cursor: 'pointer',
-                transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
-              }}
+              className={`${styles.filterTab}${isActive ? ` ${styles.filterTabActive}` : ''}`}
             >
               <span>{cat.label}</span>
-              <span
-                style={{
-                  display: 'inline-block',
-                  padding: '0.125rem 0.45rem',
-                  borderRadius: 'var(--radius-sm)',
-                  backgroundColor: isActive ? 'var(--brand-primary-hover)' : 'var(--bg-muted)',
-                  color: isActive ? 'var(--text-inverted)' : 'var(--text-muted)',
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
-                }}
-              >
+              <span className={`${styles.filterCount}${isActive ? ` ${styles.filterCountActive}` : ''}`}>
                 {count}
               </span>
             </button>
@@ -104,31 +75,15 @@ export function PortfolioView({ locale, projects }: PortfolioViewProps) {
 
       {/* Projects Grid */}
       {filteredProjects.length === 0 ? (
-        <div
-          style={{
-            textAlign: 'center',
-            padding: '4rem 1.5rem',
-            backgroundColor: 'var(--bg-surface)',
-            border: '1px solid var(--border-default)',
-            borderRadius: 'var(--radius-md)',
-            maxWidth: '600px',
-            marginInline: 'auto',
-          }}
-        >
-          <p style={{ color: 'var(--text-muted)', fontSize: '1rem', margin: 0 }}>
+        <div className={styles.emptyState}>
+          <p className={styles.emptyText}>
             {isArabic
               ? 'لا توجد مشاريع مسجلة في هذا التصنيف حاليًا.'
               : 'No projects registered in this category at this time.'}
           </p>
         </div>
       ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
-            gap: '2rem',
-          }}
-        >
+        <div className={styles.cardGrid}>
           {filteredProjects.map((project) => {
             const projectHref = `/${locale}/portfolio/${project.slug}`;
             const primaryResult = project.results?.[0];
@@ -136,78 +91,30 @@ export function PortfolioView({ locale, projects }: PortfolioViewProps) {
             return (
               <article
                 key={project.id}
-                className="portfolio-card reveal-on-scroll"
+                className={`portfolio-card reveal-on-scroll ${styles.card}`}
                 data-aos="fade-up-sm"
                 data-testid={`portfolio-card-${project.slug}`}
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  border: '1px solid var(--border-default)',
-                  borderRadius: 'var(--radius-md)',
-                  overflow: 'hidden',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  transition: 'border-color 0.2s ease, transform 0.2s ease',
-                }}
               >
                 {/* Visual Cover Asset */}
                 <Link
                   href={projectHref}
-                  style={{
-                    display: 'block',
-                    aspectRatio: '16/10',
-                    backgroundColor: 'var(--bg-muted)',
-                    position: 'relative',
-                    overflow: 'hidden',
-                    textDecoration: 'none',
-                  }}
+                  className={styles.cardCoverLink}
                 >
                   {project.coverImageUrl ? (
                     <img
                       src={project.coverImageUrl}
                       alt={project.coverImageAlt}
                       loading="lazy"
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                        display: 'block',
-                      }}
+                      className={styles.cardCoverImg}
                     />
                   ) : (
-                    <div
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        backgroundColor: 'var(--bg-muted)',
-                        color: 'var(--text-muted)',
-                        fontSize: '0.875rem',
-                        fontWeight: 600,
-                        padding: '1.5rem',
-                        textAlign: 'center',
-                      }}
-                    >
+                    <div className={styles.cardCoverPlaceholder}>
                       <span>{project.coverImageAlt}</span>
                     </div>
                   )}
 
                   {/* Category Pill Tag */}
-                  <span
-                    style={{
-                      position: 'absolute',
-                      top: '0.85rem',
-                      insetInlineEnd: '0.85rem',
-                      padding: '0.3rem 0.65rem',
-                      backgroundColor: 'var(--brand-primary-dark)',
-                      color: 'var(--text-inverted)',
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
-                      borderRadius: 'var(--radius-sm)',
-                      letterSpacing: '0.01em',
-                    }}
-                  >
+                  <span className={styles.cardCategoryPill}>
                     {project.serviceCategory === 'branding' && (isArabic ? 'هوية بصرية' : 'Branding')}
                     {project.serviceCategory === 'digital_marketing' && (isArabic ? 'تسويق رقمي' : 'Marketing')}
                     {project.serviceCategory === 'corporate_gifts' && (isArabic ? 'هدايا مؤسسية' : 'Corporate Gifts')}
@@ -216,98 +123,35 @@ export function PortfolioView({ locale, projects }: PortfolioViewProps) {
                 </Link>
 
                 {/* Card Content */}
-                <div
-                  style={{
-                    padding: '1.5rem',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    flexGrow: 1,
-                  }}
-                >
+                <div className={styles.cardBody}>
                   {/* Client & Industry Label */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      marginBottom: '0.5rem',
-                      fontSize: '0.8125rem',
-                      color: 'var(--text-muted)',
-                      fontWeight: 600,
-                    }}
-                  >
+                  <div className={`${styles.cardMetaRow} ${styles.cardMetaBetween}`}>
                     <span>{project.clientName}</span>
                     {project.industry && <span>{project.industry}</span>}
                   </div>
 
                   {/* Title */}
-                  <h3
-                    style={{
-                      fontSize: '1.1875rem',
-                      fontWeight: 700,
-                      lineHeight: 1.35,
-                      margin: '0 0 0.75rem',
-                      color: 'var(--text-primary)',
-                    }}
-                  >
+                  <h3 className={styles.cardTitle}>
                     <Link
                       href={projectHref}
-                      style={{
-                        color: 'inherit',
-                        textDecoration: 'none',
-                      }}
+                      className={styles.cardTitleLink}
                     >
                       {project.title}
                     </Link>
                   </h3>
 
                   {/* Summary */}
-                  <p
-                    style={{
-                      fontSize: '0.875rem',
-                      lineHeight: 1.6,
-                      color: 'var(--text-secondary)',
-                      margin: '0 0 1.25rem',
-                      flexGrow: 1,
-                      display: '-webkit-box',
-                      WebkitLineClamp: 3,
-                      WebkitBoxOrient: 'vertical',
-                      overflow: 'hidden',
-                    }}
-                  >
+                  <p className={styles.cardExcerpt}>
                     {project.summary}
                   </p>
 
                   {/* Metric Result Highlight (if available) */}
                   {primaryResult && (
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'baseline',
-                        gap: '0.5rem',
-                        padding: '0.5rem 0.75rem',
-                        backgroundColor: 'var(--bg-secondary)',
-                        border: '1px solid var(--border-subtle)',
-                        borderRadius: 'var(--radius-sm)',
-                        marginBottom: '1.25rem',
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontWeight: 700,
-                          fontSize: '1.125rem',
-                          color: 'var(--brand-primary)',
-                        }}
-                      >
+                    <div className={styles.metricBox}>
+                      <span className={styles.metricValue}>
                         {primaryResult.metric}
                       </span>
-                      <span
-                        style={{
-                          fontSize: '0.8125rem',
-                          color: 'var(--text-muted)',
-                          fontWeight: 600,
-                        }}
-                      >
+                      <span className={styles.metricLabel}>
                         {primaryResult.label}
                       </span>
                     </div>
@@ -315,25 +159,11 @@ export function PortfolioView({ locale, projects }: PortfolioViewProps) {
 
                   {/* Deliverables Tags */}
                   {project.deliverables && project.deliverables.length > 0 && (
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        gap: '0.375rem',
-                        marginBottom: '1.25rem',
-                      }}
-                    >
+                    <div className={styles.deliverablesRow}>
                       {project.deliverables.slice(0, 3).map((d, idx) => (
                         <span
                           key={idx}
-                          style={{
-                            padding: '0.2rem 0.5rem',
-                            backgroundColor: 'var(--bg-muted)',
-                            borderRadius: 'var(--radius-sm)',
-                            fontSize: '0.75rem',
-                            color: 'var(--text-secondary)',
-                            fontWeight: 600,
-                          }}
+                          className={styles.deliverableTag}
                         >
                           {d.item}
                         </span>
@@ -342,24 +172,10 @@ export function PortfolioView({ locale, projects }: PortfolioViewProps) {
                   )}
 
                   {/* Action Link */}
-                  <div
-                    style={{
-                      borderTop: '1px solid var(--border-subtle)',
-                      paddingTop: '1rem',
-                      marginTop: 'auto',
-                    }}
-                  >
+                  <div className={styles.cardFooter}>
                     <Link
                       href={projectHref}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        fontSize: '0.875rem',
-                        fontWeight: 700,
-                        color: 'var(--brand-primary)',
-                        textDecoration: 'none',
-                      }}
+                      className={styles.cardReadLink}
                     >
                       <span>{isArabic ? 'استعراض دراسة الحالة' : 'View Case Study'}</span>
                       <span aria-hidden="true">{isArabic ? '←' : '→'}</span>

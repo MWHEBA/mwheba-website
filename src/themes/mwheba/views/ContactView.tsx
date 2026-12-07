@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Locale } from '@/shared/lib/i18n';
+import styles from './views.module.css';
 import { ContactInquiryForm } from '@/modules/content/ui/ContactInquiryForm';
 import {
   ShieldCheckIcon,
@@ -22,7 +23,7 @@ export function ContactView({ locale }: ContactViewProps) {
     <div className="contact-page-wrapper">
       {/* 1. Header Banner & Breadcrumbs */}
       <section className="service-detail-hero">
-        <div className="container" style={{ maxWidth: '980px', marginInline: 'auto' }}>
+        <div className={`container ${styles.containerNarrow}`}>
           <nav aria-label="Breadcrumb">
             <ol className="breadcrumbs">
               <li className="breadcrumbs-item">
@@ -61,7 +62,7 @@ export function ContactView({ locale }: ContactViewProps) {
       </section>
 
       {/* 2. Instant Action Quick-Connect Bar */}
-      <div className="container" style={{ marginBlockStart: '3.5rem' }}>
+      <div className={`container ${styles.marginBlockStart3_5}`}>
         <div className="quick-action-bar">
           <a href="tel:+201010944010" className="quick-action-card">
             <div className="quick-action-icon">
@@ -79,7 +80,7 @@ export function ContactView({ locale }: ContactViewProps) {
             rel="noopener noreferrer"
             className="quick-action-card"
           >
-            <div className="quick-action-icon" style={{ color: 'var(--status-success)', backgroundColor: 'var(--status-success-bg)' }}>
+            <div className={`quick-action-icon ${styles.whatsappIcon}`}>
               <WhatsAppIcon size={22} />
             </div>
             <div className="quick-action-content">
@@ -101,36 +102,29 @@ export function ContactView({ locale }: ContactViewProps) {
       </div>
 
       {/* 3. Main Grid: Info Cards + Inquiry Form */}
-      <section className="container" style={{ paddingBlockEnd: '6rem' }}>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '3rem',
-            alignItems: 'start',
-          }}
-        >
+      <section className={`container ${styles.paddingBlockEnd6}`}>
+        <div className={styles.contactGrid}>
           {/* Left Column: Authentic Channels */}
           <div>
-            <div className="section-header" style={{ marginBlockEnd: '2rem' }}>
+            <div className={`section-header ${styles.marginBlockEnd2}`}>
               <span className="section-eyebrow">
                 {isArabic ? 'قنوات الاتصال // المقر الرسمي' : 'OFFICIAL CHANNELS // HEADQUARTERS'}
               </span>
-              <h2 className="section-title" style={{ fontSize: '1.5rem' }}>
+              <h2 className={`section-title ${styles.sectionTitleSmall}`}>
                 {isArabic ? 'بيانات التواصل والمقر' : 'Corporate Coordinates'}
               </h2>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            <div className={styles.channelStack}>
               <div className="contact-channel-card">
                 <div className="contact-channel-icon">
                   <MapPinIcon size={22} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', marginBlock: '0 0.35rem' }}>
+                  <h3 className={styles.channelTitle}>
                     {isArabic ? 'المقر الرئيسي بالإسكندرية' : 'Alexandria Headquarters'}
                   </h3>
-                  <p style={{ fontSize: '0.875rem', lineHeight: '1.7', color: 'var(--text-secondary)', margin: 0 }}>
+                  <p className={styles.channelText}>
                     {isArabic
                       ? 'ميامي، شارع إسكندر إبراهيم، الإسكندرية، جمهورية مصر العربية.'
                       : 'Miami, Iskander Ibrahim St., Alexandria, Egypt.'}
@@ -143,14 +137,14 @@ export function ContactView({ locale }: ContactViewProps) {
                   <PhoneIcon size={22} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', marginBlock: '0 0.35rem' }}>
+                  <h3 className={styles.channelTitle}>
                     {isArabic ? 'خطوط الاتصال الرسمية' : 'Telephone Lines'}
                   </h3>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-                    <a href="tel:+201010944010" style={{ color: 'var(--brand-primary)', fontWeight: 600, textDecoration: 'none' }}>
+                  <div className={styles.channelLines}>
+                    <a href="tel:+201010944010" className={styles.channelPhoneLink}>
                       (+2) 01010944010 (مكالمات + واتساب الأعمال)
                     </a>
-                    <a href="tel:+201229609292" style={{ color: 'var(--brand-primary)', fontWeight: 600, textDecoration: 'none' }}>
+                    <a href="tel:+201229609292" className={styles.channelPhoneLink}>
                       (+2) 01229609292
                     </a>
                   </div>
@@ -162,17 +156,17 @@ export function ContactView({ locale }: ContactViewProps) {
                   <MailIcon size={22} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', marginBlock: '0 0.35rem' }}>
+                  <h3 className={styles.channelTitle}>
                     {isArabic ? 'المراسلات الرسمية' : 'Official Correspondence'}
                   </h3>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+                  <div className={styles.channelLines}>
                     <div>
-                      <span style={{ fontWeight: 600 }}>{isArabic ? 'الاستفسارات العامة: ' : 'General Inquiries: '}</span>
-                      <a href="mailto:info@mwheba.com" style={{ color: 'var(--brand-primary)' }}>info@mwheba.com</a>
+                      <span className={styles.fontWeight600}>{isArabic ? 'الاستفسارات العامة: ' : 'General Inquiries: '}</span>
+                      <a href="mailto:info@mwheba.com" className={styles.channelEmailLink}>info@mwheba.com</a>
                     </div>
                     <div>
-                      <span style={{ fontWeight: 600 }}>{isArabic ? 'المبيعات والتعاقدات: ' : 'Enterprise Sales: '}</span>
-                      <a href="mailto:sales@mwheba.com" style={{ color: 'var(--brand-primary)' }}>sales@mwheba.com</a>
+                      <span className={styles.fontWeight600}>{isArabic ? 'المبيعات والتعاقدات: ' : 'Enterprise Sales: '}</span>
+                      <a href="mailto:sales@mwheba.com" className={styles.channelEmailLink}>sales@mwheba.com</a>
                     </div>
                   </div>
                 </div>
@@ -183,10 +177,10 @@ export function ContactView({ locale }: ContactViewProps) {
                   <ClockIcon size={22} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', marginBlock: '0 0.35rem' }}>
+                  <h3 className={styles.channelTitle}>
                     {isArabic ? 'ساعات العمل الرسمية' : 'Operating Hours'}
                   </h3>
-                  <p style={{ fontSize: '0.875rem', lineHeight: '1.7', color: 'var(--text-secondary)', margin: 0 }}>
+                  <p className={styles.channelText}>
                     {isArabic
                       ? 'الأحد – الخميس: 10:00 صباحاً – 6:00 مساءً (بتوقيت القاهرة).'
                       : 'Sunday – Thursday: 10:00 AM – 6:00 PM (Cairo Time).'}
@@ -210,24 +204,16 @@ export function ContactView({ locale }: ContactViewProps) {
 
           {/* Right Column: Inquiry RFP Form */}
           <div>
-            <div className="section-header" style={{ marginBlockEnd: '2rem' }}>
+            <div className={`section-header ${styles.marginBlockEnd2}`}>
               <span className="section-eyebrow">
                 {isArabic ? 'طلب استشارة // تحديد المتطلبات' : 'SUBMIT BRIEF // REQUEST QUOTATION'}
               </span>
-              <h2 className="section-title" style={{ fontSize: '1.5rem' }}>
+              <h2 className={`section-title ${styles.sectionTitleSmall}`}>
                 {isArabic ? 'نموذج تسجيل استفسار مشروع' : 'Project Discovery Form'}
               </h2>
             </div>
 
-            <div
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                border: '1px solid var(--border-default)',
-                borderRadius: 'var(--radius-md)',
-                padding: '2rem',
-                boxShadow: 'var(--shadow-card)',
-              }}
-            >
+            <div className={styles.contactFormSurface}>
               <ContactInquiryForm locale={locale} />
             </div>
           </div>

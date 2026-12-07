@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { LocaleSwitchLink } from './LocaleSwitchLink';
 import type { PublicMerchantProfile } from '@/shared/types/merchantProfile';
+import styles from './layout.module.css';
 
 interface NavItem {
   href: string;
@@ -112,7 +113,7 @@ export function MobileDrawer({
                 src={logoSrc}
                 alt={brandName}
                 height={30}
-                style={{ height: '30px', width: 'auto', display: 'block' }}
+                className={styles.drawerLogo}
               />
               <button
                 type="button"
@@ -139,15 +140,15 @@ export function MobileDrawer({
               </ul>
             </nav>
 
-            <div style={{ marginTop: 'auto', paddingTop: '1.25rem', borderTop: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
+            <div className={styles.drawerFooter}>
               {/* Quick Contact Coordinates */}
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
+              <div className={styles.drawerContact}>
+                <span className={styles.drawerContactTitle}>
                   {addressText}
                 </span>
                 <a
                   href={telHref}
-                  style={{ color: 'var(--brand-primary)', fontWeight: 700, textDecoration: 'none' }}
+                  className={styles.drawerTelLink}
                 >
                   {configured ? phoneDisplay : `(+2) ${phoneDisplay}`}
                 </a>
@@ -158,16 +159,14 @@ export function MobileDrawer({
                 href={`https://wa.me/${waDigits}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-secondary btn-sm"
-                style={{ width: '100%', justifyContent: 'center', gap: '0.5rem', color: 'var(--status-success)' }}
+                className={`btn-secondary btn-sm ${styles.drawerWhatsappBtn}`}
               >
                 <span>{configured ? (isArabic ? `واتساب ${brandName}` : `WhatsApp ${brandName}`) : (isArabic ? 'واتساب موهبة' : 'WhatsApp Us')}</span>
               </a>
 
               <LocaleSwitchLink
                 href={otherLocaleHref}
-                className="lang-switch-btn"
-                style={{ width: '100%' }}
+                className={`lang-switch-btn ${styles.drawerLocaleBtn}`}
                 onClick={() => setIsOpen(false)}
               >
                 <svg
