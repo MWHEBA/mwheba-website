@@ -14,11 +14,22 @@ export const BankTransfers: CollectionConfig = {
     plural: { ar: 'التحويلات البنكية', en: 'Bank Transfers' },
   },
   admin: {
+    hidden: true,
     useAsTitle: 'bankReferenceCode',
     defaultColumns: ['bankReferenceCode', 'order', 'claimedAmount', 'status', 'verifiedAt'],
     description: {
       ar: 'مراجعة واعتماد إيصالات التحويلات البنكية المرتبطة بالطلبات',
       en: 'Review and reconcile bank deposit transfer receipts submitted for orders.',
+    },
+    components: {
+      beforeList: [
+        '@/modules/admin/views/FinanceCollectionsRedirect#BankTransfersCollectionRedirect',
+      ],
+      edit: {
+        beforeDocumentControls: [
+          '@/modules/admin/views/FinanceCollectionsRedirect#BankTransfersCollectionRedirect',
+        ],
+      },
     },
   },
   access: {
@@ -33,12 +44,9 @@ export const BankTransfers: CollectionConfig = {
       }
       return false;
     },
-    create: ({ req }) => Boolean(req.user), // Customers submit at checkout
-    update: ({ req }) => {
-      // Only authorized finance or super_admin can approve / reject bank transfers
-      return hasRole(req.user, ['super_admin', 'finance']);
-    },
-    delete: ({ req }) => hasRole(req.user, ['super_admin']),
+    create: () => false, // Submitted exclusively via bankTransferService (overrideAccess: true)
+    update: () => false, // Verified/rejected exclusively via verifyBankTransfer (overrideAccess: true)
+    delete: () => false, // Immutable financial record
   },
   fields: [
     {

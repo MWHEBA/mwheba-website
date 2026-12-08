@@ -40,6 +40,13 @@ export const productsCollectionOverride = ({
         '_status',
         'updatedAt',
       ],
+      components: {
+        ...defaultCollection.admin?.components,
+        beforeList: [
+          ...(defaultCollection.admin?.components?.beforeList ?? []),
+          '@/modules/admin/views/ProductsCollectionRedirect#ProductsCollectionListRedirect',
+        ],
+      },
     },
     hooks: {
       ...defaultCollection.hooks,

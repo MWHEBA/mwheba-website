@@ -104,7 +104,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       {
         id: 'orders',
         label: 'الطلبات والأوردرات',
-        href: '/admin/ops-orders',
+        href: '/admin/orders',
         icon: 'orders',
         roles: CAN_READ_ORDERS_ROLES,
         badgeKey: 'pendingOrders',
@@ -112,21 +112,21 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       {
         id: 'fulfillment',
         label: 'مهام التنفيذ المادي',
-        href: '/admin/collections/fulfillment-jobs',
+        href: '/admin/fulfillment-jobs',
         icon: 'fulfillment',
         roles: ['super_admin', 'operations'],
       },
       {
         id: 'service-jobs',
         label: 'مهام الخدمات والـ Briefs',
-        href: '/admin/ops-service-jobs',
+        href: '/admin/service-jobs',
         icon: 'fulfillment',
         roles: ['super_admin', 'creative_director'],
       },
       {
         id: 'products',
         label: 'المنتجات والمخزون',
-        href: '/admin/ops-products',
+        href: '/admin/products',
         icon: 'products',
         roles: CAN_READ_PRODUCTS_ROLES,
       },
@@ -202,7 +202,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       {
         id: 'bank-transfers',
         label: 'التحويلات البنكية',
-        href: '/admin/ops-finance?section=bank',
+        href: '/admin/finance?section=bank',
         icon: 'bank',
         roles: CAN_READ_FINANCE_METRICS_ROLES,
         badgeKey: 'pendingTransfers',
@@ -210,7 +210,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       {
         id: 'courier-remittances',
         label: 'تسويات المناديب (COD)',
-        href: '/admin/ops-finance?section=cod',
+        href: '/admin/finance?section=cod',
         icon: 'remittance',
         roles: CAN_READ_FINANCE_METRICS_ROLES,
       },

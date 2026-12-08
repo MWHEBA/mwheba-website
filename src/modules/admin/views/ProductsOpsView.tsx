@@ -9,7 +9,7 @@ import { queryProductsOpsPage } from '../services/productsOps';
 import { AdminForbiddenView, requireOpsViewSession } from './opsViewTemplate';
 
 /**
- * Custom Arabic RTL Products Catalog & D-018 Inventory view (/admin/ops-products).
+ * Custom Arabic RTL Products Catalog & D-018 Inventory view (/admin/products).
  */
 export async function ProductsOpsView({
   initPageResult,

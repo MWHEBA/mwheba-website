@@ -8,12 +8,23 @@ export const CourierRemittances: CollectionConfig = {
     plural: { ar: 'تسويات المناديب (COD)', en: 'Courier Remittances' },
   },
   admin: {
+    hidden: true,
     useAsTitle: 'batchId',
     defaultColumns: ['batchId', 'courierCompany', 'grossCollectedAmount', 'netDepositAmount', 'status', 'depositDate'],
     group: 'Finance',
     description: {
       ar: 'دفعات تسوية تحصيلات الدفع عند الاستلام المودعة في حساب الشركة.',
       en: 'Reconciled courier cash collection remittance batches deposited into the company bank account.',
+    },
+    components: {
+      beforeList: [
+        '@/modules/admin/views/FinanceCollectionsRedirect#CourierRemittancesCollectionRedirect',
+      ],
+      edit: {
+        beforeDocumentControls: [
+          '@/modules/admin/views/FinanceCollectionsRedirect#CourierRemittancesCollectionRedirect',
+        ],
+      },
     },
   },
   access: {

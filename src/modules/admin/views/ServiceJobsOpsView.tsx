@@ -8,7 +8,7 @@ import { queryServiceJobsOpsPage } from '../services/ordersOps';
 import { AdminForbiddenView, requireOpsViewSession } from './opsViewTemplate';
 
 /**
- * Custom Arabic RTL Service Fulfillment queue view (/admin/ops-service-jobs)
+ * Custom Arabic RTL Service Fulfillment queue view (/admin/service-jobs)
  * dedicated to creative_director and super_admin without requiring orders read access.
  */
 export async function ServiceJobsOpsView({

@@ -15,6 +15,7 @@ export const PaymentCollections: CollectionConfig = {
       ar: 'سجلات التحصيل النقدي الفردية عبر المناديب أو مقر الوكالة.',
       en: 'Individual cash collection records from couriers or agency office counter.',
     },
+    hidden: ({ user }) => !hasRole(user, ['super_admin']),
   },
   access: {
     read: ({ req }) => hasRole(req.user, ['super_admin', 'finance', 'operations']),

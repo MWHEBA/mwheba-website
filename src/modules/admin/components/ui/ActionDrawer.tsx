@@ -7,6 +7,7 @@ export interface ActionDrawerProps {
   open: boolean;
   title: string;
   subtitle?: string;
+  size?: 'default' | 'wide';
   onClose: () => void;
   children: React.ReactNode;
 }
@@ -15,7 +16,14 @@ export interface ActionDrawerProps {
  * Reusable accessible slide-over drawer for inspecting items and running
  * operational actions without full-page navigation.
  */
-export function ActionDrawer({ open, title, subtitle, onClose, children }: ActionDrawerProps) {
+export function ActionDrawer({
+  open,
+  title,
+  subtitle,
+  size = 'default',
+  onClose,
+  children,
+}: ActionDrawerProps) {
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -30,7 +38,7 @@ export function ActionDrawer({ open, title, subtitle, onClose, children }: Actio
   return (
     <div className={styles.drawerBackdrop} onClick={onClose} role="presentation">
       <div
-        className={styles.drawer}
+        className={`${styles.drawer}${size === 'wide' ? ` ${styles.drawerWide}` : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={title}

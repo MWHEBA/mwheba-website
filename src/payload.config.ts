@@ -94,19 +94,23 @@ export default buildConfig({
         },
         opsOrders: {
           Component: '@/modules/admin/views/OrdersOpsView#OrdersOpsView',
-          path: '/ops-orders',
+          path: '/orders',
         },
         opsServiceJobs: {
           Component: '@/modules/admin/views/ServiceJobsOpsView#ServiceJobsOpsView',
-          path: '/ops-service-jobs',
+          path: '/service-jobs',
+        },
+        opsFulfillmentJobs: {
+          Component: '@/modules/admin/views/PhysicalJobsOpsView#PhysicalJobsOpsView',
+          path: '/fulfillment-jobs',
         },
         opsProducts: {
           Component: '@/modules/admin/views/ProductsOpsView#ProductsOpsView',
-          path: '/ops-products',
+          path: '/products',
         },
         opsFinance: {
           Component: '@/modules/admin/views/FinanceOpsView#FinanceOpsView',
-          path: '/ops-finance',
+          path: '/finance',
         },
       },
     },

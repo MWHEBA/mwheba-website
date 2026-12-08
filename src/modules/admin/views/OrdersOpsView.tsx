@@ -9,7 +9,7 @@ import { queryOrdersOpsPage } from '../services/ordersOps';
 import { AdminForbiddenView, requireOpsViewSession } from './opsViewTemplate';
 
 /**
- * Custom Arabic RTL Orders & COD Operations view (/admin/ops-orders).
+ * Custom Arabic RTL Orders & COD Operations view (/admin/orders).
  */
 export async function OrdersOpsView({
   initPageResult,
@@ -35,6 +35,8 @@ export async function OrdersOpsView({
   const canLifecycle = hasRole(user, ['super_admin', 'operations']);
   const canManageReturns = hasRole(user, ['super_admin', 'operations']);
   const canPhysicalJobs = hasRole(user, ['super_admin', 'operations']);
+  const showCodQueueTab =
+    hasRole(user, ['operations']) && !hasRole(user, ['super_admin', 'finance']);
 
   return (
     <DefaultTemplate {...templateProps}>
@@ -44,6 +46,7 @@ export async function OrdersOpsView({
         canLifecycle={canLifecycle}
         canManageReturns={canManageReturns}
         canPhysicalJobs={canPhysicalJobs}
+        showCodQueueTab={showCodQueueTab}
       />
     </DefaultTemplate>
   );

@@ -78,6 +78,7 @@ export function CodOrderPanel({ orderId, canManageReturns }: { orderId: string |
       setReceiptReference('');
       setCollectionTime('');
       setNotice({ error: false, code: result.status });
+      window.dispatchEvent(new Event(orderLifecycleUpdatedEvent));
       router.refresh();
       setRevision((current) => current + 1);
     } catch (error) {

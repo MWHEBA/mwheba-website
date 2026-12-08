@@ -27,12 +27,23 @@ export const FulfillmentJobs: CollectionConfig = {
     plural: { ar: 'مهام التنفيذ', en: 'Fulfillment Jobs' },
   },
   admin: {
+    hidden: true,
     useAsTitle: 'productTitle',
     defaultColumns: ['productTitle', 'track', 'status', 'order', 'customized'],
     group: 'Operations',
     description: {
       ar: 'متابعة تنفيذ كل بند في الطلب: الإنتاج المادي للسلع أو الاستلام الإبداعي للخدمات.',
       en: 'Per-line fulfillment tracking: factory production for physical goods, creative intake for services.',
+    },
+    components: {
+      beforeList: [
+        '@/modules/admin/views/FulfillmentJobsCollectionRedirect#FulfillmentJobsCollectionListRedirect',
+      ],
+      edit: {
+        beforeDocumentControls: [
+          '@/modules/admin/views/FulfillmentJobsCollectionRedirect#FulfillmentJobsCollectionEditRedirect',
+        ],
+      },
     },
   },
   access: {

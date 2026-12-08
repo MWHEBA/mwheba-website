@@ -52,7 +52,7 @@ export function AdminHeaderActions() {
       id: 'orders',
       label: 'طلبات قيد المتابعة',
       count: badges.pendingOrders,
-      href: '/admin/ops-orders',
+      href: '/admin/orders',
       icon: 'orders',
     });
   }
@@ -61,7 +61,7 @@ export function AdminHeaderActions() {
       id: 'transfers',
       label: 'تحويلات بنكية للمراجعة',
       count: badges.pendingTransfers,
-      href: '/admin/ops-finance?section=bank',
+      href: '/admin/finance?section=bank',
       icon: 'bank',
     });
   }

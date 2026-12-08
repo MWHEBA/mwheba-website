@@ -12,12 +12,23 @@ export const ServiceBriefs: CollectionConfig = {
     plural: { ar: 'ملخصات الخدمات (Briefs)', en: 'Service Briefs' },
   },
   admin: {
+    hidden: true,
     useAsTitle: 'id',
     defaultColumns: ['order', 'job', 'customer', 'submittedAt', 'notificationStatus'],
     group: 'Operations',
     description: {
       ar: 'ملخصات واستمارات الخدمات الإبداعية المقدّمة من العملاء لكل طلب خدمة.',
       en: 'Creative brief intake for fixed-price service packages (D-003).',
+    },
+    components: {
+      beforeList: [
+        '@/modules/admin/views/ServiceBriefsCollectionRedirect#ServiceBriefsCollectionRedirect',
+      ],
+      edit: {
+        beforeDocumentControls: [
+          '@/modules/admin/views/ServiceBriefsCollectionRedirect#ServiceBriefsCollectionRedirect',
+        ],
+      },
     },
   },
   access: {

@@ -33,6 +33,7 @@ export async function generateMetadata({
     description: isArabic
       ? 'المواصفات البصرية لمكونات واجهة المستخدم وتجارة الشركات في وكالة موهبة.'
       : 'High-precision corporate UI component library for MWHEBA Agency and Commerce.',
+    robots: { index: false, follow: false },
   };
 }
 
@@ -41,6 +42,10 @@ export default async function DesignSystemShowcasePage({
 }: {
   params: Promise<{ locale: string }>;
 }) {
+  if (process.env.NODE_ENV === 'production') {
+    notFound();
+  }
+
   const { locale } = await params;
 
   if (!isValidLocale(locale)) {

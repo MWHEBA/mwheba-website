@@ -403,12 +403,17 @@ describe('PAY-05: Financial Ledger, Tax Review Boundary & Deferred Gateway Maint
   // 5. Finance Verification Portal Dedicated Page & RBAC
   // ===========================================================================
   describe('5. Finance Verification Portal Dedicated Page & RBAC', () => {
-    it('renders sign-in screen when unauthenticated on FinanceVerificationPage', async () => {
-      const jsx = await FinanceVerificationPage({
-        params: Promise.resolve({ locale: 'ar' }),
-      });
-      const html = renderToString(jsx);
-      expect(html).toContain('تسجيل دخول الإدارة المالية');
+    it('redirects legacy /finance/verification route to unified /admin/finance?section=bank', async () => {
+      let caught: any;
+      try {
+        await FinanceVerificationPage({
+          params: Promise.resolve({ locale: 'ar' }),
+        });
+      } catch (err) {
+        caught = err;
+      }
+      expect(caught).toBeDefined();
+      expect(String(caught?.digest ?? '')).toContain('NEXT_REDIRECT;replace;/admin/finance?section=bank;');
     });
   });
 

@@ -92,7 +92,7 @@ export function ProductsOpsClient({
       }
     }
     const query = qs.toString();
-    router.push(query ? `/admin/ops-products?${query}` : '/admin/ops-products');
+    router.push(query ? `/admin/products?${query}` : '/admin/products');
   }
 
   async function loadSkuStock(sku: string, label: string, before?: number | null) {
@@ -301,7 +301,7 @@ export function ProductsOpsClient({
             status: data.filters.status,
           }}
           onApply={(values) => pushQuery({ ...values, page: 1 })}
-          onReset={() => router.push('/admin/ops-products')}
+          onReset={() => router.push('/admin/products')}
         />
       </SectionCard>
 

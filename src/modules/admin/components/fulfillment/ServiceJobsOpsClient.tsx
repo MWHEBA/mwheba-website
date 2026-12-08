@@ -53,7 +53,7 @@ export function ServiceJobsOpsClient({ data }: { data: ServiceJobsOpsPageResult 
       }
     }
     const query = qs.toString();
-    router.push(query ? `/admin/ops-service-jobs?${query}` : '/admin/ops-service-jobs');
+    router.push(query ? `/admin/service-jobs?${query}` : '/admin/service-jobs');
   }
 
   async function handleTransition(jobId: string | number, toStatus: string) {
@@ -187,7 +187,7 @@ export function ServiceJobsOpsClient({ data }: { data: ServiceJobsOpsPageResult 
           fields={SERVICE_FILTER_FIELDS}
           initialValues={{ status: data.filters.status }}
           onApply={(values) => pushQuery({ ...values, page: 1 })}
-          onReset={() => router.push('/admin/ops-service-jobs')}
+          onReset={() => router.push('/admin/service-jobs')}
         />
       </SectionCard>
 

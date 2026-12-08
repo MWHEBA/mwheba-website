@@ -604,6 +604,10 @@
     box-shadow: var(--adm-shadow-card);
   }
 
+  .drawerWide {
+    width: min(680px, 100vw);
+  }
+
   .drawerHeader {
     padding: 16px 20px;
     border-bottom: 1px solid var(--adm-border-default);

@@ -28,12 +28,12 @@ export function FinanceOpsClient({
 
   function handleSectionSelect(next: 'bank' | 'cod') {
     setSection(next);
-    router.push(`/admin/ops-finance?section=${next}`);
+    router.push(`/admin/finance?section=${next}`);
   }
 
   function pushBankQuery(tab: FinanceTransfersTab, page: number) {
     const qs = new URLSearchParams({ section: 'bank', tab, page: String(page) });
-    router.push(`/admin/ops-finance?${qs.toString()}`);
+    router.push(`/admin/finance?${qs.toString()}`);
   }
 
   function handleVerificationComplete() {

@@ -2,7 +2,6 @@ import type { AdminViewServerProps } from 'payload';
 import Link from 'next/link';
 import React from 'react';
 import { hasRole } from '@/modules/identity/access/roles';
-import { InventoryControls } from '@/modules/inventory/admin/InventoryControls';
 import { AdminIcon } from '../components/AdminIcon';
 import { AdminStepNav } from '../components/AdminStepNav';
 import {
@@ -49,7 +48,7 @@ function buildChartPolylinePoints(totals: number[]): string {
 
 /**
  * Custom Arabic RTL Dashboard homepage replacing Payload's DefaultDashboard.
- * Binds strictly to role-gated PostgreSQL metrics and restores InventoryControls.
+ * Binds strictly to role-gated PostgreSQL metrics and links to unified Admin views.
  */
 export async function DashboardView({ initPageResult }: AdminViewServerProps) {
   const {
@@ -83,7 +82,7 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
       key: 'id',
       header: 'رقم الطلب',
       render: (row) => (
-        <Link href={`/admin/collections/orders/${row.id}`} className={styles.orderLink}>
+        <Link href={`/admin/orders?orderId=${row.id}`} className={styles.orderLink}>
           {row.orderNumber}
         </Link>
       ),
@@ -161,7 +160,7 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
                 : 'تعذر تحميل بيانات الطلبات'
             }
             icon={<AdminIcon name="orders" size={18} />}
-            href="/admin/ops-orders"
+            href="/admin/orders"
           />
         ) : null}
 
@@ -171,7 +170,7 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
             value={collections && !collections.unavailable ? formatEgpCurrency(collections.totalEgp) : 'غير متاح'}
             subtitle="قبل تسويات الاسترداد (آخر 30 يوم)"
             icon={<AdminIcon name="bank" size={18} />}
-            href="/admin/ops-finance?section=bank"
+            href="/admin/finance?section=bank"
           />
         ) : null}
 
@@ -191,7 +190,7 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
             value={countLabel(metrics.productsCount)}
             subtitle="إجمالي منتجات الكتالوج"
             icon={<AdminIcon name="products" size={18} />}
-            href="/admin/ops-products"
+            href="/admin/products"
           />
         ) : null}
 
@@ -262,7 +261,7 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
                 title="أحدث الطلبات"
                 icon={<AdminIcon name="orders" size={16} />}
                 noPadding
-                footerLink={{ label: 'عرض جميع الطلبات', href: '/admin/ops-orders' }}
+                footerLink={{ label: 'عرض جميع الطلبات', href: '/admin/orders' }}
               >
                 {metrics.recentOrders && !metrics.recentOrders.unavailable ? (
                   <DataTable
@@ -280,11 +279,21 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
 
           {canReadInventory ? (
             <SectionCard
-              title="إدارة المخزون السريعة (D-018)"
-              subtitle="الاستعلام عن رصيد الـ SKU وتسجيل الحركات المعتمدة"
+              title="إدارة المخزون (D-018)"
+              subtitle="متابعة رصيد الـ SKUs وتسجيل حركات المخزون المعتمدة"
               icon={<AdminIcon name="products" size={16} />}
             >
-              <InventoryControls />
+              <div className={styles.itemRow}>
+                <div>
+                  <p className={styles.itemRowTitle}>وحدة إدارة المنتجات والمخزون الموحدة</p>
+                  <p className={styles.itemRowMeta}>
+                    إدارة الرصيد الحي وسجل الحركات لكل SKU من شاشة المنتجات الموحدة
+                  </p>
+                </div>
+                <Link href="/admin/products" className={`${styles.btn} ${styles.btnSecondary}`}>
+                  إدارة المخزون والمنتجات
+                </Link>
+              </div>
             </SectionCard>
           ) : null}
         </div>
@@ -335,12 +344,12 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
               icon={<AdminIcon name="bank" size={16} />}
               footerLink={
                 canReadFinance
-                  ? { label: 'مراجعة التحويلات البنكية', href: '/admin/ops-finance?section=bank' }
+                  ? { label: 'مراجعة التحويلات البنكية', href: '/admin/finance?section=bank' }
                   : {
                       label: 'عرض مهام التنفيذ',
                       href: hasRole(user, ['super_admin', 'creative_director'])
-                        ? '/admin/ops-service-jobs'
-                        : '/admin/collections/fulfillment-jobs',
+                        ? '/admin/service-jobs'
+                        : '/admin/fulfillment-jobs',
                     }
               }
             >
@@ -370,8 +379,8 @@ export async function DashboardView({ initPageResult }: AdminViewServerProps) {
                     <Link
                       href={
                         hasRole(user, ['super_admin', 'creative_director']) && !hasRole(user, ['operations'])
-                          ? '/admin/ops-service-jobs'
-                          : '/admin/collections/fulfillment-jobs'
+                          ? '/admin/service-jobs'
+                          : '/admin/fulfillment-jobs'
                       }
                       className={`${styles.btn} ${styles.btnSecondary}`}
                     >

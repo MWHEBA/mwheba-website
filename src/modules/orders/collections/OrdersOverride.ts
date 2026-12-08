@@ -136,6 +136,7 @@ export const ordersCollectionOverride = ({
     },
     admin: {
       ...defaultCollection.admin,
+      hidden: true,
       useAsTitle: 'orderNumber',
       defaultColumns: ['orderNumber', 'orderStatus', 'fulfillmentStatus', 'paymentStatus', 'remittanceStatus', 'createdAt'],
       description: {
@@ -144,15 +145,23 @@ export const ordersCollectionOverride = ({
       },
       components: {
         ...defaultCollection.admin?.components,
-        beforeListTable: [
-          ...(defaultCollection.admin?.components?.beforeListTable ?? []),
-          '@/modules/payments/admin/CodQueues#CodQueues',
+        beforeList: [
+          ...(defaultCollection.admin?.components?.beforeList ?? []),
+          '@/modules/admin/views/OrdersCollectionRedirect#OrdersCollectionListRedirect',
         ],
+        edit: {
+          ...defaultCollection.admin?.components?.edit,
+          beforeDocumentControls: [
+            ...(defaultCollection.admin?.components?.edit?.beforeDocumentControls ?? []),
+            '@/modules/admin/views/OrdersCollectionRedirect#OrdersCollectionEditRedirect',
+          ],
+        },
       },
     },
     access: {
       ...defaultCollection.access,
       create: () => false,
+      update: () => false,
       delete: () => false,
       read: (args) =>
         hasRole(args.req.user, ['super_admin', 'operations', 'finance']) ||
@@ -166,22 +175,6 @@ export const ordersCollectionOverride = ({
     ],
     fields: [
       ...defaultCollection.fields,
-      {
-        name: 'orderLifecycleControls',
-        type: 'ui',
-        admin: {
-          position: 'sidebar',
-          components: { Field: '@/modules/orders/admin/OrderLifecycleControls#OrderLifecycleControls' },
-        },
-      },
-      {
-        name: 'codOrderControls',
-        type: 'ui',
-        admin: {
-          position: 'sidebar',
-          components: { Field: '@/modules/payments/admin/CodOrderControls#CodOrderControls' },
-        },
-      },
       {
         name: 'orderNumber',
         type: 'text',
@@ -1079,6 +1072,16 @@ export const transactionsCollectionOverride = ({
   defaultCollection: CollectionConfig;
 }): CollectionConfig => ({
   ...defaultCollection,
+  admin: {
+    ...defaultCollection.admin,
+    hidden: true,
+  },
+  access: {
+    ...defaultCollection.access,
+    create: () => false,
+    update: () => false,
+    delete: () => false,
+  },
   fields: localizeEgpCurrencyOptions(
     defaultCollection.fields.map((field: any) =>
       field.name === 'cart' ? { ...field, label: { ar: 'سلة التسوق', en: 'Cart' } } : field

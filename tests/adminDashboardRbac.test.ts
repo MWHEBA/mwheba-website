@@ -17,9 +17,27 @@ import {
 } from '@/modules/admin/lib/formatters';
 import { getDashboardMetrics } from '@/modules/admin/services/dashboardMetrics';
 import { queryFinanceTransfersPage } from '@/modules/admin/services/financeOps';
-import { queryOrdersOpsPage, queryServiceJobsOpsPage } from '@/modules/admin/services/ordersOps';
+import {
+  queryOrdersOpsPage,
+  queryPhysicalJobsOpsPage,
+  queryServiceJobsOpsPage,
+} from '@/modules/admin/services/ordersOps';
 import { formatStockStateAr, queryProductsOpsPage } from '@/modules/admin/services/productsOps';
 import { getAdminNavBadges } from '@/modules/admin/endpoints/navBadges';
+import {
+  BankTransfersCollectionRedirect,
+  CourierRemittancesCollectionRedirect,
+} from '@/modules/admin/views/FinanceCollectionsRedirect';
+import {
+  FulfillmentJobsCollectionEditRedirect,
+  FulfillmentJobsCollectionListRedirect,
+} from '@/modules/admin/views/FulfillmentJobsCollectionRedirect';
+import {
+  OrdersCollectionEditRedirect,
+  OrdersCollectionListRedirect,
+} from '@/modules/admin/views/OrdersCollectionRedirect';
+import { ProductsCollectionListRedirect } from '@/modules/admin/views/ProductsCollectionRedirect';
+import { ServiceBriefsCollectionRedirect } from '@/modules/admin/views/ServiceBriefsCollectionRedirect';
 import { transitionJob } from '@/modules/fulfillment/services/fulfillmentService';
 import { adjustInventoryStock } from '@/modules/inventory/services/inventoryService';
 
@@ -337,7 +355,7 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
     }
   });
 
-  it('enforces Phase 3 RBAC and server-side pre-pagination filtering on /admin/ops-orders', async () => {
+  it('enforces Phase 3 RBAC and server-side pre-pagination filtering on /admin/orders', async () => {
     const db = payload.db as unknown as PostgresAdapter;
     const tag = `ops-orders-${Date.now()}`;
     const createdOrderIds: number[] = [];
@@ -392,6 +410,16 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
       expect(financePage.forbidden).toBe(false);
       expect(financePage.docs).toHaveLength(1);
       expect(financePage.docs[0].physicalJobs).toEqual([]);
+
+      // Deep-link ?orderId=<id> resolves an order even when it is not on page 1
+      const deepLinked = await queryOrdersOpsPage({
+        payload,
+        user: { id: 999996, roles: ['operations'] },
+        searchParams: { page: '1', limit: '2', orderId: String(createdOrderIds[4]) },
+      });
+      expect(deepLinked.forbidden).toBe(false);
+      expect(deepLinked.initialSelectedOrder?.id).toBe(createdOrderIds[4]);
+      expect(deepLinked.initialSelectedOrder?.orderNumber).toBe(targetOrderNumber);
     } finally {
       if (createdOrderIds.length > 0) {
         await db.drizzle.execute(
@@ -401,7 +429,7 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
     }
   });
 
-  it('enforces Phase 3 service-track isolation on /admin/ops-service-jobs and allows creative_director transition without orders access', async () => {
+  it('enforces Phase 3 service-track isolation on /admin/service-jobs and allows creative_director transition without orders access', async () => {
     const db = payload.db as unknown as PostgresAdapter;
     const tag = `ops-svc-${Date.now()}`;
     let createdOrderId: number | null = null;
@@ -422,7 +450,7 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
       `);
       createdJobId = Number(jobRes.rows[0].id);
 
-      // Operations, finance, and customer must be forbidden from /admin/ops-service-jobs
+      // Operations, finance, and customer must be forbidden from /admin/service-jobs
       for (const deniedRole of ['operations', 'finance', 'customer'] as const) {
         const denied = await queryServiceJobsOpsPage({
           payload,
@@ -916,11 +944,164 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
     }
 
     const superAdminItems = filterNavGroupsForUser({ roles: ['super_admin'] }).flatMap((g) => g.items);
+    const ordersItem = superAdminItems.find((i) => i.id === 'orders');
+    const serviceJobsItem = superAdminItems.find((i) => i.id === 'service-jobs');
+    const productsItem = superAdminItems.find((i) => i.id === 'products');
     const bankItem = superAdminItems.find((i) => i.id === 'bank-transfers');
     const codItem = superAdminItems.find((i) => i.id === 'courier-remittances');
-    expect(bankItem?.href).toBe('/admin/ops-finance?section=bank');
-    expect(codItem?.href).toBe('/admin/ops-finance?section=cod');
+    expect(ordersItem?.href).toBe('/admin/orders');
+    expect(serviceJobsItem?.href).toBe('/admin/service-jobs');
+    expect(productsItem?.href).toBe('/admin/products');
+    expect(bankItem?.href).toBe('/admin/finance?section=bank');
+    expect(codItem?.href).toBe('/admin/finance?section=cod');
     expect(bankItem?.href).not.toBe(codItem?.href);
+
+    const rootDir = process.cwd();
+    const cleanRouteTargets = [
+      path.join(rootDir, 'src', 'payload.config.ts'),
+      path.join(rootDir, 'src', 'modules', 'admin', 'config', 'navigation.ts'),
+      path.join(rootDir, 'src', 'modules', 'admin', 'views', 'DashboardView.tsx'),
+    ];
+    for (const filePath of cleanRouteTargets) {
+      const source = fs.readFileSync(filePath, 'utf8');
+      for (const legacySegment of ['/ops-orders', '/ops-service-jobs', '/ops-products', '/ops-finance']) {
+        expect(source, `Legacy route ${legacySegment} found in ${filePath}`).not.toContain(legacySegment);
+      }
+    }
+
+    const noRawOrderLinksTargets = [
+      path.join(rootDir, 'src', 'modules', 'admin', 'components', 'orders', 'OrdersOpsClient.tsx'),
+      path.join(rootDir, 'src', 'modules', 'admin', 'views', 'DashboardView.tsx'),
+    ];
+    for (const filePath of noRawOrderLinksTargets) {
+      const source = fs.readFileSync(filePath, 'utf8');
+      expect(source, `Raw /collections/orders/ link found in ${filePath}`).not.toContain('/collections/orders/');
+    }
+
+    expect(
+      fs.existsSync(path.join(rootDir, 'src', 'modules', 'inventory', 'admin', 'InventoryControls.tsx'))
+    ).toBe(false);
+    expect(
+      fs.readFileSync(path.join(rootDir, 'src', 'modules', 'admin', 'views', 'DashboardView.tsx'), 'utf8')
+    ).not.toContain('InventoryControls');
+
+    const ordersCol = resolvedConfig.collections.find((c) => c.slug === 'orders');
+    expect(ordersCol?.admin?.hidden).toBe(true);
+    expect(
+      ordersCol?.access?.update?.({
+        req: { user: { id: 1, roles: ['super_admin'] } } as any,
+      })
+    ).toBe(false);
+    expect(ordersCol?.admin?.components?.beforeList).toContain(
+      '@/modules/admin/views/OrdersCollectionRedirect#OrdersCollectionListRedirect'
+    );
+    expect(ordersCol?.admin?.components?.edit?.beforeDocumentControls).toContain(
+      '@/modules/admin/views/OrdersCollectionRedirect#OrdersCollectionEditRedirect'
+    );
+
+    const productsCol = resolvedConfig.collections.find((c) => c.slug === 'products');
+    expect(productsCol?.admin?.components?.beforeList).toContain(
+      '@/modules/admin/views/ProductsCollectionRedirect#ProductsCollectionListRedirect'
+    );
+    expect(productsCol?.admin?.components?.edit?.beforeDocumentControls).toBeUndefined();
+
+    const fulfillmentCol = resolvedConfig.collections.find((c) => c.slug === 'fulfillment-jobs');
+    expect(fulfillmentCol?.admin?.hidden).toBe(true);
+    expect(fulfillmentCol?.admin?.components?.beforeList).toContain(
+      '@/modules/admin/views/FulfillmentJobsCollectionRedirect#FulfillmentJobsCollectionListRedirect'
+    );
+    expect(fulfillmentCol?.admin?.components?.edit?.beforeDocumentControls).toContain(
+      '@/modules/admin/views/FulfillmentJobsCollectionRedirect#FulfillmentJobsCollectionEditRedirect'
+    );
+
+    const bankTransfersCol = resolvedConfig.collections.find((c) => c.slug === 'bank-transfers');
+    expect(bankTransfersCol?.admin?.hidden).toBe(true);
+    expect(
+      bankTransfersCol?.access?.create?.({ req: { user: { id: 1, roles: ['customer'] } } as any })
+    ).toBe(false);
+    expect(
+      bankTransfersCol?.access?.update?.({ req: { user: { id: 1, roles: ['finance'] } } as any })
+    ).toBe(false);
+    expect(
+      bankTransfersCol?.access?.delete?.({ req: { user: { id: 1, roles: ['super_admin'] } } as any })
+    ).toBe(false);
+    expect(bankTransfersCol?.admin?.components?.beforeList).toContain(
+      '@/modules/admin/views/FinanceCollectionsRedirect#BankTransfersCollectionRedirect'
+    );
+    expect(bankTransfersCol?.admin?.components?.edit?.beforeDocumentControls).toContain(
+      '@/modules/admin/views/FinanceCollectionsRedirect#BankTransfersCollectionRedirect'
+    );
+
+    const courierRemittancesCol = resolvedConfig.collections.find(
+      (c) => c.slug === 'courier-remittances'
+    );
+    expect(courierRemittancesCol?.admin?.hidden).toBe(true);
+    expect(courierRemittancesCol?.admin?.components?.beforeList).toContain(
+      '@/modules/admin/views/FinanceCollectionsRedirect#CourierRemittancesCollectionRedirect'
+    );
+    expect(courierRemittancesCol?.admin?.components?.edit?.beforeDocumentControls).toContain(
+      '@/modules/admin/views/FinanceCollectionsRedirect#CourierRemittancesCollectionRedirect'
+    );
+
+    const transactionsCol = resolvedConfig.collections.find((c) => c.slug === 'transactions');
+    expect(transactionsCol?.admin?.hidden).toBe(true);
+    expect(
+      transactionsCol?.access?.create?.({ req: { user: { id: 1, roles: ['super_admin'] } } as any })
+    ).toBe(false);
+    expect(
+      transactionsCol?.access?.update?.({ req: { user: { id: 1, roles: ['super_admin'] } } as any })
+    ).toBe(false);
+    expect(
+      transactionsCol?.access?.delete?.({ req: { user: { id: 1, roles: ['super_admin'] } } as any })
+    ).toBe(false);
+
+    const paymentEventsCol = resolvedConfig.collections.find((c) => c.slug === 'payment-events');
+    expect(
+      paymentEventsCol?.access?.delete?.({ req: { user: { id: 1, roles: ['super_admin'] } } as any })
+    ).toBe(false);
+
+    const paymentAttemptsCol = resolvedConfig.collections.find((c) => c.slug === 'payment-attempts');
+    expect(
+      paymentAttemptsCol?.access?.delete?.({
+        req: { user: { id: 1, roles: ['super_admin'] } } as any,
+      })
+    ).toBe(false);
+
+    const paymentCollectionsCol = resolvedConfig.collections.find(
+      (c) => c.slug === 'payment-collections'
+    );
+    expect(typeof paymentCollectionsCol?.admin?.hidden).toBe('function');
+    expect(
+      (paymentCollectionsCol?.admin?.hidden as (args: { user: any }) => boolean)({
+        user: { roles: ['operations'] },
+      })
+    ).toBe(true);
+    expect(
+      (paymentCollectionsCol?.admin?.hidden as (args: { user: any }) => boolean)({
+        user: { roles: ['super_admin'] },
+      })
+    ).toBe(false);
+
+    const serviceBriefsCol = resolvedConfig.collections.find((c) => c.slug === 'service-briefs');
+    expect(serviceBriefsCol?.admin?.hidden).toBe(true);
+    expect(
+      serviceBriefsCol?.access?.create?.({ req: { user: { id: 1, roles: ['super_admin'] } } as any })
+    ).toBe(false);
+    expect(
+      serviceBriefsCol?.access?.update?.({ req: { user: { id: 1, roles: ['super_admin'] } } as any })
+    ).toBe(false);
+    expect(
+      serviceBriefsCol?.access?.delete?.({ req: { user: { id: 1, roles: ['super_admin'] } } as any })
+    ).toBe(false);
+    expect(serviceBriefsCol?.admin?.components?.beforeList).toContain(
+      '@/modules/admin/views/ServiceBriefsCollectionRedirect#ServiceBriefsCollectionRedirect'
+    );
+    expect(serviceBriefsCol?.admin?.components?.edit?.beforeDocumentControls).toContain(
+      '@/modules/admin/views/ServiceBriefsCollectionRedirect#ServiceBriefsCollectionRedirect'
+    );
+
+    const fulfillmentItem = superAdminItems.find((i) => i.id === 'fulfillment');
+    expect(fulfillmentItem?.href).toBe('/admin/fulfillment-jobs');
   });
 
   it('enforces Western/Latin digits (0-9) with zero Arabic-Indic numerals across all of src/', () => {
@@ -1117,5 +1298,216 @@ describe('Phase 2.5: Admin Dashboard RBAC, Arabic Formatters, CSS Tokens & SQL M
     }
 
     expect(issues).toEqual([]);
+  });
+
+  it('enforces unified clean admin routes, importMap sync, and collection redirect guards', () => {
+    const rootDir = process.cwd();
+    const adminFiles = [
+      path.join(rootDir, 'src', 'payload.config.ts'),
+      ...walkTsxFiles(path.join(rootDir, 'src', 'modules', 'admin')),
+    ];
+    for (const file of adminFiles) {
+      const source = fs.readFileSync(file, 'utf8');
+      for (const legacySegment of ['/ops-orders', '/ops-service-jobs', '/ops-products', '/ops-finance']) {
+        expect(source, `Legacy route ${legacySegment} found in ${file}`).not.toContain(legacySegment);
+      }
+    }
+
+    const importMapSource = fs.readFileSync(
+      path.join(rootDir, 'src', 'app', '(payload)', 'admin', 'importMap.js'),
+      'utf8'
+    );
+    expect(importMapSource).toContain(
+      '@/modules/admin/views/OrdersCollectionRedirect#OrdersCollectionListRedirect'
+    );
+    expect(importMapSource).toContain(
+      '@/modules/admin/views/OrdersCollectionRedirect#OrdersCollectionEditRedirect'
+    );
+    expect(importMapSource).toContain(
+      '@/modules/admin/views/ProductsCollectionRedirect#ProductsCollectionListRedirect'
+    );
+    expect(importMapSource).toContain(
+      '@/modules/admin/views/FulfillmentJobsCollectionRedirect#FulfillmentJobsCollectionListRedirect'
+    );
+    expect(importMapSource).toContain(
+      '@/modules/admin/views/FulfillmentJobsCollectionRedirect#FulfillmentJobsCollectionEditRedirect'
+    );
+    expect(importMapSource).toContain(
+      '@/modules/admin/views/PhysicalJobsOpsView#PhysicalJobsOpsView'
+    );
+    expect(importMapSource).toContain(
+      '@/modules/admin/views/FinanceCollectionsRedirect#BankTransfersCollectionRedirect'
+    );
+    expect(importMapSource).toContain(
+      '@/modules/admin/views/FinanceCollectionsRedirect#CourierRemittancesCollectionRedirect'
+    );
+    expect(importMapSource).toContain(
+      '@/modules/admin/views/ServiceBriefsCollectionRedirect#ServiceBriefsCollectionRedirect'
+    );
+    expect(importMapSource).not.toContain('CodQueues');
+    expect(importMapSource).not.toContain('OrderLifecycleControls');
+    expect(importMapSource).not.toContain('CodOrderControls');
+
+    // super_admin ?raw=1 emergency escape hatch
+    expect(
+      OrdersCollectionListRedirect({ user: { roles: ['super_admin'] }, searchParams: { raw: '1' } })
+    ).toBeNull();
+    expect(
+      OrdersCollectionEditRedirect({
+        user: { roles: ['super_admin'] },
+        id: 42,
+        searchParams: { raw: '1' },
+      })
+    ).toBeNull();
+    expect(
+      ProductsCollectionListRedirect({ user: { roles: ['super_admin'] }, searchParams: { raw: '1' } })
+    ).toBeNull();
+
+    const expectRedirect = (fn: () => unknown, targetPath: string) => {
+      let caught: any;
+      try {
+        fn();
+      } catch (err) {
+        caught = err;
+      }
+      expect(caught).toBeDefined();
+      expect(String(caught?.digest ?? '')).toContain(`NEXT_REDIRECT;replace;${targetPath};`);
+    };
+
+    expectRedirect(
+      () => OrdersCollectionListRedirect({ user: { roles: ['operations'] }, searchParams: { raw: '1' } }),
+      '/admin/orders'
+    );
+    expectRedirect(
+      () => OrdersCollectionEditRedirect({ user: { roles: ['operations'] }, id: 42, searchParams: {} }),
+      '/admin/orders?orderId=42'
+    );
+    expectRedirect(
+      () => OrdersCollectionListRedirect({ user: { roles: ['super_admin'] }, searchParams: {} }),
+      '/admin/orders'
+    );
+    expectRedirect(
+      () => ProductsCollectionListRedirect({ user: { roles: ['catalog_manager'] }, searchParams: { raw: '1' } }),
+      '/admin/products'
+    );
+    expect(
+      FulfillmentJobsCollectionListRedirect({ user: { roles: ['super_admin'] }, searchParams: { raw: '1' } })
+    ).toBeNull();
+    expect(
+      FulfillmentJobsCollectionEditRedirect({ user: { roles: ['super_admin'] }, searchParams: { raw: '1' } })
+    ).toBeNull();
+    expectRedirect(
+      () => FulfillmentJobsCollectionListRedirect({ user: { roles: ['operations'] }, searchParams: { raw: '1' } }),
+      '/admin/fulfillment-jobs'
+    );
+    expectRedirect(
+      () => FulfillmentJobsCollectionListRedirect({ user: { roles: ['creative_director'] }, searchParams: {} }),
+      '/admin/service-jobs'
+    );
+    expect(
+      BankTransfersCollectionRedirect({ user: { roles: ['super_admin'] }, searchParams: { raw: '1' } })
+    ).toBeNull();
+    expect(
+      CourierRemittancesCollectionRedirect({
+        user: { roles: ['super_admin'] },
+        searchParams: { raw: '1' },
+      })
+    ).toBeNull();
+    expectRedirect(
+      () => BankTransfersCollectionRedirect({ user: { roles: ['finance'] }, searchParams: { raw: '1' } }),
+      '/admin/finance?section=bank'
+    );
+    expectRedirect(
+      () => CourierRemittancesCollectionRedirect({ user: { roles: ['finance'] }, searchParams: {} }),
+      '/admin/finance?section=cod'
+    );
+    expect(
+      ServiceBriefsCollectionRedirect({ user: { roles: ['super_admin'] }, searchParams: { raw: '1' } })
+    ).toBeNull();
+    expectRedirect(
+      () =>
+        ServiceBriefsCollectionRedirect({
+          user: { roles: ['creative_director'] },
+          searchParams: { raw: '1' },
+        }),
+      '/admin/service-jobs'
+    );
+    expectRedirect(
+      () => ServiceBriefsCollectionRedirect({ user: { roles: ['super_admin'] }, searchParams: {} }),
+      '/admin/service-jobs'
+    );
+
+    const navAndDashTargets = [
+      path.join(rootDir, 'src', 'modules', 'admin', 'config', 'navigation.ts'),
+      path.join(rootDir, 'src', 'modules', 'admin', 'views', 'DashboardView.tsx'),
+    ];
+    for (const filePath of navAndDashTargets) {
+      const source = fs.readFileSync(filePath, 'utf8');
+      expect(source, `Raw /collections/fulfillment-jobs found in ${filePath}`).not.toContain(
+        '/collections/fulfillment-jobs'
+      );
+    }
+  });
+
+  it('enforces Phase 5 physical-track RBAC and nextStatuses on /admin/fulfillment-jobs', async () => {
+    const db = payload.db as unknown as PostgresAdapter;
+    const tag = `phys-job-${Date.now()}`;
+    let createdOrderId: number | null = null;
+    const createdJobIds: number[] = [];
+
+    try {
+      const orderRes = await db.drizzle.execute(sql`
+        INSERT INTO orders (order_number, amount, currency, order_status, payment_status, payment_method, fulfillment_status, delivery_method, created_at, updated_at)
+        VALUES (${`${tag}-ord`}, 1800, 'EGP', 'confirmed', 'paid', 'bank_transfer', 'unfulfilled', 'shipping', NOW(), NOW())
+        RETURNING id
+      `);
+      createdOrderId = Number(orderRes.rows[0].id);
+
+      const job1 = await db.drizzle.execute(sql`
+        INSERT INTO fulfillment_jobs (order_id, line_index, track, status, customized, product_title, quantity, created_at, updated_at)
+        VALUES (${createdOrderId}, 0, 'physical', 'queued', false, ${`${tag}-Standard-Mug`}, 20, NOW(), NOW())
+        RETURNING id
+      `);
+      createdJobIds.push(Number(job1.rows[0].id));
+
+      const job2 = await db.drizzle.execute(sql`
+        INSERT INTO fulfillment_jobs (order_id, line_index, track, status, customized, product_title, quantity, created_at, updated_at)
+        VALUES (${createdOrderId}, 1, 'physical', 'pending_artwork_approval', true, ${`${tag}-Custom-Box`}, 50, NOW(), NOW())
+        RETURNING id
+      `);
+      createdJobIds.push(Number(job2.rows[0].id));
+
+      for (const deniedRole of ['creative_director', 'finance', 'customer'] as const) {
+        const denied = await queryPhysicalJobsOpsPage({
+          payload,
+          user: { id: 999995, roles: [deniedRole] },
+          searchParams: {},
+        });
+        expect(denied.forbidden).toBe(true);
+      }
+
+      const opsPage = await queryPhysicalJobsOpsPage({
+        payload,
+        user: { id: 999996, roles: ['operations'] },
+        searchParams: { search: tag },
+      });
+      expect(opsPage.forbidden).toBe(false);
+      expect(opsPage.docs).toHaveLength(2);
+
+      const queuedRow = opsPage.docs.find((d) => d.status === 'queued');
+      const proofRow = opsPage.docs.find((d) => d.status === 'pending_artwork_approval');
+      expect(queuedRow?.nextStatuses).toEqual(['in_printing']);
+      expect(queuedRow?.orderNumber).toBe(`${tag}-ord`);
+      expect(proofRow?.nextStatuses).toEqual([]);
+    } finally {
+      if (createdJobIds.length > 0) {
+        await db.drizzle.execute(
+          sql.raw(`DELETE FROM fulfillment_jobs WHERE id IN (${createdJobIds.join(',')})`)
+        );
+      }
+      if (createdOrderId !== null) {
+        await db.drizzle.execute(sql.raw(`DELETE FROM orders WHERE id = ${createdOrderId}`));
+      }
+    }
   });
 });

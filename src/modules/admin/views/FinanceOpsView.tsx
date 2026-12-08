@@ -9,7 +9,7 @@ import { queryFinanceTransfersPage } from '../services/financeOps';
 import { AdminForbiddenView, requireOpsViewSession } from './opsViewTemplate';
 
 /**
- * Custom Arabic RTL Finance Operations view (/admin/ops-finance) wrapping
+ * Custom Arabic RTL Finance Operations view (/admin/finance) wrapping
  * FinanceVerificationPanel (with pre-pagination pending filtering) and CodQueues.
  */
 export async function FinanceOpsView({

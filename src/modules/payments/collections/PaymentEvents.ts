@@ -21,7 +21,7 @@ export const PaymentEvents: CollectionConfig = {
     read: ({ req }) => hasRole(req.user, ['super_admin', 'finance']),
     create: ({ req }) => Boolean(hasRole(req.user, ['super_admin']) || req.context?.isSystem),
     update: ({ req }) => Boolean(hasRole(req.user, ['super_admin']) || req.context?.isSystem),
-    delete: ({ req }) => hasRole(req.user, ['super_admin']),
+    delete: () => false,
   },
   fields: [
     {
