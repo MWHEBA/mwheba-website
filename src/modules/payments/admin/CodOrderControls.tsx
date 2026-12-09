@@ -123,7 +123,7 @@ export function CodOrderPanel({ orderId, canManageReturns }: { orderId: string |
             {state.remittanceBatchId && <>
               <dt>{label('Remittance batch', 'دفعة التوريد')}</dt>
               <dd>{state.remittanceId
-                ? <Link href={`${config.routes.admin}/collections/courier-remittances/${state.remittanceId}`}><bdi>{state.remittanceBatchId}</bdi></Link>
+                ? <Link href={`${config.routes.admin}/finance?section=cod`}><bdi>{state.remittanceBatchId}</bdi></Link>
                 : <bdi>{state.remittanceBatchId}</bdi>}</dd>
             </>}
             {state.refusalReason && <>
